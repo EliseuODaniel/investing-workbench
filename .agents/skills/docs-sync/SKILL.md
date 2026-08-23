@@ -1,6 +1,6 @@
 ---
 name: "docs-sync"
-description: "Compare documentation against code and update the docs so they reflect the current implementation."
+description: "Use when commands, endpoints, product direction, methodology, or user-visible behavior changes and Investing Workbench documentation must be reconciled with code."
 ---
 
 # Docs Sync

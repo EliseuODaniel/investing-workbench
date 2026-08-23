@@ -1,0 +1,4 @@
+interface:
+  display_name: "Investing Git Hygiene"
+  short_description: "Keep Investing Workbench Git changes safe"
+  default_prompt: "Use $git-hygiene to inspect and prepare these repository changes safely before publication."

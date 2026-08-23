@@ -1,0 +1,4 @@
+interface:
+  display_name: "Backend Refactor"
+  short_description: "Refactor backend services in safe incremental slices"
+  default_prompt: "Use $backend-refactor to extract this backend behavior into the right service layer without changing the public contract."

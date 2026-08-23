@@ -1,6 +1,6 @@
 ---
 name: "backtest-validation"
-description: "Validate backtest behavior, metrics, and API outputs after engine or analytics changes."
+description: "Use after engine, analytics, or investment-comparison changes to validate backtest behavior, metrics, cash-flow assumptions, and API outputs."
 ---
 
 # Backtest Validation

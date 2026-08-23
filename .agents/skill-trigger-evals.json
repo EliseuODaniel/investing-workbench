@@ -1,0 +1,54 @@
+{
+  "skills": {
+    "backend-refactor": {
+      "positive": [
+        "Extraia esta lógica do endpoint para um serviço de aplicação sem mudar o contrato da API.",
+        "Refatore incrementalmente este módulo backend do Investing Workbench e preserve o comportamento."
+      ],
+      "negative": [
+        "Execute apenas os testes de regressão deste backtest.",
+        "Atualize o README com o novo comando de desenvolvimento."
+      ]
+    },
+    "backtest-validation": {
+      "positive": [
+        "Valide as métricas, fluxos de caixa e respostas da API depois desta mudança no engine.",
+        "Escolha e execute a regressão quantitativa necessária para esta alteração de backtest."
+      ],
+      "negative": [
+        "Extraia este handler para um serviço backend.",
+        "Prepare um commit apenas com alterações de documentação."
+      ]
+    },
+    "docs-sync": {
+      "positive": [
+        "Reconcilie a documentação do Investing Workbench com os endpoints que acabaram de mudar.",
+        "Atualize somente os documentos canônicos afetados por esta mudança de metodologia."
+      ],
+      "negative": [
+        "Refatore este hook React sem mudar comportamento.",
+        "Rode os testes quantitativos do engine."
+      ]
+    },
+    "frontend-refactor": {
+      "positive": [
+        "Extraia este estado de InvestmentsWorkspace para um hook preservando a jornada didática.",
+        "Refatore incrementalmente este componente frontend sem aumentar a complexidade visível."
+      ],
+      "negative": [
+        "Corrija a regra de cálculo da renda fixa no backend.",
+        "Revise o status Git antes de publicar."
+      ]
+    },
+    "git-hygiene": {
+      "positive": [
+        "Revise o worktree, separe o escopo e prepare um commit seguro destas mudanças.",
+        "Confirme branch, diff e validações antes de fazer push do Investing Workbench."
+      ],
+      "negative": [
+        "Implemente o cálculo de dividendos no engine.",
+        "Explique o resultado deste backtest ao usuário."
+      ]
+    }
+  }
+}

@@ -52,8 +52,10 @@
 ## Codex Workflow
 - Start broad tasks with a short plan and update it as the work progresses.
 - Use repo-local skills in `.agents/skills/` when they match the task.
-- Reach for `.agents/skills/software-engineering-guardrails/` on implementation/refactor work.
+- Use `backend-refactor` or `frontend-refactor` only for an actual incremental refactor in that layer.
+- Use `backtest-validation` after changes to quantitative behavior, analytics, or comparison contracts.
 - Reach for `.agents/skills/git-hygiene/` before staging, committing, or pushing.
 - Reach for `.agents/skills/docs-sync/` whenever product direction, commands, endpoints, or user-facing behavior changes.
+- Treat this file as the repository exploration and general engineering contract; do not create generic skills that duplicate it.
 - Check `docs/code_review.md` before asking for or performing review-style work.
 - Check `PLANS.md` for active migration phases before editing architecture-heavy files.

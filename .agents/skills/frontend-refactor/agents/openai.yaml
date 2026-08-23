@@ -1,0 +1,4 @@
+interface:
+  display_name: "Frontend Refactor"
+  short_description: "Refactor frontend features without harming the UX"
+  default_prompt: "Use $frontend-refactor to extract this frontend concern while preserving the simple didactic user journey."

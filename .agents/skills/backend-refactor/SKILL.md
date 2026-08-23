@@ -1,6 +1,6 @@
 ---
 name: "backend-refactor"
-description: "Refactor backend code incrementally toward service-oriented layers while preserving current behavior."
+description: "Use when incrementally refactoring Investing Workbench backend code toward service-oriented layers while preserving API and user-visible behavior."
 ---
 
 # Backend Refactor

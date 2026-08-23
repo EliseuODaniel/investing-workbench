@@ -1,0 +1,4 @@
+interface:
+  display_name: "Investing Docs Sync"
+  short_description: "Reconcile Investing Workbench docs with code"
+  default_prompt: "Use $docs-sync to reconcile the affected Investing Workbench documentation with the current implementation."

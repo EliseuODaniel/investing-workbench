@@ -1,6 +1,6 @@
 ---
 name: "frontend-refactor"
-description: "Refactor the frontend by extracting hooks and feature modules without breaking the existing UI flow."
+description: "Use when incrementally refactoring the Investing Workbench frontend into hooks and feature modules while preserving the simple didactic user journey."
 ---
 
 # Frontend Refactor
