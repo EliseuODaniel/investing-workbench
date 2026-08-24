@@ -38,12 +38,12 @@ export default function InvestmentCacheStatusPanel({ status }: InvestmentCacheSt
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 {cache.freshness_label ? (
-                  <span className="rounded-full border border-slate-300 bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-950/50 dark:text-slate-200">
+                  <span className="rounded-full border border-slate-300 bg-slate-50 px-2 py-1 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-950/50 dark:text-slate-200">
                     {cache.freshness_label}
                   </span>
                 ) : null}
                 {cache.used_in_current_result ? (
-                  <span className="rounded-full border border-blue-300 bg-blue-50 px-2 py-1 text-[11px] font-medium text-blue-800 dark:border-blue-700 dark:bg-blue-950/30 dark:text-blue-200">
+                  <span className="rounded-full border border-blue-300 bg-blue-50 px-2 py-1 text-xs font-medium text-blue-800 dark:border-blue-700 dark:bg-blue-950/30 dark:text-blue-200">
                     usado agora
                   </span>
                 ) : null}

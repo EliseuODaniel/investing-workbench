@@ -213,6 +213,6 @@ describe('InvestmentsWorkspace', () => {
 
     expect(screen.getByText('Resultado em uma aba separada')).toBeTruthy();
     expect(screen.queryByText('1. Escolha como quer começar')).toBeNull();
-    expect(screen.getByText('Escolha um objetivo, confirme os ativos e rode a comparacao.')).toBeTruthy();
+    expect(screen.getByText('Escolha um objetivo, confirme os ativos e rode a comparação.')).toBeTruthy();
   });
 });

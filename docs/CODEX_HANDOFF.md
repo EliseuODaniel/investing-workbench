@@ -32,6 +32,21 @@ If a future Codex session needs to continue from where this session stopped, rea
 
 ## What Changed Recently
 
+### Six-Phase Frontend Refactor
+
+- `Investimentos` keeps setup and result as its two product levels, with a
+  persistent guided action bar and four grouped result sections.
+- The personal Organizer and product-data administration are self-contained,
+  lazy-loaded tools under `Avancado`.
+- Saved runs now load and navigate visibly to `Simular`; its default result is
+  the guided summary, while `Avancado` defaults to allocation.
+- Optimization, walk-forward, and Monte Carlo share `WorkspaceLayout`.
+- Investor-facing labels/errors are pt-BR and technical IDs, paths, hashes,
+  manifests, and raw payloads use `Detalhes técnicos` disclosures.
+- Shared chart tooltips, twelve distinct strategy colors, a time-scaled trade
+  axis, semantic tabs/form fields/statuses, and removal of Plotly complete the
+  design-system and polish phases.
+
 ### Naming and Structure
 
 - The repository was renamed from `bitcoin-martingale` to `investing-workbench`.

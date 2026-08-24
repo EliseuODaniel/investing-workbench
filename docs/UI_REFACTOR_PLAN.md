@@ -1,8 +1,9 @@
 # UI Refactor Plan
 
-Last updated: `2026-08-23`
+Last updated: `2026-08-24`
 
-Status: approved diagnosis, Phase 0 in progress.
+Status: completed. All six phases were delivered and validated together on
+the final integration branch.
 
 Supersedes the remaining open items of `UI_SIMPLIFICATION_PLAN.md`, whose
 top-level information architecture (task-oriented shell) is already in place
@@ -70,7 +71,7 @@ header+form+jobs+summary lab pattern; existing good empty states; dark mode.
 ## Principles
 
 1. Single language and voice: pt-BR across the investor surface; technical
-   identifiers live behind a "Detalhes tecnicos" disclosure (pattern already
+   identifiers live behind a "Detalhes técnicos" disclosure (pattern already
    used by `AppHeader`).
 2. One component per concept: one Tabs, one Button, one FormField, one
    EmptyState, one WorkspaceHeader. Divergence requires justification.
@@ -146,12 +147,34 @@ Per phase (per `frontend/AGENTS.md`): `npm run lint`, `npm test -- --run`,
 behavior is out of scope; `backtest-validation` applies only if API
 contracts change. Run `docs-sync` at the end of each phase.
 
+## Delivery Record
+
+- Phase 0: the shared UI primitives now own tabs, buttons, form-field
+  relationships, loading/error/empty states, headers, and the three-lab
+  layout; Plotly and the superseded tab/chart variants were removed.
+- Phase 1: loading a saved run navigates to `Simular`, `Avancado` opens on
+  allocation, the Investments wizard has persistent previous/next/run
+  controls with inline validation, and exports share one menu.
+- Phase 2: Organizer and product-data administration are lazy advanced tools;
+  the setup start tab is focused on the investment study and the result is
+  grouped into four collapsible sections.
+- Phase 3: `Simular` separates strategy choice from parameters, the guided
+  result is the default view, dataset/history/comparison/trade surfaces use
+  pt-BR and progressive technical disclosure, and the table retains sorting
+  and pagination with semantic controls.
+- Phase 4: optimization, walk-forward, and Monte Carlo share
+  `WorkspaceLayout`; research and Pairs use clearer grouping, translated
+  labels, and explicit empty/error states.
+- Phase 5: the twelve-color strategy palette does not repeat early, benchmark
+  amber is legible, trade timestamps are normalized for a numeric time axis,
+  rich tooltips are shared, and functional 10/11 px text was removed.
+
 ## Acceptance Criteria
 
 - A first-time user can run one backtest without seeing labs or JSON.
 - Opening a saved run visibly navigates to the result.
 - Every screen has exactly one evident primary action.
 - No English on the investor surface; no `run_id`/paths outside "Detalhes
-  tecnicos".
+  técnicos".
 - One tabs/header/form component family in use; old variants deleted, not
   deprecated.

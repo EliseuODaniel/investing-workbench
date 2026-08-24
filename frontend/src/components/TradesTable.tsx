@@ -116,7 +116,7 @@ const TradesTable: React.FC<TradesTableProps> = ({ results }) => {
 
   const downloadTradesCSV = () => {
     const headers = [
-      'Timestamp', 'Strategy', 'Action', 'Price', 'Quantity', 'P&L', 'Layer'
+      'Data e hora', 'Estratégia', 'Operação', 'Preço', 'Quantidade', 'P&L', 'Camada'
     ];
 
     const csvContent = [
@@ -132,7 +132,7 @@ const TradesTable: React.FC<TradesTableProps> = ({ results }) => {
       ].join(','))
     ].join('\n');
 
-    downloadCSV(csvContent, `trades_${new Date().toISOString().split('T')[0]}.csv`);
+    downloadCSV(csvContent, `operacoes_${new Date().toISOString().split('T')[0]}.csv`);
   };
 
   const totalPnL = filteredTrades.reduce((sum, trade) =>
@@ -144,16 +144,17 @@ const TradesTable: React.FC<TradesTableProps> = ({ results }) => {
       <div className="flex items-center justify-between mb-6">
         <h3 className="text-lg font-semibold flex items-center">
           <Filter className="h-5 w-5 mr-2" />
-          Histórico de trades ({filteredTrades.length} trades)
+          Histórico de operações ({filteredTrades.length} operações)
         </h3>
-        <button
+        <Button
+          variant="secondary"
+          size="sm"
           onClick={downloadTradesCSV}
           disabled={filteredTrades.length === 0}
-          className="btn-secondary flex items-center text-sm disabled:opacity-50"
         >
           <Download className="h-4 w-4 mr-1" />
-          Export CSV
-        </button>
+          Exportar CSV
+        </Button>
       </div>
 
       {/* Filters */}
@@ -197,7 +198,7 @@ const TradesTable: React.FC<TradesTableProps> = ({ results }) => {
           >
             <option value="all">Todas as camadas</option>
             {availableLayers.map(layer => (
-              <option key={layer} value={layer}>Layer {layer}</option>
+              <option key={layer} value={layer}>Camada {layer}</option>
             ))}
           </select>
         </div>
@@ -208,7 +209,7 @@ const TradesTable: React.FC<TradesTableProps> = ({ results }) => {
             <div>Total P&L: <span className={totalPnL >= 0 ? 'text-success-600' : 'text-danger-600'}>
               {formatCurrency(totalPnL)}
             </span></div>
-            <div>Trades: {filteredTrades.length}</div>
+            <div>Operações: {filteredTrades.length}</div>
           </div>
         </div>
       </div>
@@ -218,62 +219,44 @@ const TradesTable: React.FC<TradesTableProps> = ({ results }) => {
         <table className="min-w-full divide-y divide-gray-200">
           <thead className="bg-gray-50">
             <tr>
-              <th
-                onClick={() => handleSort('timestamp')}
-                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100"
-              >
-                <div className="flex items-center">
-                  Timestamp
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <button type="button" onClick={() => handleSort('timestamp')} className="flex items-center hover:text-gray-800" aria-label="Ordenar por data e hora">
+                  Data e hora
                   <ArrowUpDown className="h-4 w-4 ml-1" />
-                </div>
+                </button>
               </th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Estratégia
               </th>
-              <th
-                onClick={() => handleSort('action')}
-                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100"
-              >
-                <div className="flex items-center">
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <button type="button" onClick={() => handleSort('action')} className="flex items-center hover:text-gray-800" aria-label="Ordenar por operação">
                   Operação
                   <ArrowUpDown className="h-4 w-4 ml-1" />
-                </div>
+                </button>
               </th>
-              <th
-                onClick={() => handleSort('price')}
-                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100"
-              >
-                <div className="flex items-center">
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <button type="button" onClick={() => handleSort('price')} className="flex items-center hover:text-gray-800" aria-label="Ordenar por preço">
                   Preço
                   <ArrowUpDown className="h-4 w-4 ml-1" />
-                </div>
+                </button>
               </th>
-              <th
-                onClick={() => handleSort('quantity')}
-                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100"
-              >
-                <div className="flex items-center">
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <button type="button" onClick={() => handleSort('quantity')} className="flex items-center hover:text-gray-800" aria-label="Ordenar por quantidade">
                   Quantidade
                   <ArrowUpDown className="h-4 w-4 ml-1" />
-                </div>
+                </button>
               </th>
-              <th
-                onClick={() => handleSort('pnl')}
-                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100"
-              >
-                <div className="flex items-center">
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <button type="button" onClick={() => handleSort('pnl')} className="flex items-center hover:text-gray-800" aria-label="Ordenar por resultado">
                   P&L
                   <ArrowUpDown className="h-4 w-4 ml-1" />
-                </div>
+                </button>
               </th>
-              <th
-                onClick={() => handleSort('layer')}
-                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100"
-              >
-                <div className="flex items-center">
-                  Layer
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <button type="button" onClick={() => handleSort('layer')} className="flex items-center hover:text-gray-800" aria-label="Ordenar por camada">
+                  Camada
                   <ArrowUpDown className="h-4 w-4 ml-1" />
-                </div>
+                </button>
               </th>
             </tr>
           </thead>
@@ -292,7 +275,7 @@ const TradesTable: React.FC<TradesTableProps> = ({ results }) => {
                       ? 'bg-success-100 text-success-800'
                       : 'bg-danger-100 text-danger-800'
                   }`}>
-                    {trade.action}
+                    {trade.action === 'BUY' ? 'Compra' : trade.action === 'SELL' ? 'Venda' : trade.action}
                   </span>
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
@@ -320,7 +303,7 @@ const TradesTable: React.FC<TradesTableProps> = ({ results }) => {
 
         {filteredTrades.length === 0 && (
           <div className="text-center py-8 text-gray-500">
-            Nenhum trade encontrado com os filtros atuais.
+            Nenhuma operação encontrada com os filtros atuais.
           </div>
         )}
       </div>
@@ -328,7 +311,7 @@ const TradesTable: React.FC<TradesTableProps> = ({ results }) => {
       {filteredTrades.length > 0 && (
         <div className="mt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="text-sm text-gray-600 dark:text-gray-400">
-            Página {totalPages === 0 ? 0 : page + 1} de {totalPages} · {filteredTrades.length} trades
+            Página {totalPages === 0 ? 0 : page + 1} de {totalPages} · {filteredTrades.length} operações
           </div>
           <div className="flex gap-2">
             <Button

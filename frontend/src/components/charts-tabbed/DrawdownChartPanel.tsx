@@ -12,6 +12,8 @@ import SeriesLegendButtons from '../charts/SeriesLegendButtons';
 import { useSeriesLegendState } from '../../hooks/useSeriesLegendState';
 import { DrawdownChartPanelProps } from './types';
 import { toNumber } from './utils';
+import { InteractiveSeriesTooltipContent } from '../charts/InteractiveSeriesChart';
+import type { ChartTooltipEntry } from '../../lib/chartTooltip';
 
 export default function DrawdownChartPanel({
   results,
@@ -34,6 +36,10 @@ export default function DrawdownChartPanel({
     legendItems.map((item) => item.id)
   );
   const hiddenSeriesSet = useMemo(() => new Set(hiddenSeriesIds), [hiddenSeriesIds]);
+  const seriesById = useMemo(
+    () => new Map(legendItems.map((item) => [item.id, item])),
+    [legendItems]
+  );
 
   return (
     <div>
@@ -47,10 +53,15 @@ export default function DrawdownChartPanel({
               stroke="#6b7280"
               tickFormatter={(value: number) => `${value.toFixed(1)}%`}
             />
-            <Tooltip
-              formatter={(value) => [`${toNumber(value).toFixed(2)}%`, 'Drawdown']}
-              labelFormatter={(label) => label}
-            />
+            <Tooltip content={({ active, label, payload }) => (
+              <InteractiveSeriesTooltipContent
+                active={active}
+                label={label}
+                payload={payload as readonly ChartTooltipEntry[]}
+                seriesById={seriesById}
+                valueFormatter={(value) => `${toNumber(value).toFixed(2)}%`}
+              />
+            )} />
 
             {Object.entries(results).map(([strategyName]) =>
               visibleStrategies.includes(strategyName) ? (

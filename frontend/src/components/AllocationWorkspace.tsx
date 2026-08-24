@@ -243,8 +243,8 @@ export default function AllocationWorkspace({ onError }: AllocationWorkspaceProp
       const response = await apiClient.buildAllocationPlan(sanitizedRequest);
       setPlan(response);
       onError(null);
-    } catch (error: any) {
-      onError(error.response?.data?.detail || 'Failed to build allocation plan');
+    } catch {
+      onError('Não foi possível montar o plano de alocação.');
     } finally {
       setIsPlanning(false);
     }
@@ -267,8 +267,8 @@ export default function AllocationWorkspace({ onError }: AllocationWorkspaceProp
       setSelectedWorkspaceId(workspace.workspace_id);
       setActiveTab('saved');
       onError(null);
-    } catch (error: any) {
-      onError(error.response?.data?.detail || 'Failed to save allocation workspace');
+    } catch {
+      onError('Não foi possível salvar o planejamento de carteira.');
     } finally {
       setIsSaving(false);
     }
@@ -300,8 +300,8 @@ export default function AllocationWorkspace({ onError }: AllocationWorkspaceProp
       await refresh();
       setSelectedWorkspaceId(workspace.workspace_id);
       onError(null);
-    } catch (error: any) {
-      onError(error.response?.data?.detail || error?.message || 'Failed to import allocation workspace');
+    } catch {
+      onError('Não foi possível importar o planejamento de carteira.');
     } finally {
       event.target.value = '';
       setIsImporting(false);
@@ -364,7 +364,7 @@ export default function AllocationWorkspace({ onError }: AllocationWorkspaceProp
           </div>
           <div className="rounded-lg border border-white/70 bg-white/80 px-4 py-3 dark:border-gray-700 dark:bg-gray-900/40">
             <div className="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">
-              Cash Atual
+              Caixa atual
             </div>
             <div className="mt-2 text-lg font-semibold text-gray-900 dark:text-gray-100">
               {formatCurrency(parseNumber(cash))}
@@ -372,7 +372,7 @@ export default function AllocationWorkspace({ onError }: AllocationWorkspaceProp
           </div>
           <div className="rounded-lg border border-white/70 bg-white/80 px-4 py-3 dark:border-gray-700 dark:bg-gray-900/40">
             <div className="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">
-              Peso-Alvo Somado
+              Soma dos pesos-alvo
             </div>
             <div className="mt-2 text-lg font-semibold text-gray-900 dark:text-gray-100">
               {formatPercent(draftTargetWeight)}
@@ -380,7 +380,7 @@ export default function AllocationWorkspace({ onError }: AllocationWorkspaceProp
           </div>
           <div className="rounded-lg border border-white/70 bg-white/80 px-4 py-3 dark:border-gray-700 dark:bg-gray-900/40">
             <div className="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">
-              Workspaces Salvos
+              Estudos salvos
             </div>
             <div className="mt-2 text-lg font-semibold text-gray-900 dark:text-gray-100">
               {workspaces.length}
@@ -389,7 +389,12 @@ export default function AllocationWorkspace({ onError }: AllocationWorkspaceProp
         </div>
 
         <div className="mt-4">
-          <Tabs tabs={tabs} activeTab={activeTab} onChange={setActiveTab} />
+          <Tabs
+            tabs={tabs}
+            activeTab={activeTab}
+            onChange={setActiveTab}
+            ariaLabel="Etapas do planejamento de carteira"
+          />
         </div>
       </div>
 
@@ -491,11 +496,11 @@ export default function AllocationWorkspace({ onError }: AllocationWorkspaceProp
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <label className="space-y-2">
-                <span className="form-label">Cash Atual</span>
+                <span className="form-label">Caixa atual</span>
                 <input value={cash} onChange={(event) => setCash(event.target.value)} className="form-input" inputMode="decimal" />
               </label>
               <label className="space-y-2">
-                <span className="form-label">Cash de Reserva</span>
+                <span className="form-label">Reserva de caixa</span>
                 <input
                   value={reserveCash}
                   onChange={(event) => setReserveCash(event.target.value)}
@@ -569,7 +574,7 @@ export default function AllocationWorkspace({ onError }: AllocationWorkspaceProp
                 ) : (
                   <Save className="mr-2 h-4 w-4" />
                 )}
-                Salvar Workspace
+                Salvar estudo
               </button>
             </div>
 
@@ -583,16 +588,16 @@ export default function AllocationWorkspace({ onError }: AllocationWorkspaceProp
           <div className="space-y-4">
             <div className="card">
               <h3 className="text-base font-semibold text-gray-900 dark:text-gray-100">
-                Resumo do Plano
+                Resumo do plano
               </h3>
               {plan ? (
                 <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <MetricCard label="Equity Total" value={formatCurrency(plan.total_equity)} />
-                  <MetricCard label="Turnover" value={formatCurrency(plan.turnover_notional)} />
-                  <MetricCard label="Cash Atual" value={formatCurrency(plan.current_cash)} />
-                  <MetricCard label="Cash Projetado" value={formatCurrency(plan.projected_cash)} />
-                  <MetricCard label="Cash Target" value={formatPercent(plan.target_cash_weight)} />
-                  <MetricCard label="Drift Maximo" value={formatPercent(plan.max_abs_drift_weight)} />
+                  <MetricCard label="Patrimônio total" value={formatCurrency(plan.total_equity)} />
+                  <MetricCard label="Giro" value={formatCurrency(plan.turnover_notional)} />
+                  <MetricCard label="Caixa atual" value={formatCurrency(plan.current_cash)} />
+                  <MetricCard label="Caixa projetado" value={formatCurrency(plan.projected_cash)} />
+                  <MetricCard label="Meta de caixa" value={formatPercent(plan.target_cash_weight)} />
+                  <MetricCard label="Desvio máximo" value={formatPercent(plan.max_abs_drift_weight)} />
                 </div>
               ) : (
                 <p className="mt-3 text-sm text-gray-500 dark:text-gray-400">
@@ -682,10 +687,10 @@ export default function AllocationWorkspace({ onError }: AllocationWorkspaceProp
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h3 className="text-base font-semibold text-gray-900 dark:text-gray-100">
-                  Workspaces Salvos
+                  Estudos salvos
                 </h3>
                 <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                  Reabra planos, exporte JSON e recarregue um draft no planner.
+                  Reabra planos, exporte os dados técnicos e recarregue um rascunho no planejador.
                 </p>
               </div>
               <label className="inline-flex cursor-pointer items-center rounded-md border border-gray-200 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800">
@@ -799,15 +804,15 @@ export default function AllocationWorkspace({ onError }: AllocationWorkspaceProp
 
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                   <MetricCard
-                    label="Equity"
+                    label="Patrimônio"
                     value={formatCurrency(selectedWorkspace.summary.total_equity)}
                   />
                   <MetricCard
-                    label="Turnover"
+                    label="Giro"
                     value={formatCurrency(selectedWorkspace.summary.turnover_notional)}
                   />
                   <MetricCard
-                    label="Cash Projetado"
+                    label="Caixa projetado"
                     value={formatCurrency(selectedWorkspace.summary.projected_cash)}
                   />
                 </div>
@@ -819,17 +824,17 @@ export default function AllocationWorkspace({ onError }: AllocationWorkspaceProp
                     </div>
                     <dl className="mt-3 space-y-3 text-sm">
                       <DetailRow label="Ativos" value={selectedWorkspace.summary.assets.join(', ') || 'n/a'} />
-                      <DetailRow label="Buy / Sell / Hold" value={`${selectedWorkspace.summary.buy_count} / ${selectedWorkspace.summary.sell_count} / ${selectedWorkspace.summary.hold_count}`} />
-                      <DetailRow label="Cash Atual" value={formatPercent(selectedWorkspace.summary.current_cash_weight)} />
-                      <DetailRow label="Cash Alvo" value={formatPercent(selectedWorkspace.summary.target_cash_weight)} />
-                      <DetailRow label="Cash Reserva" value={formatCurrency(selectedWorkspace.summary.reserve_cash)} />
-                      <DetailRow label="Drift Maximo" value={formatPercent(selectedWorkspace.summary.max_abs_drift_weight)} />
+                      <DetailRow label="Comprar / vender / manter" value={`${selectedWorkspace.summary.buy_count} / ${selectedWorkspace.summary.sell_count} / ${selectedWorkspace.summary.hold_count}`} />
+                      <DetailRow label="Caixa atual" value={formatPercent(selectedWorkspace.summary.current_cash_weight)} />
+                      <DetailRow label="Meta de caixa" value={formatPercent(selectedWorkspace.summary.target_cash_weight)} />
+                      <DetailRow label="Reserva de caixa" value={formatCurrency(selectedWorkspace.summary.reserve_cash)} />
+                      <DetailRow label="Desvio máximo" value={formatPercent(selectedWorkspace.summary.max_abs_drift_weight)} />
                     </dl>
                   </div>
 
                   <div className="rounded-lg border border-gray-200 px-4 py-4 dark:border-gray-700">
                     <div className="text-sm font-medium text-gray-900 dark:text-gray-100">
-                      Ultimo Plano
+                      Último plano
                     </div>
                     <div className="mt-3 space-y-2">
                       {selectedWorkspace.plan.actions.map((action) => (

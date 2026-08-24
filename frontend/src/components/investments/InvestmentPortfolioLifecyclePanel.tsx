@@ -520,7 +520,7 @@ export default function InvestmentPortfolioLifecyclePanel({
             </table>
           </div>
 
-          <div className="mt-3 text-[11px] leading-5 text-indigo-900/70 dark:text-indigo-200/70">
+          <div className="mt-3 text-xs leading-5 text-indigo-900/70 dark:text-indigo-200/70">
             {lifecycle.smart_contributions.methodology}
           </div>
         </div>
@@ -537,7 +537,7 @@ export default function InvestmentPortfolioLifecyclePanel({
 function MonteCarloMetric({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-xl border border-violet-200 bg-white px-3 py-3 dark:border-violet-900/50 dark:bg-gray-950/40">
-      <div className="text-[11px] uppercase tracking-[0.12em] text-violet-700/80 dark:text-violet-200/80">
+      <div className="text-xs uppercase tracking-[0.12em] text-violet-700/80 dark:text-violet-200/80">
         {label}
       </div>
       <div className="mt-1 font-semibold text-gray-950 dark:text-gray-100">{value}</div>

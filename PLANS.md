@@ -1,6 +1,6 @@
 # Active Plans
 
-Last updated: `2026-04-28T00:45:00-03:00`
+Last updated: `2026-08-24T03:00:00-03:00`
 
 ## Current Cycle: Product Truth And Investment UX
 
@@ -27,6 +27,11 @@ Last updated: `2026-04-28T00:45:00-03:00`
 
 ## Recently Implemented In This Cycle
 
+- Completed the six-phase frontend refactor: shared design primitives,
+  corrected saved-run navigation and defaults, persistent guided actions in
+  `Investimentos`, Organizer/product-data extraction, a two-step `Simular`
+  flow, grouped results, standardized advanced labs, pt-BR/a11y cleanup, and
+  chart palette/time-axis/tooltips without the unused Plotly dependency.
 - Added multi-strategy batch execution and pairwise correlation heatmap matrix in `application/investment_workspaces/setup_scoring.py` and `StrategySetupRadarSection.tsx` / `StrategySetupRankingPanel.tsx`.
 - Added FII historical/projected dividend cash flows (`fii_dividends.py`) and Tesouro Direto semiannual coupon bond modeling (`tesouro_simulation.py`) with regressive tax schedules.
 - Added detailed Brazilian multi-asset portfolio liquidation tax simulation (`tax_simulation.py`) modeling R$ 20k monthly stock exemption, 20% FII capital gains, and regressive fixed income IOF/IR.

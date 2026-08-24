@@ -63,8 +63,8 @@ export function useMonteCarlo(
     try {
       const response = await apiClient.listMonteCarloExecutions();
       setExecutions(response);
-    } catch (error: any) {
-      onError(error.response?.data?.detail || 'Failed to load persisted Monte Carlo jobs');
+    } catch {
+      onError('Não foi possível carregar as simulações de Monte Carlo persistidas.');
     } finally {
       setIsLoadingExecutions(false);
     }
@@ -85,10 +85,8 @@ export function useMonteCarlo(
       setSelectedExecutionId(response.montecarlo_id);
       setSelectedResults(response);
       await refreshExecutions();
-    } catch (error: any) {
-      onError(
-        error.message || error.response?.data?.detail || 'Failed to execute Monte Carlo'
-      );
+    } catch {
+      onError('Não foi possível executar a simulação de Monte Carlo.');
     } finally {
       setIsExecuting(false);
     }
@@ -101,8 +99,8 @@ export function useMonteCarlo(
     try {
       const response = await apiClient.getMonteCarloResults(monteCarloId);
       setSelectedResults(response);
-    } catch (error: any) {
-      onError(error.response?.data?.detail || 'Failed to load persisted Monte Carlo results');
+    } catch {
+      onError('Não foi possível carregar os resultados de Monte Carlo.');
     } finally {
       setIsLoadingSelected(false);
     }

@@ -22,7 +22,7 @@ export function StrategySetupEditForm({
 }: StrategySetupEditFormProps) {
   return (
     <div className="mt-3 grid gap-2 border-t border-gray-100 pt-3 dark:border-gray-800">
-      <label className="grid gap-1 text-[11px] font-medium text-gray-600 dark:text-gray-300">
+      <label className="grid gap-1 text-xs font-medium text-gray-600 dark:text-gray-300">
         Timeframe
         <input
           className="rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-xs font-normal text-gray-900 dark:border-gray-700 dark:bg-gray-950 dark:text-gray-100"
@@ -30,7 +30,7 @@ export function StrategySetupEditForm({
           onChange={(event) => onChange('timeframe', event.target.value)}
         />
       </label>
-      <label className="grid gap-1 text-[11px] font-medium text-gray-600 dark:text-gray-300">
+      <label className="grid gap-1 text-xs font-medium text-gray-600 dark:text-gray-300">
         Universo
         <input
           className="rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-xs font-normal text-gray-900 dark:border-gray-700 dark:bg-gray-950 dark:text-gray-100"
@@ -38,7 +38,7 @@ export function StrategySetupEditForm({
           onChange={(event) => onChange('universeText', event.target.value)}
         />
       </label>
-      <label className="grid gap-1 text-[11px] font-medium text-gray-600 dark:text-gray-300">
+      <label className="grid gap-1 text-xs font-medium text-gray-600 dark:text-gray-300">
         Parametros
         <textarea
           className="min-h-20 rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-xs font-normal text-gray-900 dark:border-gray-700 dark:bg-gray-950 dark:text-gray-100"
@@ -46,7 +46,7 @@ export function StrategySetupEditForm({
           onChange={(event) => onChange('parametersText', event.target.value)}
         />
       </label>
-      <label className="grid gap-1 text-[11px] font-medium text-gray-600 dark:text-gray-300">
+      <label className="grid gap-1 text-xs font-medium text-gray-600 dark:text-gray-300">
         Notas
         <textarea
           className="min-h-16 rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-xs font-normal text-gray-900 dark:border-gray-700 dark:bg-gray-950 dark:text-gray-100"

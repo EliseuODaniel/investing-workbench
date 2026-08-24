@@ -151,9 +151,9 @@ export default function ResearchOverviewPanel({
           setSelectedDetail(payload);
         }
       })
-      .catch((error: any) => {
+      .catch(() => {
         if (!isCancelled) {
-          onError(error.response?.data?.detail || 'Failed to load experiment detail');
+          onError('Não foi possível carregar os detalhes do experimento.');
         }
       })
       .finally(() => {
@@ -231,13 +231,13 @@ export default function ResearchOverviewPanel({
       case 'best_run':
         return 'Best run';
       case 'source_run':
-        return 'Source run';
+        return 'Execução de origem';
       case 'parent_optimization':
         return 'Parent optimization';
       case 'best_run_for_optimization':
         return 'Best run for optimization';
       case 'source_run_for_montecarlo':
-        return 'Source run for Monte Carlo';
+        return 'Execução de origem do Monte Carlo';
       case 'child_of_optimization':
         return 'Child of optimization';
       default:
@@ -253,8 +253,8 @@ export default function ResearchOverviewPanel({
     setIsOpeningRun(true);
     try {
       await onLoadRun(contextTargets.anchorRunId);
-    } catch (error: any) {
-      onError(error?.message || 'Failed to load anchor run');
+    } catch {
+      onError('Não foi possível carregar a execução âncora.');
     } finally {
       setIsOpeningRun(false);
     }
@@ -278,8 +278,8 @@ export default function ResearchOverviewPanel({
       });
       await refresh();
       onWorkspaceSaved?.();
-    } catch (error: any) {
-      onError(error.response?.data?.detail || 'Failed to save research workspace');
+    } catch {
+      onError('Não foi possível salvar o estudo de pesquisa.');
     } finally {
       setIsSavingWorkspace(false);
     }
@@ -292,11 +292,11 @@ export default function ResearchOverviewPanel({
           <div className="flex items-center mb-2">
             <Sparkles className="h-4 w-4 mr-2 text-amber-600 dark:text-amber-400" />
             <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-              Research Overview
+              Visão geral da pesquisa
             </h3>
           </div>
           <p className="text-sm text-gray-500 dark:text-gray-400">
-            Unified view of persisted optimization, walk-forward, and Monte Carlo work.
+            Visão unificada de otimizações, walk-forward e simulações de Monte Carlo persistidas.
           </p>
         </div>
         <button
@@ -310,7 +310,7 @@ export default function ResearchOverviewPanel({
           ) : (
             <RefreshCw className="h-3 w-3 inline mr-1" />
           )}
-          Refresh
+          Atualizar
         </button>
       </div>
 
@@ -318,14 +318,14 @@ export default function ResearchOverviewPanel({
         <div className="rounded-lg border border-indigo-200 dark:border-indigo-900 p-4 bg-white/80 dark:bg-gray-900/40">
           <div className="flex items-center text-xs font-semibold uppercase tracking-wide text-indigo-600 dark:text-indigo-400 mb-2">
             <BrainCircuit className="h-3 w-3 mr-1" />
-            Optimizations
+            Otimizações
           </div>
           <div className="text-2xl font-semibold text-gray-900 dark:text-gray-100">
             {optimizationCount}
           </div>
           {latestOptimization && (
             <div className="mt-2 text-xs text-gray-500 dark:text-gray-400">
-              Latest best: {latestOptimization.best_objective_value?.toFixed(3) ?? 'n/a'}
+              Melhor valor recente: {latestOptimization.best_objective_value?.toFixed(3) ?? 'não disponível'}
             </div>
           )}
         </div>
@@ -340,7 +340,7 @@ export default function ResearchOverviewPanel({
           </div>
           {latestWalkForward && (
             <div className="mt-2 text-xs text-gray-500 dark:text-gray-400">
-              Latest windows: {latestWalkForward.window_count}
+              Janelas recentes: {latestWalkForward.window_count}
             </div>
           )}
         </div>
@@ -355,7 +355,7 @@ export default function ResearchOverviewPanel({
           </div>
           {latestMonteCarlo && (
             <div className="mt-2 text-xs text-gray-500 dark:text-gray-400">
-              Latest sims: {latestMonteCarlo.simulation_count}
+              Simulações recentes: {latestMonteCarlo.simulation_count}
             </div>
           )}
         </div>
@@ -363,13 +363,13 @@ export default function ResearchOverviewPanel({
         <div className="rounded-lg border border-amber-200 dark:border-amber-900 p-4 bg-white/80 dark:bg-gray-900/40">
           <div className="flex items-center text-xs font-semibold uppercase tracking-wide text-amber-600 dark:text-amber-400 mb-2">
             <AlertTriangle className="h-3 w-3 mr-1" />
-            Warnings
+            Avisos
           </div>
           <div className="text-2xl font-semibold text-gray-900 dark:text-gray-100">
             {warningCount}
           </div>
           <div className="mt-2 text-xs text-gray-500 dark:text-gray-400">
-            Persisted research warnings across latest jobs
+            Avisos persistidos nas pesquisas mais recentes
           </div>
         </div>
       </div>
@@ -377,22 +377,22 @@ export default function ResearchOverviewPanel({
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
         <div className="rounded-lg border border-gray-200 dark:border-gray-700 p-4 bg-white/80 dark:bg-gray-900/40">
           <h4 className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-3">
-            Latest Signals
+            Sinais mais recentes
           </h4>
           <div className="space-y-3 text-sm">
             <div className="rounded-md bg-gray-50 dark:bg-gray-800 px-3 py-3">
               <div className="text-xs uppercase tracking-wide text-indigo-500 mb-1">
-                Optimization
+                Otimização
               </div>
               {latestOptimization ? (
                 <div className="text-gray-700 dark:text-gray-200">
-                  Best objective for <span className="font-medium">{latestOptimization.objective}</span>:{' '}
+                  Melhor objetivo para <span className="font-medium">{latestOptimization.objective}</span>:{' '}
                   <span className="font-semibold">
                     {latestOptimization.best_objective_value?.toFixed(3) ?? 'n/a'}
                   </span>
                 </div>
               ) : (
-                <div className="text-gray-500 dark:text-gray-400">No persisted optimization yet.</div>
+                <div className="text-gray-500 dark:text-gray-400">Nenhuma otimização persistida.</div>
               )}
             </div>
 
@@ -402,7 +402,7 @@ export default function ResearchOverviewPanel({
               </div>
               {latestWalkForward?.strategy_summaries[0] ? (
                 <div className="text-gray-700 dark:text-gray-200">
-                  Avg test return for{' '}
+                  Retorno médio de teste para{' '}
                   <span className="font-medium">
                     {latestWalkForward.strategy_summaries[0].strategy_name}
                   </span>
@@ -414,7 +414,7 @@ export default function ResearchOverviewPanel({
                   </span>
                 </div>
               ) : (
-                <div className="text-gray-500 dark:text-gray-400">No persisted walk-forward yet.</div>
+                <div className="text-gray-500 dark:text-gray-400">Nenhum walk-forward persistido.</div>
               )}
             </div>
 
@@ -424,7 +424,7 @@ export default function ResearchOverviewPanel({
               </div>
               {latestMonteCarlo?.strategy_summaries[0] ? (
                 <div className="text-gray-700 dark:text-gray-200">
-                  Loss probability for{' '}
+                  Probabilidade de perda para{' '}
                   <span className="font-medium">
                     {latestMonteCarlo.strategy_summaries[0].strategy_name}
                   </span>
@@ -436,7 +436,7 @@ export default function ResearchOverviewPanel({
                   </span>
                 </div>
               ) : (
-                <div className="text-gray-500 dark:text-gray-400">No persisted Monte Carlo yet.</div>
+                <div className="text-gray-500 dark:text-gray-400">Nenhum Monte Carlo persistido.</div>
               )}
             </div>
           </div>
@@ -462,18 +462,18 @@ export default function ResearchOverviewPanel({
               }
               className="rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-2 py-1 text-xs"
             >
-              <option value="all">All</option>
-              <option value="run">Runs</option>
-              <option value="optimization">Optimizations</option>
+              <option value="all">Todos</option>
+              <option value="run">Execuções</option>
+              <option value="optimization">Otimizações</option>
               <option value="walkforward">Walk-Forward</option>
               <option value="montecarlo">Monte Carlo</option>
-              <option value="pairs_backtest">Pairs</option>
+              <option value="pairs_backtest">Pares</option>
             </select>
           </div>
           <div className="space-y-3">
             {timeline.length === 0 && (
               <p className="text-sm text-gray-500 dark:text-gray-400">
-                Run research jobs to build a persisted timeline here.
+                Execute pesquisas para construir uma linha do tempo persistida.
               </p>
             )}
             {timeline.map((entry) => (
@@ -561,7 +561,7 @@ export default function ResearchOverviewPanel({
               <div className="rounded-md bg-gray-50 dark:bg-gray-800 px-3 py-3">
                 <div className="flex items-center text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-2">
                   <GitBranch className="h-3 w-3 mr-1" />
-                  Related Experiments
+                  Experimentos relacionados
                 </div>
                 {selectedDetail.related_experiments.length === 0 ? (
                   <div className="text-xs text-gray-500 dark:text-gray-400">
@@ -603,19 +603,19 @@ export default function ResearchOverviewPanel({
               <div className="rounded-md bg-gray-50 dark:bg-gray-800 px-3 py-3">
                 <div className="flex items-center text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-2">
                   <Link2 className="h-3 w-3 mr-1" />
-                  Context Comparison
+                  Comparação de contexto
                 </div>
                 {isLoadingContext ? (
                   <div className="flex items-center text-xs text-gray-500 dark:text-gray-400">
                     <Loader2 className="h-3 w-3 mr-2 animate-spin" />
-                    Loading linked artifacts...
+                    Carregando artefatos vinculados...
                   </div>
                 ) : (
                   <div className="space-y-3">
                     <div className="grid grid-cols-2 gap-2 text-xs">
                       <label className="space-y-1">
                         <span className="uppercase tracking-wide text-gray-500 dark:text-gray-400">
-                          Optimization Source
+                          Origem da otimização
                         </span>
                         <select
                           value={contextOverrides.optimizationId}
@@ -627,17 +627,17 @@ export default function ResearchOverviewPanel({
                           }
                           className="w-full rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-2 py-2"
                         >
-                          <option value="auto">Auto</option>
+                          <option value="auto">Automática</option>
                           {contextCandidates.optimization.map((candidate) => (
                             <option key={candidate.experiment_id} value={candidate.experiment_id}>
-                              {candidate.experiment_id}
+                              {candidate.strategy_names.join(', ') || 'Otimização sem estratégia'}
                             </option>
                           ))}
                         </select>
                       </label>
                       <label className="space-y-1">
                         <span className="uppercase tracking-wide text-gray-500 dark:text-gray-400">
-                          Walk-Forward Source
+                          Origem do walk-forward
                         </span>
                         <select
                           value={contextOverrides.walkforwardId}
@@ -649,17 +649,17 @@ export default function ResearchOverviewPanel({
                           }
                           className="w-full rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-2 py-2"
                         >
-                          <option value="auto">Auto</option>
+                          <option value="auto">Automática</option>
                           {contextCandidates.walkforward.map((candidate) => (
                             <option key={candidate.experiment_id} value={candidate.experiment_id}>
-                              {candidate.experiment_id}
+                              {candidate.strategy_names.join(', ') || 'Walk-forward sem estratégia'}
                             </option>
                           ))}
                         </select>
                       </label>
                       <label className="space-y-1">
                         <span className="uppercase tracking-wide text-gray-500 dark:text-gray-400">
-                          Monte Carlo Source
+                          Origem do Monte Carlo
                         </span>
                         <select
                           value={contextOverrides.montecarloId}
@@ -671,26 +671,26 @@ export default function ResearchOverviewPanel({
                           }
                           className="w-full rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-2 py-2"
                         >
-                          <option value="auto">Auto</option>
+                          <option value="auto">Automática</option>
                           {contextCandidates.montecarlo.map((candidate) => (
                             <option key={candidate.experiment_id} value={candidate.experiment_id}>
-                              {candidate.experiment_id}
+                              {candidate.strategy_names.join(', ') || 'Monte Carlo sem estratégia'}
                             </option>
                           ))}
                         </select>
                       </label>
                       <div className="rounded-md border border-dashed border-gray-200 dark:border-gray-700 px-2 py-2">
                         <div className="uppercase tracking-wide text-gray-500 dark:text-gray-400">
-                          Mode
+                          Modo
                         </div>
                         <div className="mt-1 font-medium text-gray-900 dark:text-gray-100">
-                          Explicit compare
+                          Comparação explícita
                         </div>
                       </div>
                     </div>
                     <div className="flex items-center justify-between gap-3">
                       <div className="text-xs text-gray-500 dark:text-gray-400">
-                        Save this curated comparison as a reusable research workspace.
+                        Salve esta comparação como um estudo reutilizável.
                       </div>
                       <button
                         type="button"
@@ -699,7 +699,7 @@ export default function ResearchOverviewPanel({
                         className="rounded bg-indigo-100 px-3 py-2 text-xs font-medium text-indigo-800 transition-colors hover:bg-indigo-200 disabled:opacity-50 dark:bg-indigo-900/40 dark:text-indigo-200 dark:hover:bg-indigo-900/60"
                       >
                         <Save className="mr-1 inline h-3 w-3" />
-                        {isSavingWorkspace ? 'Saving...' : 'Save Workspace'}
+                        {isSavingWorkspace ? 'Salvando...' : 'Salvar estudo'}
                       </button>
                     </div>
                     <div className="grid grid-cols-2 gap-2 text-xs">
@@ -783,7 +783,7 @@ export default function ResearchOverviewPanel({
                             disabled={isOpeningRun}
                             className="mt-2 rounded bg-amber-100 px-2 py-1 text-xs font-medium text-amber-800 transition-colors hover:bg-amber-200 disabled:opacity-50 dark:bg-amber-900/40 dark:text-amber-200 dark:hover:bg-amber-900/60"
                           >
-                            {isOpeningRun ? 'Opening...' : 'Open Run'}
+                            {isOpeningRun ? 'Abrindo...' : 'Abrir execução'}
                           </button>
                         )}
                       </div>
@@ -791,7 +791,7 @@ export default function ResearchOverviewPanel({
                     <div className="grid grid-cols-2 gap-2 text-xs">
                       <div className="rounded-md border border-gray-200 dark:border-gray-700 px-2 py-2">
                         <div className="uppercase tracking-wide text-gray-500 dark:text-gray-400">
-                          Objective
+                          Objetivo
                         </div>
                         <div className="mt-1 font-medium text-gray-900 dark:text-gray-100">
                           {alignment.optimizationObjectiveValue !== null
@@ -801,7 +801,7 @@ export default function ResearchOverviewPanel({
                       </div>
                       <div className="rounded-md border border-gray-200 dark:border-gray-700 px-2 py-2">
                         <div className="uppercase tracking-wide text-gray-500 dark:text-gray-400">
-                          OOS Avg Return
+                          Retorno médio fora da amostra
                         </div>
                         <div className="mt-1 font-medium text-gray-900 dark:text-gray-100">
                           {alignment.walkForwardAvgTestReturn !== null
@@ -811,7 +811,7 @@ export default function ResearchOverviewPanel({
                       </div>
                       <div className="rounded-md border border-gray-200 dark:border-gray-700 px-2 py-2">
                         <div className="uppercase tracking-wide text-gray-500 dark:text-gray-400">
-                          Loss Prob
+                          Probabilidade de perda
                         </div>
                         <div className="mt-1 font-medium text-gray-900 dark:text-gray-100">
                           {alignment.monteCarloLossProbability !== null
@@ -821,10 +821,10 @@ export default function ResearchOverviewPanel({
                       </div>
                       <div className="rounded-md border border-gray-200 dark:border-gray-700 px-2 py-2">
                         <div className="uppercase tracking-wide text-gray-500 dark:text-gray-400">
-                          Run Link
+                          Vínculo da execução
                         </div>
                         <div className="mt-1 font-medium text-gray-900 dark:text-gray-100">
-                          {alignment.runLinkAligned ? 'Aligned' : 'Unaligned'}
+                          {alignment.runLinkAligned ? 'Alinhado' : 'Não alinhado'}
                         </div>
                       </div>
                     </div>

@@ -7,6 +7,7 @@ export type ResultsTab = 'history' | 'compare' | 'workspaces';
 export type AdvancedTool =
   | 'allocation'
   | 'organizer'
+  | 'product-data'
   | 'optimization'
   | 'research'
   | 'walkforward'
@@ -54,13 +55,14 @@ export function useAppShellState({
   const advancedTools = [
     { id: 'allocation' as const, label: 'Planejamento de carteira' },
     { id: 'organizer' as const, label: 'Organizador pessoal' },
-    { id: 'optimization' as const, label: 'Optimization' },
+    { id: 'product-data' as const, label: 'Dados de produtos' },
+    { id: 'optimization' as const, label: 'Otimização' },
     { id: 'research' as const, label: 'Pesquisa guiada' },
     { id: 'walkforward' as const, label: 'Walk-Forward' },
     { id: 'montecarlo' as const, label: 'Monte Carlo' },
-    { id: 'pairs' as const, label: 'Pairs B3' },
+    { id: 'pairs' as const, label: 'Pares B3' },
     { id: 'wege3' as const, label: 'WEGE3 Regra A' },
-    { id: 'drilldown' as const, label: 'Drilldown' },
+    { id: 'drilldown' as const, label: 'Análise detalhada' },
   ];
 
   function openWorkspaceInResearch(workspacePayload: ResearchWorkspacePayload) {

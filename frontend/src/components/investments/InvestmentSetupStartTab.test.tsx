@@ -13,154 +13,6 @@ const marketExplorer = {
   ranking_backlog: [],
 };
 
-const productDataPlan = {
-  title: 'Plano pos-roadmap de dados de produto',
-  plain_language_summary: 'Fontes oficiais e cobertura por familia.',
-  status: 'post_roadmap',
-  source_count: 1,
-  connected_source_count: 0,
-  partial_source_count: 1,
-  sources: [
-    {
-      source_id: 'b3_listed_products',
-      label: 'B3 - Produtos listados',
-      url: 'https://www.b3.com.br/',
-      coverage: 'Produtos listados e dados publicos.',
-      freshness_policy: 'refresh sob demanda',
-      integration_status: 'partial',
-      connector_status: 'partial',
-      cache_key: 'b3_listed_products',
-      families: ['stocks_brazil'],
-      expected_fields: ['ticker', 'tipo_produto'],
-    },
-  ],
-  family_coverage: [
-    {
-      family_id: 'stocks_brazil',
-      label: 'Acoes brasileiras',
-      instrument_count: 1,
-      product_profile_count: 1,
-      coverage_score: 1,
-      external_data_status: 'partial',
-    },
-  ],
-  source_manifest: {
-    title: 'Manifesto local de dados externos',
-    plain_language_summary: 'Mostra cache local por fonte.',
-    cache_root: 'data/product_sources',
-    checked_at: '2026-05-04T12:00:00Z',
-    source_count: 1,
-    warm_source_count: 0,
-    stale_source_count: 0,
-    sources: [
-      {
-        source_id: 'b3_listed_products',
-        cache_key: 'b3_listed_products',
-        cache_dir: 'data/product_sources/b3_listed_products',
-        exists: false,
-        file_count: 0,
-        total_size_bytes: 0,
-        latest_file_name: null,
-        latest_file_at: null,
-        age_days: null,
-        freshness_status: 'empty',
-        freshness_label: 'sem cache local',
-        connector_status: 'partial',
-        expected_fields: ['ticker', 'tipo_produto'],
-        row_count: null,
-        schema_version: null,
-        checksum_sha256: null,
-        collection_mode: null,
-        refresh_history: [],
-      },
-    ],
-    takeaways: ['Nenhuma fonte nova de produto tem cache local dedicado ainda.'],
-  },
-  catalog_enrichment: [
-    {
-      family_id: 'fiis',
-      source_id: 'b3_fii_listed',
-      matched_instrument_count: 0,
-      cached_row_count: 0,
-      status: 'waiting_for_cache',
-      sample: [],
-      next_action: 'Executar refresh de b3_fii_listed para ativar enriquecimento.',
-    },
-  ],
-  implementation_steps: ['Criar inventario de fontes oficiais.'],
-  roadmap_steps: [
-    {
-      step_id: 'dataset_versioning',
-      label: 'Persistencia/versionamento dos datasets',
-      status: 'manifest_available',
-      release_ids: [],
-    },
-  ],
-  next_release_candidates: [
-    {
-      release_id: 'etf_fee_tracking',
-      label: 'ETFs/BDRs: taxa e tracking',
-      source_ids: ['b3_listed_products'],
-      user_value: 'Mostrar diferenca entre indice e produto investivel.',
-      screeners_enabled: ['custo_etf'],
-      ranking_candidates: ['taxa_administracao'],
-      status: 'specified',
-    },
-  ],
-  market_filter_backlog: [
-    {
-      filter_id: 'liquidity',
-      label: 'Liquidez negociada',
-      families: ['stocks_brazil'],
-      status: 'needs_external_data',
-    },
-  ],
-  validation_plan: [
-    {
-      gate_id: 'cache_manifest',
-      label: 'Cache e manifesto',
-      checks: ['timestamp de coleta', 'idade do cache'],
-    },
-  ],
-  quality_gate: ['Fonte primaria ou secundaria marcada.'],
-};
-
-const investorEasyParity = {
-  title: 'Paridade Investidor Facil',
-  source_url: 'https://investidor-facil-gnje.vercel.app/',
-  plain_language_summary: 'Mapa de funcionalidades e calculadoras educativas.',
-  observed_at: '2026-05-05',
-  calculator_count: 15,
-  available_calculator_count: 15,
-  feature_coverage: [
-    {
-      feature_id: 'organized_portfolio',
-      label: 'Carteira organizada',
-      site_offer: 'Painel simples.',
-      local_status: 'available',
-      local_surface: 'Carteiras e resultados.',
-    },
-  ],
-  calculator_suite: [
-    {
-      calculator_id: 'compound_interest',
-      label: 'Juros compostos',
-      tier: 'basico',
-      formula_family: 'future_value',
-      status: 'available',
-      local_surface: 'Comparador com aportes.',
-    },
-  ],
-  plan_equivalence: [
-    {
-      plan_label: 'Gratis',
-      site_limit: '5 calculadoras basicas.',
-      local_equivalent: 'Grupo Basico sem bloqueio local.',
-    },
-  ],
-  remaining_gaps: ['PDF mensal'],
-};
-
 const presetGroups = [
   {
     label: 'Renda fixa guiada',
@@ -193,9 +45,7 @@ describe('InvestmentSetupStartTab', () => {
         entryMode="guided"
         presetGroups={presetGroups}
         selectedPresetId="fixed_income_ipca_vs_cdi"
-        investorEasyParity={investorEasyParity}
         marketExplorer={marketExplorer}
-        productDataPlan={productDataPlan}
         onChooseGuided={onChooseGuided}
         onChooseManual={onChooseManual}
         onApplyPreset={onApplyPreset}
@@ -267,9 +117,7 @@ describe('InvestmentSetupStartTab', () => {
         entryMode="manual"
         presetGroups={presetGroups}
         selectedPresetId="fixed_income_ipca_vs_cdi"
-        investorEasyParity={investorEasyParity}
         marketExplorer={marketExplorer}
-        productDataPlan={productDataPlan}
         onChooseGuided={vi.fn()}
         onChooseManual={vi.fn()}
         onApplyPreset={onApplyPreset}

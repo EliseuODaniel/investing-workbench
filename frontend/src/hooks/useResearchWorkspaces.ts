@@ -15,8 +15,8 @@ export function useResearchWorkspaces(
       const response = await apiClient.listResearchWorkspaces();
       setWorkspaces(response);
       onError(null);
-    } catch (error: any) {
-      onError(error.response?.data?.detail || 'Failed to load research workspaces');
+    } catch {
+      onError('Não foi possível carregar os estudos de pesquisa.');
     } finally {
       setIsLoading(false);
     }

@@ -54,7 +54,7 @@ export default function InvestmentProductRealismPanel({
                 {dimension.label}
               </div>
               <span
-                className={`rounded-full border px-2 py-1 text-[11px] font-medium uppercase tracking-[0.14em] ${
+                className={`rounded-full border px-2 py-1 text-xs font-medium uppercase tracking-[0.14em] ${
                   STATUS_STYLES[dimension.status] ?? STATUS_STYLES.not_modeled
                 }`}
               >
@@ -70,7 +70,7 @@ export default function InvestmentProductRealismPanel({
                 {dimension.current_scope.map((item) => (
                   <span
                     key={`${dimension.dimension_id}-${item}`}
-                    className="rounded-full border border-gray-200 bg-white px-2 py-1 text-[11px] text-gray-600 dark:border-gray-700 dark:bg-gray-900/80 dark:text-gray-300"
+                    className="rounded-full border border-gray-200 bg-white px-2 py-1 text-xs text-gray-600 dark:border-gray-700 dark:bg-gray-900/80 dark:text-gray-300"
                   >
                     {item}
                   </span>

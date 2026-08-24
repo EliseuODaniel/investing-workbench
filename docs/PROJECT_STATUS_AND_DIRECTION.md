@@ -37,9 +37,10 @@ The product center has shifted. The most important surface is now `Investimentos
 
 The migration to `src/investing_workbench/` is real, not just decorative. API entrypoints are much thinner than before, and the application/domain/infrastructure split is visible across runs, datasets, experiments, pairs trading, allocation, and investments.
 
-The main architecture pressure has moved to two hotspots, with the first extraction now started:
+The main architecture pressure is now concentrated in backend investment
+composition and in the remaining large, feature-specific frontend panels:
 
-- `frontend/src/components/InvestmentsWorkspace.tsx` is now the product UX hotspot. It is useful and feature-rich, but too large to remain the long-term owner of setup, review, results, chart behavior, fixed-income explanations, and portfolio controls.
+- `frontend/src/components/InvestmentsWorkspace.tsx` now orchestrates a two-level guided flow. Organizer and product-data administration are independent lazy advanced tools, setup navigation is extracted, and result composition is grouped; further splits should target individual review/result panels instead of reintroducing nested product surfaces.
 - `src/investing_workbench/application/investments/service.py` is now the backend product logic hotspot. It carries too much data loading, simulation, fixed-income methodology, ranking, summary, and narrative work in one file.
 - `src/investing_workbench/application/investments/narratives.py` now owns the first slice of methodology, decision, and objective narrative payloads.
 - `src/investing_workbench/application/investments/decision_profile.py` normalizes investor profile inputs for didactic guidance.
@@ -71,8 +72,8 @@ This means the next improvements should prioritize:
 
 ## Recommended Near-Term Sequence
 
-1. Continue modularizing the Investments frontend.
-   The result methodology/decision panels and decision-profile form are extracted. Next, split setup tabs, review, chart panels, and custom portfolio controls into smaller components and hooks while keeping the default path guided and uncluttered.
+1. Continue modularizing the remaining Investments feature panels.
+   The shell, setup navigation, result composition, Organizer, and product-data administration now have separate ownership. Next, split only the review and domain-heavy result panels whose internal responsibilities still justify it, while preserving the two-level guided path.
 
 2. Continue modularizing the Investments backend.
    Narrative outputs and decision-profile normalization are extracted. Next, separate catalog/data loading, market asset simulation, fixed-income index studies, Tesouro Direto rolling studies, portfolio simulation, and summary generation.

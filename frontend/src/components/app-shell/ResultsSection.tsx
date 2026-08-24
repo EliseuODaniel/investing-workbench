@@ -64,6 +64,7 @@ export default function ResultsSection({
             tabs={resultsTabs}
             activeTab={resultsTab}
             onChange={onResultsTabChange}
+            ariaLabel="Seções de resultados"
           />
         </div>
       </div>

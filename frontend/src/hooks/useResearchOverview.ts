@@ -30,8 +30,8 @@ export function useResearchOverview(onError: (message: string | null) => void) {
       setWalkForwardExecutions(walkForwardResponse);
       setMonteCarloExecutions(monteCarloResponse);
       onError(null);
-    } catch (error: any) {
-      onError(error.response?.data?.detail || 'Failed to load research overview');
+    } catch {
+      onError('Não foi possível carregar a visão geral da pesquisa.');
     } finally {
       setIsLoading(false);
     }

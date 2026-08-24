@@ -34,8 +34,8 @@ export function useDatasets(onError: (message: string | null) => void) {
       if (!selectedDatasetId && response.length > 0) {
         setSelectedDatasetId(response[0].dataset_id);
       }
-    } catch (error: any) {
-      onError(error.response?.data?.detail || 'Failed to load dataset catalog');
+    } catch {
+      onError('Não foi possível carregar o catálogo de bases.');
     } finally {
       setIsLoadingDatasets(false);
     }
@@ -48,8 +48,8 @@ export function useDatasets(onError: (message: string | null) => void) {
       try {
         const response = await apiClient.getDataset(datasetId);
         setSelectedDataset(response);
-      } catch (error: any) {
-        onError(error.response?.data?.detail || 'Failed to load dataset details');
+      } catch {
+        onError('Não foi possível carregar os detalhes da base.');
       } finally {
         setIsLoadingSelectedDataset(false);
       }
@@ -80,8 +80,8 @@ export function useDatasets(onError: (message: string | null) => void) {
         setSelectedDatasetId(response.dataset_id);
         setSelectedDataset(response);
         return response;
-      } catch (error: any) {
-        onError(error.response?.data?.detail || 'Failed to import dataset');
+      } catch {
+        onError('Não foi possível importar a base.');
         return null;
       } finally {
         setIsImportingDataset(false);
@@ -101,8 +101,8 @@ export function useDatasets(onError: (message: string | null) => void) {
         await refreshDatasets();
         setSelectedDataset(response);
         return response;
-      } catch (error: any) {
-        onError(error.response?.data?.detail || 'Failed to refresh dataset');
+      } catch {
+        onError('Não foi possível atualizar a base.');
         return null;
       } finally {
         setIsRefreshingDataset(false);
@@ -130,8 +130,8 @@ export function useDatasets(onError: (message: string | null) => void) {
         await refreshDatasets();
         setSelectedDataset(response);
         return response;
-      } catch (error: any) {
-        onError(error.response?.data?.detail || 'Failed to update refresh policy');
+      } catch {
+        onError('Não foi possível atualizar a política da base.');
         return null;
       } finally {
         setIsUpdatingRefreshPolicy(false);
@@ -152,8 +152,8 @@ export function useDatasets(onError: (message: string | null) => void) {
           setSelectedDataset(response[0]);
         }
         return response;
-      } catch (error: any) {
-        onError(error.response?.data?.detail || 'Failed to refresh due datasets');
+      } catch {
+        onError('Não foi possível atualizar as bases pendentes.');
         return null;
       } finally {
         setIsRefreshingDueDatasets(false);

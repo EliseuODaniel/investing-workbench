@@ -63,10 +63,10 @@ const response = {
 } as const;
 
 describe('useBacktestWorkspace state helpers', () => {
-  it('normalizes successful runs back to the charts tab', () => {
+  it('normalizes successful runs to the summary tab', () => {
     expect(deriveSuccessfulWorkspaceState(response as any)).toMatchObject({
       appState: 'success',
-      activeTab: 'charts',
+      activeTab: 'summary',
       backtestResponse: response,
     });
   });

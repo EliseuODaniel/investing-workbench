@@ -94,9 +94,9 @@ export function useExperimentContextDrilldown(
           setMonteCarloResults(monteCarloPayload);
         }
       })
-      .catch((error: any) => {
+      .catch(() => {
         if (!isCancelled) {
-          onError(error.response?.data?.detail || 'Failed to load contextual research comparison');
+          onError('Não foi possível carregar a comparação contextual da pesquisa.');
         }
       })
       .finally(() => {

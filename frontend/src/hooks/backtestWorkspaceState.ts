@@ -14,7 +14,7 @@ export function deriveSuccessfulWorkspaceState(
 ): SuccessfulWorkspaceState {
   return {
     appState: 'success',
-    activeTab: 'charts',
+    activeTab: 'summary',
     backtestResponse: response,
   };
 }

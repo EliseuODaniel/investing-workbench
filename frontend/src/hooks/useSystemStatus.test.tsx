@@ -78,6 +78,6 @@ describe('useSystemStatus', () => {
     });
 
     expect(result.current.status).toBeNull();
-    expect(result.current.error).toBe('Status unavailable');
+    expect(result.current.error).toBe('Status indisponível: offline');
   });
 });

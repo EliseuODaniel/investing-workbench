@@ -125,7 +125,7 @@ export function useStrategySetupExecution() {
         setSetupRunErrors((current) => ({
           ...current,
           [plan.strategy_id]:
-            err?.response?.data?.detail || 'Nao foi possivel executar este setup.',
+            err?.response?.data?.detail || 'Não foi possível executar esta configuração.',
         }));
       } finally {
         setRunningStrategyId(null);
@@ -182,7 +182,7 @@ export function useStrategySetupExecution() {
     );
     setHandoffMessages((current) => ({
       ...current,
-      [plan.strategy_id]: 'Setup enviado para o laboratorio de Pairs.',
+      [plan.strategy_id]: 'Configuração enviada para o laboratório de pares.',
     }));
   }, []);
 

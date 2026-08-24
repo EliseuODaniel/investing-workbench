@@ -45,9 +45,6 @@ interface InvestmentSetupReviewTabProps {
     updated_at: string;
   }>;
   instrumentsByCategory: InstrumentByCategory[];
-  isLoadingCatalog: boolean;
-  isComparing: boolean;
-  compare: () => Promise<void> | void;
   onToggleAsset: (instrumentId: string) => void;
   onToggleAssetEditor: () => void;
   onToggleBenchmark: (benchmarkId: string) => void;
@@ -87,9 +84,6 @@ export default function InvestmentSetupReviewTab({
   customPortfolioPreview,
   savedPortfolios,
   instrumentsByCategory,
-  isLoadingCatalog,
-  isComparing,
-  compare,
   onToggleAsset,
   onToggleAssetEditor,
   onToggleBenchmark,
@@ -132,7 +126,7 @@ export default function InvestmentSetupReviewTab({
                   {selectedPreset.goal_label}
                 </p>
               </div>
-              <div className="flex flex-wrap gap-2 text-[11px]">
+              <div className="flex flex-wrap gap-2 text-xs">
                 <span className="rounded-full border border-blue-300 px-2 py-1 font-medium text-blue-800 dark:border-blue-700 dark:text-blue-200">
                   {selectedPreset.asset_ids.length} comparativos sugeridos
                 </span>
@@ -181,11 +175,11 @@ export default function InvestmentSetupReviewTab({
                       <div className="text-sm font-semibold text-gray-900 dark:text-gray-100">
                         {instrument.label}
                       </div>
-                      <span className="rounded-full border border-emerald-300 px-2 py-1 text-[11px] font-medium text-emerald-800 dark:border-emerald-700 dark:text-emerald-200">
+                      <span className="rounded-full border border-emerald-300 px-2 py-1 text-xs font-medium text-emerald-800 dark:border-emerald-700 dark:text-emerald-200">
                         carteira guiada
                       </span>
                       {instrument.rebalance_frequency ? (
-                        <span className="rounded-full border border-blue-300 px-2 py-1 text-[11px] font-medium text-blue-800 dark:border-blue-700 dark:text-blue-200">
+                        <span className="rounded-full border border-blue-300 px-2 py-1 text-xs font-medium text-blue-800 dark:border-blue-700 dark:text-blue-200">
                           rebalanceamento {instrument.rebalance_frequency}
                         </span>
                       ) : null}
@@ -223,7 +217,7 @@ export default function InvestmentSetupReviewTab({
                       <div className="text-sm font-semibold text-gray-900 dark:text-gray-100">
                         {instrument.label}
                       </div>
-                      <span className="rounded-full border border-gray-300 px-2 py-1 text-[11px] text-gray-600 dark:border-gray-700 dark:text-gray-300">
+                      <span className="rounded-full border border-gray-300 px-2 py-1 text-xs text-gray-600 dark:border-gray-700 dark:text-gray-300">
                         {instrument.category_label}
                       </span>
                     </div>
@@ -534,7 +528,7 @@ export default function InvestmentSetupReviewTab({
                       {portfolio.components.map((component) => (
                         <span
                           key={`${portfolio.portfolio_id}-${component.component_id}`}
-                          className="rounded-full border border-gray-200 px-2 py-1 text-[11px] text-gray-600 dark:border-gray-700 dark:text-gray-300"
+                          className="rounded-full border border-gray-200 px-2 py-1 text-xs text-gray-600 dark:border-gray-700 dark:text-gray-300"
                         >
                           {instrumentLookup.get(component.component_id)?.label ??
                             component.component_id}
@@ -555,32 +549,18 @@ export default function InvestmentSetupReviewTab({
           </div>
         )}
 
-        <div className="mt-6 flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            onClick={() => void compare()}
-            disabled={isLoadingCatalog || isComparing || (request.asset_ids ?? []).length === 0}
-            className="rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {isComparing
-              ? 'Comparando...'
-              : entryMode === 'guided'
-                ? 'Rodar estudo'
-                : 'Comparar seleção manual'}
-          </button>
-          <div className="text-sm text-gray-500 dark:text-gray-400">
-            {entryMode === 'guided' && selectedPreset ? (
-              <>
-                Você está partindo de <strong>{selectedPreset.label}</strong> com{' '}
-                <strong>{selectedAssets.length}</strong> comparativos.
-              </>
-            ) : (
-              <>
-                Você está montando uma comparação com <strong>{selectedAssets.length}</strong>{' '}
-                comparativos e <strong>{selectedSimpleAssetCount}</strong> ativos simples.
-              </>
-            )}
-          </div>
+        <div className="mt-6 text-sm text-gray-500 dark:text-gray-400">
+          {entryMode === 'guided' && selectedPreset ? (
+            <>
+              Você está partindo de <strong>{selectedPreset.label}</strong> com{' '}
+              <strong>{selectedAssets.length}</strong> comparativos.
+            </>
+          ) : (
+            <>
+              Você está montando uma comparação com <strong>{selectedAssets.length}</strong>{' '}
+              comparativos e <strong>{selectedSimpleAssetCount}</strong> ativos simples.
+            </>
+          )}
         </div>
       </div>
 
@@ -625,7 +605,7 @@ function ProductProfileSummary({
       {items.map((item) => (
         <span
           key={`${instrument.instrument_id}-${item}`}
-          className="rounded-full border border-gray-200 bg-gray-50 px-2 py-1 text-[11px] leading-4 text-gray-600 dark:border-gray-700 dark:bg-gray-900/60 dark:text-gray-300"
+          className="rounded-full border border-gray-200 bg-gray-50 px-2 py-1 text-xs leading-4 text-gray-600 dark:border-gray-700 dark:bg-gray-900/60 dark:text-gray-300"
         >
           {item}
         </span>

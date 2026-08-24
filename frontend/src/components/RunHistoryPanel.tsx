@@ -77,7 +77,7 @@ export default function RunHistoryPanel({
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Buscar por config, run ou estratégia"
+            placeholder="Buscar por configuração, execução ou estratégia"
             aria-label="Buscar no histórico"
             className="form-input pl-8 text-sm w-full"
           />
@@ -102,18 +102,13 @@ export default function RunHistoryPanel({
                 className="p-3 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
               >
                 <button type="button" onClick={() => onLoadRun(run.run_id)} className="w-full text-left">
-                  <div className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate" title={run.config_path}>
+                  <div className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
                     {configFileName}
                   </div>
-                  {run.config_path !== configFileName && (
-                    <div className="text-xs text-gray-500 dark:text-gray-400 truncate" title={run.config_path}>
-                      {run.config_path}
-                    </div>
-                  )}
                   <div className="mt-1 flex flex-wrap items-center gap-2">
                     {run.run_quality?.status === 'legacy_invalid' ? (
                       <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-xs font-medium text-amber-200">
-                        Legado invalido
+                        Legado inválido
                       </span>
                     ) : null}
                   </div>
@@ -147,22 +142,22 @@ export default function RunHistoryPanel({
                   </summary>
                   <div className="mt-2 space-y-1 text-xs">
                     <div className="break-all">
-                      <span className="font-medium text-gray-500 dark:text-gray-400">Run ID: </span>
+                      <span className="font-medium text-gray-500 dark:text-gray-400">ID da execução: </span>
                       <code className="font-mono text-gray-700 dark:text-gray-300">{run.run_id}</code>
                     </div>
                     <div className="break-all">
-                      <span className="font-medium text-gray-500 dark:text-gray-400">Fingerprint: </span>
+                      <span className="font-medium text-gray-500 dark:text-gray-400">Assinatura dos dados: </span>
                       <code className="font-mono text-gray-700 dark:text-gray-300">{run.data_fingerprint}</code>
                     </div>
                     <div className="break-all">
-                      <span className="font-medium text-gray-500 dark:text-gray-400">Config: </span>
+                      <span className="font-medium text-gray-500 dark:text-gray-400">Configuração: </span>
                       <code className="font-mono text-gray-700 dark:text-gray-300">{run.config_path}</code>
                     </div>
                   </div>
                 </details>
                 {run.run_quality?.status === 'legacy_invalid' ? (
                   <div className="mt-3 text-xs text-amber-200">
-                    Comparacao desativada para runs legados invalidados.
+                    Comparação desativada para execuções legadas invalidadas.
                   </div>
                 ) : (
                   <button

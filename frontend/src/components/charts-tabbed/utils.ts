@@ -51,3 +51,8 @@ export function toNumber(
   }
   return 0;
 }
+
+export function toTradeTimestamp(value: Date | string | number): number | null {
+  const timestamp = value instanceof Date ? value.getTime() : new Date(value).getTime();
+  return Number.isFinite(timestamp) ? timestamp : null;
+}

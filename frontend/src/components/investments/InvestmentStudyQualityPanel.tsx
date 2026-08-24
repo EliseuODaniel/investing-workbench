@@ -43,7 +43,7 @@ export default function InvestmentStudyQualityPanel({
                 {check.label}
               </div>
               <span
-                className={`rounded-full border px-2 py-1 text-[11px] font-medium ${
+                className={`rounded-full border px-2 py-1 text-xs font-medium ${
                   check.status === 'complete'
                     ? 'border-emerald-300 text-emerald-700 dark:border-emerald-700 dark:text-emerald-200'
                     : 'border-amber-300 text-amber-700 dark:border-amber-700 dark:text-amber-200'

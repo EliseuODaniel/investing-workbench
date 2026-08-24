@@ -51,7 +51,7 @@ export default function InvestmentComparisonSummaryPanel({
                       {row.description}
                     </div>
                     {row.component_breakdown.length > 0 ? (
-                      <div className="mt-2 inline-flex rounded-full border border-emerald-300 px-2 py-1 text-[11px] font-medium text-emerald-800 dark:border-emerald-700 dark:text-emerald-200">
+                      <div className="mt-2 inline-flex rounded-full border border-emerald-300 px-2 py-1 text-xs font-medium text-emerald-800 dark:border-emerald-700 dark:text-emerald-200">
                         carteira rebalanceada
                       </div>
                     ) : null}

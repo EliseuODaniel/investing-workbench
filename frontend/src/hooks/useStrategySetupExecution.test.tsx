@@ -119,7 +119,7 @@ describe('useStrategySetupExecution', () => {
 
     await waitFor(() => {
       expect(result.current.handoffMessages.pairs_cointegration).toContain(
-        'laboratorio de Pairs'
+        'laboratório de pares'
       );
     });
     expect(window.localStorage.getItem('investing-workbench.pairs-setup-handoff.v1')).toContain(

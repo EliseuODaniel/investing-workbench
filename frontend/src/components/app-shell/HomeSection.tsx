@@ -49,7 +49,7 @@ function ActionCard({
           {icon}
         </div>
         {badge ? (
-          <span className="rounded-full bg-gray-100 px-2.5 py-1 text-[11px] font-medium text-gray-600 dark:bg-gray-700 dark:text-gray-200">
+          <span className="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-600 dark:bg-gray-700 dark:text-gray-200">
             {badge}
           </span>
         ) : null}

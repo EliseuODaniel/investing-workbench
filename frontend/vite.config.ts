@@ -32,11 +32,7 @@ export default defineConfig(({ mode }) => {
             return 'react-vendor'
           }
 
-          if (
-            hasPackagePath(id, 'recharts') ||
-            hasPackagePath(id, 'plotly.js') ||
-            hasPackagePath(id, 'react-plotly.js')
-          ) {
+          if (hasPackagePath(id, 'recharts')) {
             return 'charts-vendor'
           }
 

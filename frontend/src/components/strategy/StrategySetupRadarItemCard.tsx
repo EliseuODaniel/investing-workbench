@@ -91,7 +91,7 @@ export function StrategySetupRadarItemCard({
                 .map(([key, value]) => (
                   <span
                     key={key}
-                    className="rounded-full bg-gray-100 px-2 py-0.5 text-[11px] text-gray-600 dark:bg-gray-800 dark:text-gray-300"
+                    className="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600 dark:bg-gray-800 dark:text-gray-300"
                   >
                     {key}: {String(value)}
                   </span>
@@ -100,21 +100,21 @@ export function StrategySetupRadarItemCard({
           ) : null}
           {latestHistory ? (
             <div className="mt-2 flex flex-wrap gap-1">
-              <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] text-emerald-700 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-200">
+              <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs text-emerald-700 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-200">
                 {history.length} execucao(oes)
               </span>
               {typeof latestHistory.total_return === 'number' ? (
-                <span className="rounded-full border border-gray-200 bg-gray-50 px-2 py-0.5 text-[11px] text-gray-600 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-300">
+                <span className="rounded-full border border-gray-200 bg-gray-50 px-2 py-0.5 text-xs text-gray-600 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-300">
                   retorno {formatPercent(latestHistory.total_return)}
                 </span>
               ) : null}
               {typeof latestHistory.max_drawdown === 'number' ? (
-                <span className="rounded-full border border-gray-200 bg-gray-50 px-2 py-0.5 text-[11px] text-gray-600 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-300">
+                <span className="rounded-full border border-gray-200 bg-gray-50 px-2 py-0.5 text-xs text-gray-600 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-300">
                   DD {formatPercent(latestHistory.max_drawdown)}
                 </span>
               ) : null}
               {setupScore ? (
-                <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] text-indigo-700 dark:border-indigo-900/50 dark:bg-indigo-950/30 dark:text-indigo-200">
+                <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-xs text-indigo-700 dark:border-indigo-900/50 dark:bg-indigo-950/30 dark:text-indigo-200">
                   score {setupScore.score.toFixed(1)}
                 </span>
               ) : null}

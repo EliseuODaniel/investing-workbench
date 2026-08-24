@@ -6,18 +6,6 @@ afterEach(() => {
   cleanup();
 });
 
-// Mock Plotly
-vi.mock('react-plotly.js', () => {
-  return function MockPlot({ data, layout }: any) {
-    return (
-      <div data-testid="plotly-chart">
-        <div data-testid="plotly-data">{JSON.stringify(data)}</div>
-        <div data-testid="plotly-layout">{JSON.stringify(layout)}</div>
-      </div>
-    );
-  };
-});
-
 vi.mock('../lib/utils', async () => {
   const actual = await vi.importActual<typeof import('../lib/utils')>('../lib/utils');
   return {

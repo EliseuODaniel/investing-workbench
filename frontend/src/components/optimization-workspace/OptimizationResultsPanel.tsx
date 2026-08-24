@@ -28,7 +28,7 @@ export default function OptimizationResultsPanel({
     <div className="rounded-lg border border-gray-200 dark:border-gray-700 p-4">
       <div className="flex items-center justify-between mb-3">
         <h4 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-          Optimization Results
+          Resultados da otimização
         </h4>
         {isLoadingSelected && (
           <Loader2 className="h-4 w-4 animate-spin text-gray-500 dark:text-gray-400" />
@@ -36,10 +36,10 @@ export default function OptimizationResultsPanel({
       </div>
 
       {selectedManifest && (
-        <div className="mb-3 text-xs text-gray-500 dark:text-gray-400">
-          {selectedManifest.optimization_id} | {selectedManifest.direction}{' '}
-          {selectedManifest.objective}
-        </div>
+        <details className="mb-3 text-xs text-gray-500 dark:text-gray-400">
+          <summary className="cursor-pointer font-medium">Detalhes técnicos da otimização</summary>
+          <div className="mt-1 break-all font-mono">{selectedManifest.optimization_id} | {selectedManifest.direction} {selectedManifest.objective}</div>
+        </details>
       )}
 
       {results && (
@@ -47,13 +47,13 @@ export default function OptimizationResultsPanel({
           {optimizationChart && (
             <InteractiveSeriesChart
               title="Leitura visual dos melhores trials"
-              description="Resumo grafico dos melhores resultados da optimization. Clique na legenda para destacar uma série."
+              description="Resumo gráfico dos melhores resultados da otimização. Clique na legenda para destacar uma série."
               data={optimizationChart.data}
               xKey="label"
               series={optimizationChart.series}
               yTickFormatter={objectiveFormatter}
               tooltipValueFormatter={(value) => objectiveFormatter(value)}
-              emptyText="Sem trials completos para gerar o gráfico da optimization."
+              emptyText="Sem tentativas completas para gerar o gráfico da otimização."
               heightClassName="h-[18rem]"
             />
           )}
@@ -62,9 +62,6 @@ export default function OptimizationResultsPanel({
             <div key={result.trial_id} className="rounded-md bg-gray-50 dark:bg-gray-800 px-3 py-3">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <div className="text-xs font-mono text-gray-500 dark:text-gray-400">
-                    {result.trial_id}
-                  </div>
                   <div className="text-sm font-medium text-gray-900 dark:text-gray-100">
                     {result.strategy_name}
                   </div>
@@ -80,14 +77,11 @@ export default function OptimizationResultsPanel({
                   </div>
                 </div>
               </div>
-              {result.run_id && (
-                <div className="mt-2 text-xs text-gray-500 dark:text-gray-400">
-                  Run: <span className="font-mono">{result.run_id}</span>
-                </div>
-              )}
-              <pre className="mt-2 text-xs text-gray-600 dark:text-gray-300 whitespace-pre-wrap">
-                {JSON.stringify(result.parameters, null, 2)}
-              </pre>
+              <details className="mt-2 text-xs text-gray-600 dark:text-gray-300">
+                <summary className="cursor-pointer font-medium">Detalhes técnicos</summary>
+                {result.run_id ? <div className="mt-2 break-all font-mono">ID da execução: {result.run_id}</div> : null}
+                <pre className="mt-2 whitespace-pre-wrap">{JSON.stringify(result.parameters, null, 2)}</pre>
+              </details>
             </div>
           ))}
         </div>

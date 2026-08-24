@@ -3,6 +3,7 @@ import {
   BarChart3,
   Briefcase,
   Crosshair,
+  DatabaseZap,
   FlaskConical,
   GitBranch,
   Orbit,
@@ -17,6 +18,7 @@ import { ResearchWorkspacePayload } from '../../types/api';
 const AllocationSection = lazy(() => import('./AllocationSection'));
 const MonteCarloWorkspace = lazy(() => import('../MonteCarloWorkspace'));
 const OrganizerWorkspace = lazy(() => import('../OrganizerWorkspace'));
+const ProductDataWorkspace = lazy(() => import('../ProductDataWorkspace'));
 const OptimizationWorkspace = lazy(() => import('../OptimizationWorkspace'));
 const PairsTradingWorkspace = lazy(() => import('../PairsTradingWorkspace'));
 const ResearchDrilldownPanel = lazy(() => import('../ResearchDrilldownPanel'));
@@ -56,40 +58,45 @@ const TOOL_COPY: Record<
     eyebrow: 'Pessoal',
     description: 'Metas, carteira manual e calculadoras — fora do fluxo de comparação.',
   },
+  'product-data': {
+    icon: <DatabaseZap className="h-5 w-5" />,
+    eyebrow: 'Administração',
+    description: 'Acompanhe fontes, cobertura e atualizações dos dados de produtos.',
+  },
   optimization: {
     icon: <TrendingUp className="h-5 w-5" />,
     eyebrow: 'Pesquisa',
-    description: 'Varra parametros e veja quais combinacoes sobrevivem melhor.',
+    description: 'Varra parâmetros e veja quais combinações sobrevivem melhor.',
   },
   research: {
     icon: <SearchCode className="h-5 w-5" />,
     eyebrow: 'Contexto',
-    description: 'Relacione runs, otimizacoes, walk-forward e Monte Carlo num estudo guiado.',
+    description: 'Relacione execuções, otimizações, walk-forward e Monte Carlo num estudo guiado.',
   },
   walkforward: {
     icon: <GitBranch className="h-5 w-5" />,
-    eyebrow: 'Validacao',
-    description: 'Recalibre janelas e teste se a estrategia sustenta fora da amostra.',
+    eyebrow: 'Validação',
+    description: 'Recalibre janelas e teste se a estratégia se sustenta fora da amostra.',
   },
   montecarlo: {
     icon: <Orbit className="h-5 w-5" />,
     eyebrow: 'Risco',
-    description: 'Simule cenarios alternativos e distribua incerteza de resultado.',
+    description: 'Simule cenários alternativos e distribua a incerteza do resultado.',
   },
   pairs: {
     icon: <BarChart3 className="h-5 w-5" />,
     eyebrow: 'Long & Short',
-    description: 'Pesquise pairs trading por cointegracao em acoes brasileiras.',
+    description: 'Pesquise pares por cointegração em ações brasileiras.',
   },
   wege3: {
     icon: <Crosshair className="h-5 w-5" />,
-    eyebrow: 'Cenario dedicado',
-    description: 'Rode a regra A de grade por preco em WEGE3 com trilha completa.',
+    eyebrow: 'Cenário dedicado',
+    description: 'Rode a regra A de grade por preço em WEGE3 com trilha completa.',
   },
   drilldown: {
     icon: <FlaskConical className="h-5 w-5" />,
-    eyebrow: 'Diagnostico',
-    description: 'Abra detalhes tecnicos mais profundos de runs e experimentos.',
+    eyebrow: 'Diagnóstico',
+    description: 'Abra detalhes técnicos mais profundos de execuções e experimentos.',
   },
 };
 
@@ -105,6 +112,8 @@ function renderAdvancedTool(
       return <AllocationSection onError={props.onError} />;
     case 'organizer':
       return <OrganizerWorkspace onError={props.onError} />;
+    case 'product-data':
+      return <ProductDataWorkspace onError={props.onError} />;
     case 'optimization':
       return (
         <OptimizationWorkspace
@@ -173,11 +182,11 @@ export default function AdvancedSection({
       <div className="card">
         <div className="max-w-3xl">
           <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-            Estudos avancados
+            Estudos avançados
           </h2>
           <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            Esta area separa o fluxo de pesquisa quantitativa do uso principal. Quem
-            quer apenas rodar um backtest nao precisa passar por estes controles.
+            Esta área separa o fluxo de pesquisa quantitativa do uso principal. Quem
+            quer apenas rodar um backtest não precisa passar por estes controles.
           </p>
         </div>
 
@@ -207,7 +216,7 @@ export default function AdvancedSection({
                     {copy.icon}
                   </div>
                   <div>
-                    <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500 dark:text-gray-400">
+                    <div className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-500 dark:text-gray-400">
                       {copy.eyebrow}
                     </div>
                     <div className="mt-1 text-sm font-semibold text-gray-900 dark:text-gray-100">

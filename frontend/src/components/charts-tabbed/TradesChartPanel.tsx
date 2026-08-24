@@ -12,7 +12,8 @@ import dayjs from 'dayjs';
 import SeriesLegendButtons from '../charts/SeriesLegendButtons';
 import { useSeriesLegendState } from '../../hooks/useSeriesLegendState';
 import { TradesChartPanelProps } from './types';
-import { formatCurrency } from './utils';
+import type { TradeScatterPoint } from './types';
+import { formatCurrency, toTradeTimestamp } from './utils';
 
 export default function TradesChartPanel({
   results,
@@ -36,11 +37,14 @@ export default function TradesChartPanel({
   );
   const hiddenSeriesSet = useMemo(() => new Set(hiddenSeriesIds), [hiddenSeriesIds]);
   const tradesByStrategy = useMemo(() => {
-    const map = new Map<string, (typeof tradesData)[number][]>();
+    const map = new Map<string, Array<Omit<TradeScatterPoint, 'timestamp'> & { timestamp: number }>>();
     for (const trade of tradesData) {
+      const timestamp = toTradeTimestamp(trade.timestamp as unknown as Date | string | number);
+      if (timestamp === null) continue;
+      const normalizedTrade = { ...trade, timestamp };
       const arr = map.get(trade.strategy);
-      if (arr) arr.push(trade);
-      else map.set(trade.strategy, [trade]);
+      if (arr) arr.push(normalizedTrade);
+      else map.set(trade.strategy, [normalizedTrade]);
     }
     return map;
   }, [tradesData]);
@@ -75,13 +79,13 @@ export default function TradesChartPanel({
 
                 const data = payload[0].payload as (typeof tradesData)[number];
                 return (
-                  <div className="bg-white p-3 border border-gray-200 rounded shadow-lg">
-                    <p className="font-semibold">{data.strategy}</p>
+                  <div className="rounded-xl border border-slate-700/40 bg-slate-950/95 px-4 py-3 text-sm text-slate-100 shadow-xl">
+                    <p className="font-semibold" style={{ color: getStrategyColor(data.strategy) }}>{data.strategy}</p>
                     <p>{dayjs(data.timestamp as unknown as Date | number | string).format('DD/MM/YYYY')}</p>
                     <p>Preço: {formatCurrency(data.price)}</p>
-                    <p>Ação: {data.action}</p>
+                    <p>Ação: {data.action === 'BUY' ? 'Compra' : data.action === 'SELL' ? 'Venda' : data.action}</p>
                     <p>PnL: {formatCurrency(data.pnl)}</p>
-                    <p>Layer: {data.layer}</p>
+                    <p>Camada: {data.layer}</p>
                   </div>
                 );
               }}
@@ -92,13 +96,7 @@ export default function TradesChartPanel({
                 <Scatter
                   key={strategyName}
                   name={strategyName}
-                  data={(tradesByStrategy.get(strategyName) ?? []).map((trade) => ({
-                    ...trade,
-                    timestamp:
-                      trade.timestamp instanceof Date
-                        ? trade.timestamp.getTime()
-                        : new Date(trade.timestamp as unknown as string).getTime(),
-                  }))}
+                  data={tradesByStrategy.get(strategyName) ?? []}
                   hide={hiddenSeriesSet.has(strategyName)}
                   fill={getStrategyColor(strategyName)}
                   fillOpacity={activeSeriesId === null || activeSeriesId === strategyName ? 1 : 0.18}

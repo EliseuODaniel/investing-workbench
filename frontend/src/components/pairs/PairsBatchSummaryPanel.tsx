@@ -137,17 +137,17 @@ export function PairsBatchSummaryPanel({
                           )}
                         </div>
                         <div className="text-xs text-gray-500 dark:text-gray-400">
-                          borrow {formatCurrency(Number(alpha?.short_borrow_cost_total || 0), 0)}
+                          aluguel {formatCurrency(Number(alpha?.short_borrow_cost_total || 0), 0)}
                         </div>
                       </div>
                     </div>
 
                     <div className="mt-4 grid grid-cols-2 gap-3 text-xs text-gray-500 dark:text-gray-400 xl:grid-cols-5">
                       <div>Drawdown {formatPercent(Number(metrics.max_drawdown || 0))}</div>
-                      <div>Win rate {formatPercent(Number(metrics.win_rate || 0))}</div>
-                      <div>Turnover {formatNumber(Number(metrics.turnover || 0), 1)}x</div>
-                      <div>Gross médio {formatPercent(Number(metrics.avg_gross_exposure_pct || 0))}</div>
-                      <div>Cash yield {formatCurrency(Number(qualitySummary.cash_yield_total || 0), 0)}</div>
+                      <div>Taxa de acerto {formatPercent(Number(metrics.win_rate || 0))}</div>
+                      <div>Giro {formatNumber(Number(metrics.turnover || 0), 1)}x</div>
+                      <div>Exposição bruta média {formatPercent(Number(metrics.avg_gross_exposure_pct || 0))}</div>
+                      <div>Rendimento de caixa {formatCurrency(Number(qualitySummary.cash_yield_total || 0), 0)}</div>
                     </div>
 
                     <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">

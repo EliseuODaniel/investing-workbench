@@ -11,8 +11,8 @@ export function useAllocationWorkspaces(onError: (message: string | null) => voi
     try {
       const response = await apiClient.listAllocationWorkspaces();
       setWorkspaces(response);
-    } catch (error: any) {
-      onError(error.response?.data?.detail || 'Failed to load allocation workspaces');
+    } catch {
+      onError('Não foi possível carregar os planejamentos de carteira.');
     } finally {
       setIsLoading(false);
     }
@@ -23,8 +23,8 @@ export function useAllocationWorkspaces(onError: (message: string | null) => voi
       try {
         await apiClient.deleteAllocationWorkspace(workspaceId);
         await refresh();
-      } catch (error: any) {
-        onError(error.response?.data?.detail || 'Failed to delete allocation workspace');
+      } catch {
+        onError('Não foi possível excluir o planejamento de carteira.');
       }
     },
     [onError, refresh]

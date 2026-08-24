@@ -74,7 +74,7 @@ describe('ResearchOverviewPanel', () => {
 
     render(<ResearchOverviewPanel onError={onError} onLoadRun={onLoadRun} />);
 
-    await user.click(await screen.findByRole('button', { name: 'Open Run' }));
+    await user.click(await screen.findByRole('button', { name: 'Abrir execução' }));
 
     expect(onLoadRun).toHaveBeenCalledWith('run_1');
   });

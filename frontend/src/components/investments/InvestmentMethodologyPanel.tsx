@@ -35,7 +35,7 @@ export default function InvestmentMethodologyPanel({ guide }: InvestmentMethodol
               <div className="text-sm font-semibold text-slate-950 dark:text-slate-100">
                 {item.label}
               </div>
-              <span className="rounded-full border border-slate-300 px-2 py-1 text-[11px] text-slate-600 dark:border-slate-700 dark:text-slate-300">
+              <span className="rounded-full border border-slate-300 px-2 py-1 text-xs text-slate-600 dark:border-slate-700 dark:text-slate-300">
                 {item.included_count}
               </span>
             </div>
@@ -50,7 +50,7 @@ export default function InvestmentMethodologyPanel({ guide }: InvestmentMethodol
                 {item.included_labels.map((label) => (
                   <span
                     key={`${item.kind}-${label}`}
-                    className="rounded-full border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] text-slate-600 dark:border-slate-700 dark:bg-slate-950/60 dark:text-slate-300"
+                    className="rounded-full border border-slate-200 bg-slate-50 px-2 py-1 text-xs text-slate-600 dark:border-slate-700 dark:bg-slate-950/60 dark:text-slate-300"
                   >
                     {label}
                   </span>

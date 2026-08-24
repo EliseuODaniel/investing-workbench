@@ -25,11 +25,11 @@ export default function AppHeader() {
   const statusLabel = isLoading
     ? 'Verificando sistema'
     : hasError
-      ? 'Diagnostico indisponivel'
+      ? 'Diagnóstico indisponível'
       : isStale
-        ? 'Diagnostico com atraso'
+        ? 'Diagnóstico com atraso'
       : isDegraded
-        ? `Atencao: ${warningCount} alerta${warningCount === 1 ? '' : 's'}`
+        ? `Atenção: ${warningCount} alerta${warningCount === 1 ? '' : 's'}`
         : 'Sistema pronto';
 
   return (
@@ -39,7 +39,7 @@ export default function AppHeader() {
           Investing Workbench
         </h1>
         <p className="text-gray-600 dark:text-gray-400">
-          Uma plataforma mais direta para comparar investimentos, testar ideias e so
+          Uma plataforma mais direta para comparar investimentos, testar ideias e só
           entrar em estudos quantitativos quando realmente fizer sentido.
         </p>
       </div>
@@ -66,7 +66,7 @@ export default function AppHeader() {
           {status && !hasError && (
             <>
               <p className="mt-2 text-xs opacity-80">
-                {status.dataset_count} bases, {status.config_count} configuracoes e {activeJobs}{' '}
+                {status.dataset_count} bases, {status.config_count} configurações e {activeJobs}{' '}
                 tarefa{activeJobs === 1 ? '' : 's'} ativa{activeJobs === 1 ? '' : 's'} agora.
               </p>
 
@@ -74,30 +74,30 @@ export default function AppHeader() {
                 <div>
                   <div className="flex items-center gap-1 opacity-75">
                     <FolderKanban className="h-3.5 w-3.5" />
-                    Configs
+                    Configurações
                   </div>
                   <div className="mt-1 font-semibold">{status.config_count}</div>
                 </div>
                 <div>
                   <div className="flex items-center gap-1 opacity-75">
                     <DatabaseZap className="h-3.5 w-3.5" />
-                    Datasets
+                    Bases
                   </div>
                   <div className="mt-1 font-semibold">
                     {status.dataset_count}
                     {status.due_dataset_count > 0 && (
                       <span className="ml-1 text-xs font-medium opacity-75">
-                        ({status.due_dataset_count} due)
+                        ({status.due_dataset_count} pendentes)
                       </span>
                     )}
                   </div>
                 </div>
                 <div>
-                  <div className="opacity-75">Jobs</div>
+                  <div className="opacity-75">Tarefas</div>
                   <div className="mt-1 font-semibold">{activeJobs}</div>
                 </div>
                 <div>
-                  <div className="opacity-75">Warnings</div>
+                  <div className="opacity-75">Avisos</div>
                   <div className="mt-1 font-semibold">{warningCount}</div>
                 </div>
               </div>
@@ -105,21 +105,21 @@ export default function AppHeader() {
               <details className="mt-3 rounded-xl border border-current/10 bg-black/5 px-3 py-2 dark:bg-white/5">
                 <summary className="flex cursor-pointer list-none items-center gap-2 text-xs font-medium opacity-80">
                   <ChevronDown className="h-3.5 w-3.5" />
-                  Ver diagnostico tecnico
+                  Ver diagnóstico técnico
                 </summary>
                 <div className="mt-2 space-y-1 text-xs opacity-75">
-                  <div>Core runtime: {status.job_runtime.execution_mode}</div>
-                  <div>Pairs runtime: {status.pairs_job_runtime.execution_mode}</div>
-                  {status.latest_backtest_job_id ? <div>Ultimo job core: {status.latest_backtest_job_id}</div> : null}
+                  <div>Execução principal: {status.job_runtime.execution_mode}</div>
+                  <div>Execução de pares: {status.pairs_job_runtime.execution_mode}</div>
+                  {status.latest_backtest_job_id ? <div>Última tarefa principal: {status.latest_backtest_job_id}</div> : null}
                   {status.latest_pairs_backtest_job_id ? (
-                    <div>Ultimo job pairs: {status.latest_pairs_backtest_job_id}</div>
+                    <div>Última tarefa de pares: {status.latest_pairs_backtest_job_id}</div>
                   ) : null}
-                  {status.latest_run_id ? <div>Ultimo backtest: {status.latest_run_id}</div> : null}
+                  {status.latest_run_id ? <div>Último backtest: {status.latest_run_id}</div> : null}
                   {status.latest_pairs_backtest_id ? (
-                    <div>Ultimo pairs: {status.latest_pairs_backtest_id}</div>
+                    <div>Último estudo de pares: {status.latest_pairs_backtest_id}</div>
                   ) : null}
                   {status.latest_research_workspace_id ? (
-                    <div>Ultimo estudo salvo: {status.latest_research_workspace_id}</div>
+                    <div>Último estudo salvo: {status.latest_research_workspace_id}</div>
                   ) : null}
                 </div>
               </details>

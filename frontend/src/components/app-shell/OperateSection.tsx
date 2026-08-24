@@ -1,4 +1,4 @@
-import { lazy, Suspense, type ComponentProps } from 'react';
+import { lazy, Suspense, useState, type ComponentProps } from 'react';
 import BacktestForm from '../BacktestForm';
 import BacktestJobsPanel from '../BacktestJobsPanel';
 import BacktestResultsWorkspace from '../BacktestResultsWorkspace';
@@ -6,6 +6,7 @@ import DatasetManagerPanel from '../DatasetManagerPanel';
 import InitialWorkspaceState from '../InitialWorkspaceState';
 import LoadingSpinner from '../LoadingSpinner';
 import Tabs from '../ui/Tabs';
+import Button from '../ui/Button';
 import ErrorBanner from './ErrorBanner';
 
 const StrategyCatalogPanel = lazy(() => import('../StrategyCatalogPanel'));
@@ -37,6 +38,7 @@ export default function OperateSection({
   workspaceState,
   error,
 }: OperateSectionProps) {
+  const [configurationStep, setConfigurationStep] = useState<'strategy' | 'parameters'>('strategy');
   const showJobsPanel =
     jobsPanelProps.jobs.some((job) => job.status !== 'completed') ||
     (jobsPanelProps.activeJob !== null && jobsPanelProps.activeJob.status !== 'completed');
@@ -48,7 +50,7 @@ export default function OperateSection({
           <div className="mb-4">
             <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Simular</h2>
             <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-              Primeiro escolha a configuracao do estudo. Se precisar, troque a base de
+              Primeiro escolha a configuração do estudo. Se precisar, troque a base de
               dados sem sair do fluxo principal.
             </p>
           </div>
@@ -56,22 +58,44 @@ export default function OperateSection({
             tabs={simulateTabs}
             activeTab={simulateTab}
             onChange={onSimulateTabChange}
+            ariaLabel="Seções de simulação"
           />
         </div>
 
         {simulateTab === 'configure' ? (
-          <>
-            <Suspense
-              fallback={
-                <section className="card text-sm text-gray-500 dark:text-gray-400">
-                  Carregando catalogo de estrategias...
-                </section>
-              }
-            >
-              <StrategyCatalogPanel />
-            </Suspense>
-            <BacktestForm {...backtestFormProps} />
-          </>
+          <div className="space-y-4">
+            <Tabs
+              tabs={[
+                { id: 'strategy', label: '1. Estratégia' },
+                { id: 'parameters', label: '2. Parâmetros' },
+              ]}
+              activeTab={configurationStep}
+              onChange={(tab) => setConfigurationStep(tab as 'strategy' | 'parameters')}
+              ariaLabel="Etapas da configuração do backtest"
+              variant="underline"
+            />
+            {configurationStep === 'strategy' ? (
+              <>
+                <Suspense
+                  fallback={
+                    <section className="card text-sm text-gray-500 dark:text-gray-400">
+                      Carregando catálogo de estratégias...
+                    </section>
+                  }
+                >
+                  <StrategyCatalogPanel />
+                </Suspense>
+                <div className="flex justify-end">
+                  <Button onClick={() => setConfigurationStep('parameters')}>Continuar para parâmetros</Button>
+                </div>
+              </>
+            ) : (
+              <>
+                <Button variant="ghost" onClick={() => setConfigurationStep('strategy')}>Voltar para estratégias</Button>
+                <BacktestForm {...backtestFormProps} />
+              </>
+            )}
+          </div>
         ) : (
           <DatasetManagerPanel {...datasetManagerProps} />
         )}

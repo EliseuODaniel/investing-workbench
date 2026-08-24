@@ -17,11 +17,11 @@ export const BENCHMARK_PALETTE = [
   '#9333ea',
   '#64748b',
   '#06b6d4',
-  '#a16207',
+  '#d97706',
   '#16a34a',
 ] as const;
 
-export const BENCHMARK_AMBER_HIGH_CONTRAST = '#a16207';
+export const BENCHMARK_AMBER_HIGH_CONTRAST = '#d97706';
 
 function toFiniteNumber(value: unknown): number | null {
   return typeof value === 'number' && Number.isFinite(value) ? value : null;

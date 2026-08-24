@@ -14,7 +14,9 @@ const buildStatusErrorMessage = (loadError: unknown): string => {
     }
     return loadError.message || 'Erro de rede ao consultar /system/status';
   }
-  return loadError instanceof Error ? 'Status unavailable' : 'Status unavailable';
+  return loadError instanceof Error
+    ? `Status indisponível: ${loadError.message}`
+    : 'Status indisponível.';
 };
 
 export function useSystemStatus() {

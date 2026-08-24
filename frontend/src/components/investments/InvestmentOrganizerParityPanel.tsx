@@ -385,7 +385,7 @@ function PortfolioView({
               <NumberInput label="Preço médio" value={position.averagePrice} onChange={(value) => onChange(position.id, 'averagePrice', value)} />
               <NumberInput label="Preço atual" value={position.currentPrice} onChange={(value) => onChange(position.id, 'currentPrice', value)} />
               <div className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 dark:border-gray-800 dark:bg-gray-950/40">
-                <div className="text-[11px] text-gray-500">Resultado</div>
+                <div className="text-xs text-gray-500">Resultado</div>
                 <div className="mt-1 font-semibold text-gray-950 dark:text-gray-100">
                   {formatCurrency(current)} · {formatPercent(pnl)}
                 </div>
@@ -493,7 +493,7 @@ function CalculatorCatalog({
             <div className="font-semibold text-blue-950 dark:text-blue-100">
               {calculator.label}
             </div>
-            <div className="mt-1 text-[11px] text-blue-900/75 dark:text-blue-100/75">
+            <div className="mt-1 text-xs text-blue-900/75 dark:text-blue-100/75">
               {calculator.tier} · {calculator.formula_family}
             </div>
           </div>
@@ -565,7 +565,7 @@ function StatusLabel({ status }: { status: string }) {
           ? 'local-first'
           : 'pendente';
   return (
-    <span className="rounded-full border border-gray-300 px-2 py-1 text-[11px] text-gray-600 dark:border-gray-700 dark:text-gray-300">
+    <span className="rounded-full border border-gray-300 px-2 py-1 text-xs text-gray-600 dark:border-gray-700 dark:text-gray-300">
       {label}
     </span>
   );

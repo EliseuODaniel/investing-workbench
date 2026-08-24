@@ -33,7 +33,7 @@ export function useBacktestJobs({
       setJobs(payload);
     } catch (error) {
       console.error('Failed to load backtest jobs:', error);
-      onError('Failed to load async backtest jobs');
+      onError('Não foi possível carregar as tarefas de backtest.');
     } finally {
       setIsLoadingJobs(false);
     }
@@ -62,7 +62,7 @@ export function useBacktestJobs({
         }
       } catch (error) {
         console.error('Failed to load async backtest job:', error);
-        onError('Failed to load async backtest job');
+        onError('Não foi possível carregar a tarefa de backtest.');
       }
     },
     [onError, syncCompletedJob]
@@ -70,7 +70,7 @@ export function useBacktestJobs({
 
   const startJob = useCallback(async () => {
     if (!selectedConfig) {
-      onError('Select a config before starting a backtest job');
+      onError('Selecione uma configuração antes de iniciar o backtest.');
       return;
     }
 
@@ -84,9 +84,9 @@ export function useBacktestJobs({
       });
       setActiveJob(job);
       await refreshJobs();
-    } catch (error: any) {
+    } catch (error) {
       console.error('Failed to queue async backtest job:', error);
-      onError(error.response?.data?.detail || 'Failed to queue async backtest job');
+      onError('Não foi possível colocar o backtest na fila.');
     } finally {
       setIsSubmittingJob(false);
     }
@@ -102,9 +102,9 @@ export function useBacktestJobs({
       const job = await apiClient.cancelBacktestJob(activeJob.job_id);
       setActiveJob(job);
       await refreshJobs();
-    } catch (error: any) {
+    } catch (error) {
       console.error('Failed to cancel async backtest job:', error);
-      onError(error.response?.data?.detail || 'Failed to cancel async backtest job');
+      onError('Não foi possível cancelar a tarefa de backtest.');
     } finally {
       setIsCancellingJob(false);
     }
@@ -118,9 +118,9 @@ export function useBacktestJobs({
         const job = await apiClient.resumeBacktestJob(jobId);
         setActiveJob(job);
         await refreshJobs();
-      } catch (error: any) {
+      } catch (error) {
         console.error('Failed to resume async backtest job:', error);
-        onError(error.response?.data?.detail || 'Failed to resume async backtest job');
+        onError('Não foi possível retomar a tarefa de backtest.');
       }
     },
     [onError, refreshJobs]
@@ -147,17 +147,17 @@ export function useBacktestJobs({
         }
         if (nextJob.status === 'failed') {
           await refreshJobs();
-          onError(nextJob.error || 'Async backtest job failed');
+          onError('A tarefa de backtest falhou. Consulte os detalhes da tarefa.');
           return;
         }
         if (nextJob.status === 'cancelled') {
           await refreshJobs();
-          onError('Async backtest job cancelled');
+          onError('A tarefa de backtest foi cancelada.');
           return;
         }
       } catch (error) {
         console.error('Failed to poll async backtest job:', error);
-        onError('Failed to refresh async backtest job');
+        onError('Não foi possível atualizar a tarefa de backtest.');
       }
     }, 1500);
 

@@ -81,8 +81,8 @@ export function useOptimizations(
       const response = await apiClient.listOptimizations();
       setOptimizations(response);
       onError(null);
-    } catch (error: any) {
-      onError(error.response?.data?.detail || 'Failed to load persisted optimizations');
+    } catch {
+      onError('Não foi possível carregar as otimizações persistidas.');
     } finally {
       setIsLoadingOptimizations(false);
     }
@@ -90,7 +90,7 @@ export function useOptimizations(
 
   const previewPlan = async () => {
     if (!selectedConfigPath) {
-      onError('Select a config before planning an optimization');
+      onError('Selecione uma configuração antes de planejar a otimização.');
       return;
     }
 
@@ -100,8 +100,8 @@ export function useOptimizations(
       const payload = buildOptimizationPayload(selectedConfigPath, defaultStrategies, draft);
       const response = await apiClient.planOptimization(payload);
       setPlan(response);
-    } catch (error: any) {
-      onError(error.message || error.response?.data?.detail || 'Failed to preview optimization');
+    } catch {
+      onError('Não foi possível gerar a prévia da otimização.');
     } finally {
       setIsPlanning(false);
     }
@@ -109,7 +109,7 @@ export function useOptimizations(
 
   const runOptimization = async () => {
     if (!selectedConfigPath) {
-      onError('Select a config before running an optimization');
+      onError('Selecione uma configuração antes de executar a otimização.');
       return;
     }
 
@@ -122,8 +122,8 @@ export function useOptimizations(
       setSelectedOptimizationId(response.optimization_id);
       setSelectedResults(response);
       await refreshOptimizations();
-    } catch (error: any) {
-      onError(error.message || error.response?.data?.detail || 'Failed to execute optimization');
+    } catch {
+      onError('Não foi possível executar a otimização.');
     } finally {
       setIsExecuting(false);
     }
@@ -136,10 +136,8 @@ export function useOptimizations(
     try {
       const response = await apiClient.getOptimizationResults(optimizationId);
       setSelectedResults(response);
-    } catch (error: any) {
-      onError(
-        error.response?.data?.detail || 'Failed to load persisted optimization results'
-      );
+    } catch {
+      onError('Não foi possível carregar os resultados da otimização.');
     } finally {
       setIsLoadingSelected(false);
     }

@@ -34,7 +34,7 @@ const tabs: ChartTabDefinition[] = [
   },
   {
     id: 'trades',
-    name: 'Trades',
+    name: 'Operações',
     icon: Activity,
     description: 'Pontos de entrada e saída',
   },

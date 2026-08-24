@@ -88,13 +88,13 @@ export function StrategySetupRadarSection({
           {preparedPlans.length > 1 && onRunAll ? (
             <button
               type="button"
-              className="rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-emerald-500 dark:bg-emerald-700 dark:hover:bg-emerald-600"
+              className="rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-500 dark:bg-emerald-700 dark:hover:bg-emerald-600"
               onClick={() => onRunAll(preparedPlans)}
             >
               Executar todos ({preparedPlans.length})
             </button>
           ) : null}
-          <span className="rounded-full border border-gray-300 px-2 py-1 text-[11px] text-gray-600 dark:border-gray-700 dark:text-gray-300">
+          <span className="rounded-full border border-gray-300 px-2 py-1 text-xs text-gray-600 dark:border-gray-700 dark:text-gray-300">
             {savedItems.length} favorito(s)
           </span>
         </div>

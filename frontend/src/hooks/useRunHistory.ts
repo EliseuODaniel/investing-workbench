@@ -19,7 +19,7 @@ export function useRunHistory(onError?: (message: string | null) => void) {
       onError?.(null);
     } catch (error) {
       console.error('Failed to load run history:', error);
-      onError?.('Failed to load persisted runs');
+      onError?.('Não foi possível carregar as execuções persistidas.');
     } finally {
       setIsLoadingRuns(false);
     }
@@ -34,7 +34,7 @@ export function useRunHistory(onError?: (message: string | null) => void) {
       return await apiClient.getRunResponse(runId);
     } catch (error) {
       console.error('Failed to load persisted run:', error);
-      onError?.('Failed to load persisted run');
+      onError?.('Não foi possível carregar a execução persistida.');
       return null;
     }
   };
@@ -50,7 +50,7 @@ export function useRunHistory(onError?: (message: string | null) => void) {
       return { configSnapshot, dataProfile };
     } catch (error) {
       console.error('Failed to load persisted run artifacts:', error);
-      onError?.('Failed to load persisted run artifacts');
+      onError?.('Não foi possível carregar os artefatos da execução.');
       return null;
     }
   };

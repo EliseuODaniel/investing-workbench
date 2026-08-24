@@ -1,4 +1,3 @@
-import axios from 'axios';
 import { useCallback, useEffect, useState } from 'react';
 import { apiClient } from '../lib/api';
 import {
@@ -120,22 +119,16 @@ export function usePairsTrading(onError: (message: string | null) => void) {
       setPresetsSource('api');
       setPresetsLoadError(null);
       onError(null);
-    } catch (error: any) {
+    } catch (error) {
       setPresets(FALLBACK_PAIR_PRESETS);
       setPresetsSource('fallback');
-      const apiErrorMessage = (() => {
-        const detail =
-          error?.response?.data?.detail ||
-          error?.response?.data ||
-          error?.message ||
-          (axios.isAxiosError(error) && error.message) ||
-          'Erro desconhecido da API';
-        if (typeof detail === 'string') {
-          return detail;
-        }
-        return 'Erro desconhecido da API';
-      })();
-      setPresetsLoadError(`Nao foi possivel carregar presets da API: ${apiErrorMessage}`);
+      const detail = (error as { response?: { data?: { detail?: unknown } } }).response?.data
+        ?.detail;
+      setPresetsLoadError(
+        typeof detail === 'string' && detail.trim()
+          ? `Não foi possível carregar as predefinições da API: ${detail}`
+          : 'Não foi possível carregar as predefinições da API.'
+      );
       console.warn(
         'Pairs universe presets unavailable, using local curated fallback.',
         error
@@ -151,8 +144,8 @@ export function usePairsTrading(onError: (message: string | null) => void) {
       const response = await apiClient.listPairsBacktests();
       setBacktests(response);
       onError(null);
-    } catch (error: any) {
-      onError(error.response?.data?.detail || 'Failed to load persisted pairs backtests');
+    } catch {
+      onError('Não foi possível carregar os backtests de pares persistidos.');
     } finally {
       setIsLoadingBacktests(false);
     }
@@ -164,8 +157,8 @@ export function usePairsTrading(onError: (message: string | null) => void) {
     try {
       const response = await apiClient.resolvePairsUniverse(buildPairsScreenPayload(draft));
       setUniverse(response);
-    } catch (error: any) {
-      onError(error.response?.data?.detail || 'Failed to resolve pairs universe');
+    } catch {
+      onError('Não foi possível resolver o universo de pares.');
     } finally {
       setIsResolving(false);
     }
@@ -192,8 +185,8 @@ export function usePairsTrading(onError: (message: string | null) => void) {
           warnings: response.warnings,
         });
       }
-    } catch (error: any) {
-      onError(error.response?.data?.detail || 'Failed to run pairs screener');
+    } catch {
+      onError('Não foi possível executar o filtro de pares.');
     } finally {
       setIsScreening(false);
     }
@@ -208,8 +201,8 @@ export function usePairsTrading(onError: (message: string | null) => void) {
       setSelectedBacktestId(response.pairs_backtest_id);
       setSelectedBacktest(response);
       await refreshBacktests();
-    } catch (error: any) {
-      onError(error.response?.data?.detail || 'Failed to execute pairs backtest');
+    } catch {
+      onError('Não foi possível executar o backtest de pares.');
     } finally {
       setIsRunning(false);
     }
@@ -224,8 +217,8 @@ export function usePairsTrading(onError: (message: string | null) => void) {
       setSelectedBacktestId(response.pairs_backtest_id);
       setSelectedBacktest(response);
       await refreshBacktests();
-    } catch (error: any) {
-      onError(error.response?.data?.detail || 'Failed to execute pairs batch backtest');
+    } catch {
+      onError('Não foi possível executar o lote de backtests de pares.');
     } finally {
       setIsRunning(false);
     }
@@ -240,8 +233,8 @@ export function usePairsTrading(onError: (message: string | null) => void) {
       setSelectedBacktestId(response.pairs_backtest_id);
       setSelectedBacktest(response);
       await refreshBacktests();
-    } catch (error: any) {
-      onError(error.response?.data?.detail || 'Failed to execute pairs research batch');
+    } catch {
+      onError('Não foi possível executar o lote de pesquisa de pares.');
     } finally {
       setIsRunning(false);
     }
@@ -254,8 +247,8 @@ export function usePairsTrading(onError: (message: string | null) => void) {
     try {
       const response = await apiClient.getPairsBacktestResults(backtestId);
       setSelectedBacktest(response);
-    } catch (error: any) {
-      onError(error.response?.data?.detail || 'Failed to load persisted pairs backtest');
+    } catch {
+      onError('Não foi possível carregar o backtest de pares persistido.');
     } finally {
       setIsLoadingSelected(false);
     }

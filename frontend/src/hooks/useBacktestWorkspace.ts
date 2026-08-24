@@ -56,7 +56,7 @@ export function useBacktestWorkspace({
 }: UseBacktestWorkspaceOptions) {
   const [backtestResponse, setBacktestResponse] = useState<BacktestResponse | null>(null);
   const [appState, setAppState] = useState<BacktestWorkspaceAppState>('idle');
-  const [activeTab, setActiveTab] = useState<'summary' | 'charts' | 'trades' | 'details'>('charts');
+  const [activeTab, setActiveTab] = useState<'summary' | 'charts' | 'trades' | 'details'>('summary');
   const [runConfigSnapshot, setRunConfigSnapshot] = useState<RunConfigSnapshot | null>(null);
   const [runDataProfile, setRunDataProfile] = useState<RunDataProfile | null>(null);
   const [isLoadingArtifacts, setIsLoadingArtifacts] = useState(false);
@@ -117,9 +117,9 @@ export function useBacktestWorkspace({
         updatePermalink(response.run_info.run_id);
         await hydrateRunArtifacts(response.run_info.run_id);
       }
-    } catch (err: any) {
+    } catch (err) {
       console.error('Backtest failed:', err);
-      onError(err.response?.data?.detail || 'Falha ao executar o backtest.');
+      onError('Falha ao executar o backtest. Verifique a configuração e tente novamente.');
       setAppState('error');
       setRunConfigSnapshot(null);
       setRunDataProfile(null);

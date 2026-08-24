@@ -23,7 +23,7 @@ export default function FixedIncomeDecisionGuidePanel({
             {guide.plain_language_summary}
           </p>
         </div>
-        <div className="flex flex-wrap gap-2 text-[11px] font-medium text-emerald-800 dark:text-emerald-200">
+        <div className="flex flex-wrap gap-2 text-xs font-medium text-emerald-800 dark:text-emerald-200">
           {guide.study_label ? (
             <span className="rounded-full border border-emerald-300 bg-white/70 px-2 py-1 dark:border-emerald-700 dark:bg-emerald-950/40">
               {guide.study_label}

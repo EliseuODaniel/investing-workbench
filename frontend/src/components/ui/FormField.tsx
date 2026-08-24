@@ -1,4 +1,11 @@
-import { useId, type ReactNode } from 'react';
+import {
+  cloneElement,
+  isValidElement,
+  useId,
+  type InputHTMLAttributes,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
 
 export interface FormFieldProps {
   label: string;
@@ -15,6 +22,19 @@ export default function FormField({ label, hint, error, required, id, children }
   const controlId = id ?? generatedId;
   const hintId = `${controlId}-hint`;
   const errorId = `${controlId}-error`;
+  const control = children(controlId);
+  const describedBy = error ? errorId : hint ? hintId : undefined;
+  const enhancedControl = isValidElement(control)
+    ? cloneElement(
+        control as ReactElement<InputHTMLAttributes<HTMLInputElement>>,
+        {
+          'aria-describedby': describedBy,
+          'aria-invalid': error ? true : undefined,
+          'aria-required': required ? true : undefined,
+          required: required || undefined,
+        }
+      )
+    : control;
 
   return (
     <div className="space-y-1.5">
@@ -29,7 +49,7 @@ export default function FormField({ label, hint, error, required, id, children }
           </span>
         )}
       </label>
-      {children(controlId)}
+      {enhancedControl}
       {error ? (
         <p id={errorId} role="alert" className="text-xs text-danger-600 dark:text-danger-500">
           {error}

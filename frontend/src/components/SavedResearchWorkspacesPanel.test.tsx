@@ -133,10 +133,10 @@ describe('SavedResearchWorkspacesPanel', () => {
       />
     );
 
-    await user.click(screen.getByRole('button', { name: 'Report View' }));
+    await user.click(screen.getByRole('button', { name: 'Visão do relatório' }));
 
-    expect(screen.getByText('Executive Summary')).toBeTruthy();
-    expect(screen.getByText('Markdown Preview')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Copy Brief' })).toBeTruthy();
+    expect(screen.getByText('Resumo executivo')).toBeTruthy();
+    expect(screen.getByText('Prévia técnica em Markdown')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Copiar resumo' })).toBeTruthy();
   });
 });

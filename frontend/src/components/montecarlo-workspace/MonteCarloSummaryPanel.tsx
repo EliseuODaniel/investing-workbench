@@ -20,13 +20,13 @@ export default function MonteCarloSummaryPanel({
       <div className="flex items-center mb-3">
         <ShieldAlert className="h-4 w-4 mr-2 text-rose-600 dark:text-rose-400" />
         <h4 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-          Robustness Summary
+          Resumo de robustez
         </h4>
       </div>
 
       {!activeResults ? (
         <p className="text-sm text-gray-500 dark:text-gray-400">
-          Run or select a Monte Carlo job to inspect tail scenarios.
+          Execute ou selecione uma simulação de Monte Carlo para inspecionar cenários extremos.
         </p>
       ) : (
         <div className="space-y-4">
@@ -46,22 +46,23 @@ export default function MonteCarloSummaryPanel({
 
           <div className="grid grid-cols-2 gap-3 text-sm">
             <div>
-              <div className="text-gray-500 dark:text-gray-400">Simulations</div>
+              <div className="text-gray-500 dark:text-gray-400">Simulações</div>
               <div className="font-medium text-gray-900 dark:text-gray-100">
                 {activeResults.simulation_count}
               </div>
             </div>
             <div>
-              <div className="text-gray-500 dark:text-gray-400">Method</div>
+              <div className="text-gray-500 dark:text-gray-400">Método</div>
               <div className="font-medium text-gray-900 dark:text-gray-100">
                 {activeResults.method}
               </div>
             </div>
           </div>
 
-          <div className="text-xs text-gray-500 dark:text-gray-400 font-mono">
-            Source run: {activeResults.source_run_id}
-          </div>
+          <details className="text-xs text-gray-500 dark:text-gray-400">
+            <summary className="cursor-pointer font-medium">Detalhes técnicos</summary>
+            <div className="mt-2 break-all font-mono">Execução de origem: {activeResults.source_run_id}</div>
+          </details>
 
           {selectedManifest && selectedManifest.warnings.length > 0 && (
             <div className="rounded-md bg-amber-50 dark:bg-amber-950/30 px-3 py-2 text-xs text-amber-800 dark:text-amber-200">
@@ -71,7 +72,7 @@ export default function MonteCarloSummaryPanel({
 
           {isLoadingSelected && (
             <div className="text-sm text-gray-500 dark:text-gray-400">
-              Loading persisted Monte Carlo results...
+              Carregando resultados persistidos de Monte Carlo...
             </div>
           )}
 
@@ -90,12 +91,12 @@ export default function MonteCarloSummaryPanel({
                   )}
                 </div>
                 <div className="mt-2 grid grid-cols-2 gap-3 text-xs text-gray-600 dark:text-gray-300">
-                  <div>Loss Prob: {formatPercent(summary.loss_probability)}</div>
-                  <div>Ruin Prob: {formatPercent(summary.ruin_probability)}</div>
-                  <div>Median Return: {formatPercent(summary.median_total_return)}</div>
-                  <div>95% DD Tail: {formatPercent(summary.percentile_95_max_drawdown)}</div>
-                  <div>Worst Equity: {formatCurrency(summary.worst_final_equity)}</div>
-                  <div>Best Equity: {formatCurrency(summary.best_final_equity)}</div>
+                  <div>Prob. de perda: {formatPercent(summary.loss_probability)}</div>
+                  <div>Prob. de ruína: {formatPercent(summary.ruin_probability)}</div>
+                  <div>Retorno mediano: {formatPercent(summary.median_total_return)}</div>
+                  <div>Cauda de 95% do DD: {formatPercent(summary.percentile_95_max_drawdown)}</div>
+                  <div>Pior patrimônio: {formatCurrency(summary.worst_final_equity)}</div>
+                  <div>Melhor patrimônio: {formatCurrency(summary.best_final_equity)}</div>
                 </div>
                 {summary.warnings.length > 0 && (
                   <div className="mt-2 text-xs text-amber-700 dark:text-amber-300">
@@ -114,10 +115,10 @@ export default function MonteCarloSummaryPanel({
                   className="rounded-md border border-gray-200 dark:border-gray-700 px-3 py-2"
                 >
                   <div className="text-xs font-medium text-gray-700 dark:text-gray-300">
-                    Simulation #{simulation.simulation_number}
+                    Simulação {simulation.simulation_number}
                   </div>
                   <div className="mt-1 text-xs text-gray-600 dark:text-gray-300">
-                    Final {formatCurrency(simulation.final_equity)} · Return{' '}
+                    Final {formatCurrency(simulation.final_equity)} · Retorno{' '}
                     {formatPercent(simulation.total_return)} · Drawdown{' '}
                     {formatPercent(simulation.max_drawdown)}
                   </div>

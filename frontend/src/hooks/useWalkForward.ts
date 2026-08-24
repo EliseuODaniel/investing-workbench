@@ -50,8 +50,8 @@ export function useWalkForward(
     try {
       const response = await apiClient.listWalkForwardExecutions();
       setExecutions(response);
-    } catch (error: any) {
-      onError(error.response?.data?.detail || 'Failed to load persisted walk-forward jobs');
+    } catch {
+      onError('Não foi possível carregar os walk-forwards persistidos.');
     } finally {
       setIsLoadingExecutions(false);
     }
@@ -59,7 +59,7 @@ export function useWalkForward(
 
   const runWalkForward = async () => {
     if (!selectedConfigPath) {
-      onError('Select a config before running walk-forward validation');
+      onError('Selecione uma configuração antes de executar a validação walk-forward.');
       return;
     }
 
@@ -72,8 +72,8 @@ export function useWalkForward(
       setSelectedExecutionId(response.walkforward_id);
       setSelectedResults(response);
       await refreshExecutions();
-    } catch (error: any) {
-      onError(error.message || error.response?.data?.detail || 'Failed to execute walk-forward');
+    } catch {
+      onError('Não foi possível executar o walk-forward.');
     } finally {
       setIsExecuting(false);
     }
@@ -86,8 +86,8 @@ export function useWalkForward(
     try {
       const response = await apiClient.getWalkForwardResults(walkforwardId);
       setSelectedResults(response);
-    } catch (error: any) {
-      onError(error.response?.data?.detail || 'Failed to load persisted walk-forward results');
+    } catch {
+      onError('Não foi possível carregar os resultados de walk-forward.');
     } finally {
       setIsLoadingSelected(false);
     }

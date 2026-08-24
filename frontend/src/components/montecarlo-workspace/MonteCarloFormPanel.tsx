@@ -39,18 +39,10 @@ export default function MonteCarloFormPanel({
         </button>
       </div>
 
-      <div className="rounded-lg bg-gray-50 dark:bg-gray-800 px-3 py-3 text-xs text-gray-600 dark:text-gray-300">
-        {draft.sourceMode === 'current-run' ? (
-          <span>
-            Execução origem: <span className="font-mono">{currentRunId ?? 'nenhuma carregada'}</span>
-          </span>
-        ) : (
-          <span>
-            Config origem:{' '}
-            <span className="font-mono">{selectedConfigPath ?? 'nenhuma selecionada'}</span>
-          </span>
-        )}
-      </div>
+      <details className="rounded-lg bg-gray-50 px-3 py-3 text-xs text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+        <summary className="cursor-pointer font-medium">Detalhes técnicos da origem</summary>
+        <div className="mt-2 break-all font-mono">{draft.sourceMode === 'current-run' ? currentRunId ?? 'nenhuma execução carregada' : selectedConfigPath ?? 'nenhuma configuração selecionada'}</div>
+      </details>
 
       <FormField label="Estratégias">
         {(id) => (
@@ -96,7 +88,7 @@ export default function MonteCarloFormPanel({
               className="form-input"
             >
               <option value="bootstrap">Bootstrap</option>
-              <option value="shuffle">Shuffle</option>
+              <option value="shuffle">Embaralhamento</option>
             </select>
           )}
         </FormField>

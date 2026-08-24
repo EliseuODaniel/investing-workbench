@@ -59,7 +59,6 @@ export default function ResultsDetailsTab({
         onShareResults={onShareResults}
         onCopySummary={onCopySummary}
         onCopyLink={onCopyLink}
-        onCaptureScreenshot={onDownloadPNG}
       />
 
       <VisibilityControls
@@ -83,7 +82,7 @@ export default function ResultsDetailsTab({
       <ResultsInterpretationPanel results={backtestResponse.results} />
 
       {backtestRequest.apply_cash_yield && (
-        <Suspense fallback={lazyPanelFallback('Loading SELIC panel...')}>
+        <Suspense fallback={lazyPanelFallback('Carregando painel da Selic...')}>
           <SelicInfoPanel
             useRealSelic={backtestRequest.use_real_selic}
             selicFallbackRate={backtestRequest.selic_fallback_rate}

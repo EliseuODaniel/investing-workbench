@@ -94,7 +94,7 @@ function RankingTable({ ranking }: { ranking: InvestmentMarketRankingPayload }) 
             </div>
           </div>
           {ranking.weights ? (
-            <span className="rounded-full border border-gray-300 px-2 py-1 text-[11px] text-gray-600 dark:border-gray-700 dark:text-gray-300">
+            <span className="rounded-full border border-gray-300 px-2 py-1 text-xs text-gray-600 dark:border-gray-700 dark:text-gray-300">
               fatorial
             </span>
           ) : null}

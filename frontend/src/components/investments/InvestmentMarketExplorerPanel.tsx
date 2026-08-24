@@ -33,10 +33,8 @@ export default function InvestmentMarketExplorerPanel({
         benchmark_ids: ['selic_cash'],
       });
       setSnapshot(response);
-    } catch (error: any) {
-      setSnapshotError(
-        error?.response?.data?.detail || 'Nao foi possivel gerar os rankings de mercado.'
-      );
+    } catch {
+      setSnapshotError('Não foi possível gerar os rankings de mercado.');
     } finally {
       setIsLoadingSnapshot(false);
     }
@@ -83,7 +81,7 @@ export default function InvestmentMarketExplorerPanel({
                   <div className="text-sm font-semibold text-emerald-950 dark:text-emerald-100">
                     {list.label}
                   </div>
-                  <span className="rounded-full border border-emerald-300 bg-white px-2 py-1 text-[11px] text-emerald-700 dark:border-emerald-800 dark:bg-gray-950/40 dark:text-emerald-200">
+                  <span className="rounded-full border border-emerald-300 bg-white px-2 py-1 text-xs text-emerald-700 dark:border-emerald-800 dark:bg-gray-950/40 dark:text-emerald-200">
                     {list.count}
                   </span>
                 </div>
@@ -94,13 +92,13 @@ export default function InvestmentMarketExplorerPanel({
                   {list.sample_labels.map((label) => (
                     <span
                       key={`${list.list_id}-${label}`}
-                      className="rounded-full border border-emerald-200 bg-white px-2 py-1 text-[11px] text-emerald-700 dark:border-emerald-800 dark:bg-gray-950/40 dark:text-emerald-200"
+                      className="rounded-full border border-emerald-200 bg-white px-2 py-1 text-xs text-emerald-700 dark:border-emerald-800 dark:bg-gray-950/40 dark:text-emerald-200"
                     >
                       {label}
                     </span>
                   ))}
                 </div>
-                <div className="mt-3 text-[11px] leading-5 text-emerald-900/70 dark:text-emerald-100/70">
+                <div className="mt-3 text-xs leading-5 text-emerald-900/70 dark:text-emerald-100/70">
                   Riscos: {list.risk_labels.join(', ')}
                 </div>
               </article>
@@ -119,7 +117,7 @@ export default function InvestmentMarketExplorerPanel({
               <div className="text-sm font-semibold text-gray-950 dark:text-gray-100">
                 {list.label}
               </div>
-              <span className="rounded-full border border-gray-300 px-2 py-1 text-[11px] text-gray-600 dark:border-gray-700 dark:text-gray-300">
+              <span className="rounded-full border border-gray-300 px-2 py-1 text-xs text-gray-600 dark:border-gray-700 dark:text-gray-300">
                 {list.count}
               </span>
             </div>
@@ -127,7 +125,7 @@ export default function InvestmentMarketExplorerPanel({
               {list.sample_labels.map((label) => (
                 <span
                   key={`${list.list_id}-${label}`}
-                  className="rounded-full border border-gray-200 bg-white px-2 py-1 text-[11px] text-gray-600 dark:border-gray-700 dark:bg-gray-900/70 dark:text-gray-300"
+                  className="rounded-full border border-gray-200 bg-white px-2 py-1 text-xs text-gray-600 dark:border-gray-700 dark:bg-gray-900/70 dark:text-gray-300"
                 >
                   {label}
                 </span>
@@ -164,7 +162,7 @@ export default function InvestmentMarketExplorerPanel({
                   {filter.options.map((option) => (
                     <span
                       key={`${filter.filter_id}-${option.value}`}
-                      className="rounded-full border border-emerald-200 px-2 py-1 text-[11px] text-emerald-800 dark:border-emerald-800 dark:text-emerald-100"
+                      className="rounded-full border border-emerald-200 px-2 py-1 text-xs text-emerald-800 dark:border-emerald-800 dark:text-emerald-100"
                     >
                       {option.label} · {option.count}
                     </span>
@@ -186,14 +184,14 @@ export default function InvestmentMarketExplorerPanel({
                 <p className="mt-2 leading-5 text-emerald-900/80 dark:text-emerald-100/80">
                   {screener.methodology}
                 </p>
-                <div className="mt-2 text-[11px] text-emerald-900/70 dark:text-emerald-100/70">
+                <div className="mt-2 text-xs text-emerald-900/70 dark:text-emerald-100/70">
                   {screener.rows.length} ativo(s) com metadados ligados.
                 </div>
                 <div className="mt-2 space-y-1">
                   {screener.rows.slice(0, 3).map((row) => (
                     <div
                       key={row.instrument_id}
-                      className="grid grid-cols-[1fr_auto] gap-3 text-[11px] text-emerald-900 dark:text-emerald-100"
+                      className="grid grid-cols-[1fr_auto] gap-3 text-xs text-emerald-900 dark:text-emerald-100"
                     >
                       <span>
                         {row.label}
@@ -259,7 +257,7 @@ export default function InvestmentMarketExplorerPanel({
                 <span className="font-semibold">{item.label}</span>
                 <StatusBadge status={item.status} />
               </div>
-              <p className="mt-1 text-[11px] leading-5 text-blue-900/80 dark:text-blue-100/80">
+              <p className="mt-1 text-xs leading-5 text-blue-900/80 dark:text-blue-100/80">
                 {rankingDescription(item)}
               </p>
             </article>
@@ -291,14 +289,14 @@ function StatusBadge({ status }: { status: string }) {
     status === 'available_seed'
   ) {
     return (
-      <span className="rounded-full border border-emerald-300 bg-emerald-50 px-2 py-1 text-[11px] font-medium text-emerald-700 dark:border-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-100">
+      <span className="rounded-full border border-emerald-300 bg-emerald-50 px-2 py-1 text-xs font-medium text-emerald-700 dark:border-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-100">
         disponivel
       </span>
     );
   }
 
   return (
-    <span className="rounded-full border border-amber-300 bg-amber-50 px-2 py-1 text-[11px] font-medium text-amber-700 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-100">
+    <span className="rounded-full border border-amber-300 bg-amber-50 px-2 py-1 text-xs font-medium text-amber-700 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-100">
       planejado
     </span>
   );

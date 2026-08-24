@@ -24,15 +24,14 @@ export default function RunArtifactsPanel({
         <div className="flex items-center">
           <Database className="h-4 w-4 mr-2" />
           <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-            Run Artifacts
+            Artefatos da execução
           </h3>
         </div>
-        {runId && <span className="text-xs font-mono text-gray-500">{runId}</span>}
       </div>
 
       {isLoading ? (
         <div className="text-sm text-gray-500 dark:text-gray-400">
-          Loading persisted artifacts...
+          Carregando artefatos persistidos...
         </div>
       ) : (
         <div className="space-y-4">
@@ -40,41 +39,37 @@ export default function RunArtifactsPanel({
             <div className="rounded-lg border border-gray-200 dark:border-gray-700 p-3">
               <div className="flex items-center text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-2">
                 <Fingerprint className="h-3 w-3 mr-1" />
-                Dataset Profile
+                Perfil da base
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
                 <div>
-                  <div className="text-gray-500 dark:text-gray-400">Asset</div>
+                  <div className="text-gray-500 dark:text-gray-400">Ativo</div>
                   <div className="font-medium text-gray-900 dark:text-gray-100">
                     {dataProfile.asset}
                   </div>
                 </div>
                 <div>
-                  <div className="text-gray-500 dark:text-gray-400">Rows</div>
+                  <div className="text-gray-500 dark:text-gray-400">Linhas</div>
                   <div className="font-medium text-gray-900 dark:text-gray-100">
                     {dataProfile.row_count.toLocaleString('pt-BR')}
                   </div>
                 </div>
                 <div>
-                  <div className="text-gray-500 dark:text-gray-400">Range</div>
+                  <div className="text-gray-500 dark:text-gray-400">Período</div>
                   <div className="font-medium text-gray-900 dark:text-gray-100">
                     {new Date(dataProfile.start_timestamp).toLocaleDateString('pt-BR')} -{' '}
                     {new Date(dataProfile.end_timestamp).toLocaleDateString('pt-BR')}
                   </div>
                 </div>
-                <div>
-                  <div className="text-gray-500 dark:text-gray-400">Cache</div>
-                  <div className="font-mono text-xs text-gray-900 dark:text-gray-100">
-                    {dataProfile.cache_path}
-                  </div>
-                </div>
               </div>
-              <div className="mt-3">
-                <div className="text-gray-500 dark:text-gray-400 text-xs mb-1">Fingerprint</div>
-                <div className="font-mono text-xs break-all text-gray-900 dark:text-gray-100">
-                  {dataProfile.data_fingerprint}
+              <details className="mt-3 rounded border border-gray-200 px-2 py-1.5 dark:border-gray-700">
+                <summary className="cursor-pointer text-xs font-medium text-gray-600 dark:text-gray-300">Detalhes técnicos</summary>
+                <div className="mt-2 space-y-1 break-all font-mono text-xs text-gray-700 dark:text-gray-300">
+                  {runId ? <div>ID da execução: {runId}</div> : null}
+                  <div>Caminho do cache: {dataProfile.cache_path}</div>
+                  <div>Assinatura dos dados: {dataProfile.data_fingerprint}</div>
                 </div>
-              </div>
+              </details>
             </div>
           )}
 
@@ -82,11 +77,11 @@ export default function RunArtifactsPanel({
             <div className="rounded-lg border border-gray-200 dark:border-gray-700 p-3">
               <div className="flex items-center text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-2">
                 <Settings2 className="h-3 w-3 mr-1" />
-                Resolved Config
+                Configuração resolvida
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
                 <div>
-                  <div className="text-gray-500 dark:text-gray-400">Initial Capital</div>
+                  <div className="text-gray-500 dark:text-gray-400">Capital inicial</div>
                   <div className="font-medium text-gray-900 dark:text-gray-100">
                     R${' '}
                     {configSnapshot.backtest.initial_capital.toLocaleString('pt-BR', {
@@ -95,7 +90,7 @@ export default function RunArtifactsPanel({
                   </div>
                 </div>
                 <div>
-                  <div className="text-gray-500 dark:text-gray-400">Strategies</div>
+                  <div className="text-gray-500 dark:text-gray-400">Estratégias</div>
                   <div className="font-medium text-gray-900 dark:text-gray-100">
                     {configSnapshot.strategies.length}
                   </div>

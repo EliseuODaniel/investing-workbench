@@ -12,6 +12,8 @@ import SeriesLegendButtons from '../charts/SeriesLegendButtons';
 import { useSeriesLegendState } from '../../hooks/useSeriesLegendState';
 import { CashChartPanelProps } from './types';
 import { formatCurrency, toNumber } from './utils';
+import { InteractiveSeriesTooltipContent } from '../charts/InteractiveSeriesChart';
+import type { ChartTooltipEntry } from '../../lib/chartTooltip';
 
 export default function CashChartPanel({
   results,
@@ -34,6 +36,10 @@ export default function CashChartPanel({
     legendItems.map((item) => item.id)
   );
   const hiddenSeriesSet = useMemo(() => new Set(hiddenSeriesIds), [hiddenSeriesIds]);
+  const seriesById = useMemo(
+    () => new Map(legendItems.map((item) => [item.id, item])),
+    [legendItems]
+  );
 
   return (
     <div>
@@ -43,10 +49,15 @@ export default function CashChartPanel({
             <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
             <XAxis dataKey="date" tick={{ fontSize: 12 }} stroke="#6b7280" />
             <YAxis tick={{ fontSize: 12 }} stroke="#6b7280" tickFormatter={formatCurrency} />
-            <Tooltip
-              formatter={(value) => [formatCurrency(toNumber(value)), 'Caixa Disponível']}
-              labelFormatter={(label) => label}
-            />
+            <Tooltip content={({ active, label, payload }) => (
+              <InteractiveSeriesTooltipContent
+                active={active}
+                label={label}
+                payload={payload as readonly ChartTooltipEntry[]}
+                seriesById={seriesById}
+                valueFormatter={(value) => formatCurrency(toNumber(value))}
+              />
+            )} />
 
             {Object.entries(results).map(([strategyName]) =>
               visibleStrategies.includes(strategyName) ? (

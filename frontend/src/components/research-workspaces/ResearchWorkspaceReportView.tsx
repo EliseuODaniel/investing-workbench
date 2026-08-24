@@ -24,15 +24,15 @@ export default function ResearchWorkspaceReportView({
 }: ResearchWorkspaceReportViewProps) {
   const selectionItems = [
     {
-      label: 'Primary Experiment',
+      label: 'Experimento principal',
       value: `${workspace.selected_experiment.experiment_type}:${workspace.selected_experiment.experiment_id}`,
     },
     {
-      label: 'Anchor Run',
+      label: 'Execução âncora',
       value: workspace.selection.anchor_run_id ?? 'n/a',
     },
     {
-      label: 'Optimization',
+      label: 'Otimização',
       value: workspace.selection.optimization_id ?? 'n/a',
     },
     {
@@ -48,7 +48,7 @@ export default function ResearchWorkspaceReportView({
   const risks =
     narrative.risks.length > 0
       ? narrative.risks
-      : ['No explicit risks or warnings were detected in this workspace.'];
+      : ['Nenhum risco ou aviso explícito foi detectado neste estudo.'];
 
   return (
     <div className="space-y-4">
@@ -56,20 +56,17 @@ export default function ResearchWorkspaceReportView({
         <div>
           <div className="flex items-center mb-2 text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">
             <ScrollText className="h-3 w-3 mr-1" />
-            Report View
+            Visão do relatório
           </div>
           <div className="text-sm font-semibold text-gray-900 dark:text-gray-100">
             {workspace.name}
           </div>
           <div className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-            Created at {formatDateTime(workspace.created_at)}
-          </div>
-          <div className="mt-1 text-xs font-mono text-gray-500 dark:text-gray-400">
-            {workspace.workspace_id}
+            Criado em {formatDateTime(workspace.created_at)}
           </div>
           {isLoading && (
             <div className="mt-2 text-xs text-sky-600 dark:text-sky-300">
-              Syncing report from API...
+              Sincronizando relatório com a API...
             </div>
           )}
         </div>
@@ -81,7 +78,7 @@ export default function ResearchWorkspaceReportView({
             className="rounded bg-gray-100 px-3 py-2 text-xs font-medium text-gray-800 transition-colors hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600"
           >
             <Copy className="mr-1 inline h-3 w-3" />
-            {isExporting ? 'Working...' : 'Copy Brief'}
+            {isExporting ? 'Processando...' : 'Copiar resumo'}
           </button>
           <button
             type="button"
@@ -90,7 +87,7 @@ export default function ResearchWorkspaceReportView({
             className="rounded bg-gray-100 px-3 py-2 text-xs font-medium text-gray-800 transition-colors hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600"
           >
             <Download className="mr-1 inline h-3 w-3" />
-            {isExporting ? 'Working...' : 'Export Brief'}
+            {isExporting ? 'Processando...' : 'Exportar resumo'}
           </button>
           <button
             type="button"
@@ -99,14 +96,14 @@ export default function ResearchWorkspaceReportView({
             className="rounded bg-gray-100 px-3 py-2 text-xs font-medium text-gray-800 transition-colors hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600"
           >
             <FileCode2 className="mr-1 inline h-3 w-3" />
-            {isExporting ? 'Working...' : 'Export HTML'}
+            {isExporting ? 'Processando...' : 'Exportar HTML'}
           </button>
         </div>
       </div>
 
       <div className="rounded-lg border border-gray-200 dark:border-gray-700 p-4 bg-gray-50 dark:bg-gray-800/60">
         <div className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
-          Executive Summary
+          Resumo executivo
         </div>
         <p className="mt-2 text-sm text-gray-700 dark:text-gray-200">
           {narrative.executiveSummary}
@@ -116,7 +113,7 @@ export default function ResearchWorkspaceReportView({
       {workspace.notes && (
         <div className="rounded-lg border border-gray-200 dark:border-gray-700 p-4 bg-white/80 dark:bg-gray-900/40">
           <div className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
-            Notes
+            Notas
           </div>
           <p className="mt-2 whitespace-pre-wrap text-sm text-gray-700 dark:text-gray-200">
             {workspace.notes}
@@ -127,7 +124,7 @@ export default function ResearchWorkspaceReportView({
       {narrative.keyMetrics.length > 0 && (
         <div className="rounded-lg border border-gray-200 dark:border-gray-700 p-4 bg-white/80 dark:bg-gray-900/40">
           <div className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-3">
-            Key Metrics
+            Métricas principais
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
             {narrative.keyMetrics.map((item) => (
@@ -147,7 +144,7 @@ export default function ResearchWorkspaceReportView({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="rounded-lg border border-gray-200 dark:border-gray-700 p-4 bg-white/80 dark:bg-gray-900/40">
           <div className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-2">
-            Highlights
+            Destaques
           </div>
           <div className="space-y-2 text-sm text-gray-700 dark:text-gray-200">
             {narrative.highlights.map((item) => (
@@ -158,7 +155,7 @@ export default function ResearchWorkspaceReportView({
 
         <div className="rounded-lg border border-gray-200 dark:border-gray-700 p-4 bg-white/80 dark:bg-gray-900/40">
           <div className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-2">
-            Risks
+            Riscos
           </div>
           <div className="space-y-2 text-sm text-gray-700 dark:text-gray-200">
             {risks.map((item) => (
@@ -168,10 +165,11 @@ export default function ResearchWorkspaceReportView({
         </div>
       </div>
 
-      <div className="rounded-lg border border-gray-200 dark:border-gray-700 p-4 bg-white/80 dark:bg-gray-900/40">
-        <div className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-3">
-          Attached Artifacts
-        </div>
+      <details className="rounded-lg border border-gray-200 bg-white/80 p-4 dark:border-gray-700 dark:bg-gray-900/40">
+        <summary className="cursor-pointer text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+          Detalhes técnicos
+        </summary>
+        <div className="mt-3 break-all font-mono text-xs text-gray-700 dark:text-gray-200">ID do estudo: {workspace.workspace_id}</div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
           {selectionItems.map((item) => (
             <div key={item.label} className="rounded-md bg-gray-50 dark:bg-gray-800 px-3 py-3">
@@ -184,16 +182,16 @@ export default function ResearchWorkspaceReportView({
             </div>
           ))}
         </div>
-      </div>
+      </details>
 
-      <div className="rounded-lg border border-gray-200 dark:border-gray-700 p-4 bg-white/80 dark:bg-gray-900/40">
-        <div className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-2">
-          Markdown Preview
-        </div>
+      <details className="rounded-lg border border-gray-200 bg-white/80 p-4 dark:border-gray-700 dark:bg-gray-900/40">
+        <summary className="cursor-pointer text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+          Prévia técnica em Markdown
+        </summary>
         <pre className="overflow-x-auto whitespace-pre-wrap text-xs leading-6 text-gray-700 dark:text-gray-200">
           {narrative.markdown}
         </pre>
-      </div>
+      </details>
     </div>
   );
 }

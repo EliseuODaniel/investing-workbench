@@ -31,7 +31,7 @@ function StrategyBadge({
 
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2.5 py-1 text-[11px] font-medium ${styles[tone]}`}
+      className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium ${styles[tone]}`}
     >
       {label}
     </span>
@@ -56,7 +56,7 @@ function DetailCell({
 
   return (
     <div className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-3 dark:border-gray-700 dark:bg-gray-800/70">
-      <div className="text-[11px] uppercase tracking-wide text-gray-500 dark:text-gray-400">
+      <div className="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">
         {label}
       </div>
       <div className={`mt-1 text-lg font-semibold leading-tight ${valueClass}`}>{value}</div>
@@ -120,7 +120,7 @@ export default function StrategyMetricsSection({
                 </div>
 
                 <div className="min-w-[220px] rounded-xl border border-primary-200 bg-primary-50 px-4 py-3 dark:border-primary-800 dark:bg-primary-900/20">
-                  <div className="text-[11px] uppercase tracking-wide text-primary-700 dark:text-primary-300">
+                  <div className="text-xs uppercase tracking-wide text-primary-700 dark:text-primary-300">
                     Retorno total
                   </div>
                   <div className="mt-1 text-2xl font-semibold leading-tight text-primary-950 dark:text-primary-100">
@@ -136,13 +136,13 @@ export default function StrategyMetricsSection({
               <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
                 <DetailCell label="CAGR" value={formatPercent(result.metrics.cagr)} />
                 <DetailCell
-                  label="Max Drawdown"
+                  label="Drawdown máximo"
                   value={formatPercent(Math.abs(result.metrics.max_drawdown))}
                   tone={result.metrics.max_drawdown < 0 ? 'danger' : 'success'}
                 />
-                <DetailCell label="Hit Rate" value={formatPercent(result.metrics.hit_rate)} />
+                <DetailCell label="Taxa de acerto" value={formatPercent(result.metrics.hit_rate)} />
                 <DetailCell
-                  label="Trades"
+                  label="Operações"
                   value={result.metrics.total_trades.toString()}
                 />
               </div>
@@ -173,7 +173,7 @@ export default function StrategyMetricsSection({
                   </div>
                   <div className="mt-2 grid grid-cols-1 gap-3 md:grid-cols-3">
                     <div>
-                      <div className="text-[11px] uppercase tracking-wide text-emerald-700/80 dark:text-emerald-300/80">
+                      <div className="text-xs uppercase tracking-wide text-emerald-700/80 dark:text-emerald-300/80">
                         Juros acumulados
                       </div>
                       <div className="mt-1 break-all text-xl font-semibold leading-tight text-emerald-950 dark:text-emerald-100">
@@ -183,7 +183,7 @@ export default function StrategyMetricsSection({
                     {result.metrics.selic_rates_used && result.metrics.selic_rates_used.length > 0 ? (
                       <>
                         <div>
-                          <div className="text-[11px] uppercase tracking-wide text-emerald-700/80 dark:text-emerald-300/80">
+                          <div className="text-xs uppercase tracking-wide text-emerald-700/80 dark:text-emerald-300/80">
                             Taxa média anualizada
                           </div>
                           <div className="mt-1 text-base font-semibold text-emerald-950 dark:text-emerald-100">
@@ -193,7 +193,7 @@ export default function StrategyMetricsSection({
                           </div>
                         </div>
                         <div>
-                          <div className="text-[11px] uppercase tracking-wide text-emerald-700/80 dark:text-emerald-300/80">
+                          <div className="text-xs uppercase tracking-wide text-emerald-700/80 dark:text-emerald-300/80">
                             Período usado
                           </div>
                           <div className="mt-1 text-base font-semibold text-emerald-950 dark:text-emerald-100">

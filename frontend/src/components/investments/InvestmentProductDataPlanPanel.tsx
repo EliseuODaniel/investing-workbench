@@ -36,10 +36,8 @@ export default function InvestmentProductDataPlanPanel({
         await onRefreshComplete();
       }
       setRefreshStatus(`${response.status_label}: ${rowCount} linha(s) em cache. Catálogo recarregado.`);
-    } catch (error: any) {
-      setRefreshError(
-        error?.response?.data?.detail || 'Nao foi possivel atualizar os dados de produto.'
-      );
+    } catch {
+      setRefreshError('Não foi possível atualizar os dados de produto.');
     } finally {
       setIsRefreshing(false);
     }
@@ -144,7 +142,7 @@ export default function InvestmentProductDataPlanPanel({
                   <StatusBadge status={source.connector_status} />
                 </div>
                 {source.refresh_history?.length ? (
-                  <div className="mt-2 text-[11px] leading-5 text-blue-900/70 dark:text-blue-100/70">
+                  <div className="mt-2 text-xs leading-5 text-blue-900/70 dark:text-blue-100/70">
                     Último refresh: {source.refresh_history[0].status_label}
                     {source.refresh_history[0].duration_ms !== undefined
                       ? ` · ${source.refresh_history[0].duration_ms} ms`
@@ -172,12 +170,12 @@ export default function InvestmentProductDataPlanPanel({
             <div className="mt-3 flex flex-wrap gap-2">
               <StatusBadge status={source.integration_status} />
               {source.connector_status ? <StatusBadge status={source.connector_status} /> : null}
-              <span className="rounded-full border border-gray-300 px-2 py-1 text-[11px] text-gray-600 dark:border-gray-700 dark:text-gray-300">
+              <span className="rounded-full border border-gray-300 px-2 py-1 text-xs text-gray-600 dark:border-gray-700 dark:text-gray-300">
                 {source.freshness_policy}
               </span>
             </div>
             {source.expected_fields?.length ? (
-              <div className="mt-3 text-[11px] leading-5 text-gray-500 dark:text-gray-400">
+              <div className="mt-3 text-xs leading-5 text-gray-500 dark:text-gray-400">
                 Campos: {source.expected_fields.slice(0, 3).join(', ')}
               </div>
             ) : null}
@@ -221,7 +219,7 @@ export default function InvestmentProductDataPlanPanel({
                   {candidate.user_value}
                 </p>
                 {candidate.ranking_candidates?.length ? (
-                  <div className="mt-2 text-[11px] leading-5 text-emerald-900/70 dark:text-emerald-100/70">
+                  <div className="mt-2 text-xs leading-5 text-emerald-900/70 dark:text-emerald-100/70">
                     Rankings: {candidate.ranking_candidates.join(', ')}
                   </div>
                 ) : null}
@@ -247,7 +245,7 @@ export default function InvestmentProductDataPlanPanel({
                   <div className="mt-1 text-xs text-gray-600 dark:text-gray-300">
                     {item.matched_instrument_count}/{item.cached_row_count} item(ns) ligados.
                   </div>
-                  <div className="mt-2 text-[11px] leading-5 text-gray-500 dark:text-gray-400">
+                  <div className="mt-2 text-xs leading-5 text-gray-500 dark:text-gray-400">
                     {item.next_action}
                   </div>
                 </div>
@@ -286,7 +284,7 @@ export default function InvestmentProductDataPlanPanel({
               />
             </div>
             {plan.fii_cvm_bridge.rows.length ? (
-              <div className="mt-3 space-y-1 text-[11px] text-teal-900 dark:text-teal-100">
+              <div className="mt-3 space-y-1 text-xs text-teal-900 dark:text-teal-100">
                 {plan.fii_cvm_bridge.rows.slice(0, 3).map((row) => (
                   <div key={`${row.ticker}-${row.cnpj_fundo}`} className="flex justify-between gap-3">
                     <span>
@@ -297,7 +295,7 @@ export default function InvestmentProductDataPlanPanel({
                 ))}
               </div>
             ) : null}
-            <p className="mt-3 text-[11px] leading-5 text-teal-900/80 dark:text-teal-100/80">
+            <p className="mt-3 text-xs leading-5 text-teal-900/80 dark:text-teal-100/80">
               {plan.fii_cvm_bridge.methodology}
             </p>
           </div>
@@ -323,11 +321,11 @@ export default function InvestmentProductDataPlanPanel({
                 value={formatCurrencyShort(plan.cvm_fund_profile.net_flow)}
               />
             </div>
-            <p className="mt-3 text-[11px] leading-5 text-sky-900/80 dark:text-sky-100/80">
+            <p className="mt-3 text-xs leading-5 text-sky-900/80 dark:text-sky-100/80">
               {plan.cvm_fund_profile.methodology}
             </p>
             {plan.cvm_fund_profile.sample_largest_funds.length ? (
-              <div className="mt-3 space-y-1 text-[11px] text-sky-900 dark:text-sky-100">
+              <div className="mt-3 space-y-1 text-xs text-sky-900 dark:text-sky-100">
                 {plan.cvm_fund_profile.sample_largest_funds.slice(0, 3).map((fund) => (
                   <div
                     key={`${fund.cnpj_fundo}-${fund.net_worth}`}
@@ -356,7 +354,7 @@ export default function InvestmentProductDataPlanPanel({
                     </span>
                     <StatusBadge status={ranking.status} />
                   </div>
-                  <div className="mt-2 space-y-1 text-[11px] text-sky-900 dark:text-sky-100">
+                  <div className="mt-2 space-y-1 text-xs text-sky-900 dark:text-sky-100">
                     {ranking.rows.slice(0, 3).map((row) => (
                       <div key={`${ranking.ranking_id}-${row.cnpj_fundo}`} className="flex justify-between gap-3">
                         <span>
@@ -369,7 +367,7 @@ export default function InvestmentProductDataPlanPanel({
                 </div>
               ))}
             </div>
-            <p className="mt-3 text-[11px] leading-5 text-sky-900/80 dark:text-sky-100/80">
+            <p className="mt-3 text-xs leading-5 text-sky-900/80 dark:text-sky-100/80">
               {plan.cvm_fund_rankings[0].methodology}
             </p>
           </div>
@@ -398,14 +396,14 @@ export default function InvestmentProductDataPlanPanel({
               {plan.etf_bdr_profile.product_type_counts.map((item) => (
                 <span
                   key={item.product_type}
-                  className="rounded-full border border-indigo-200 bg-white px-2 py-1 text-[11px] text-indigo-800 dark:border-indigo-800 dark:bg-gray-950/30 dark:text-indigo-100"
+                  className="rounded-full border border-indigo-200 bg-white px-2 py-1 text-xs text-indigo-800 dark:border-indigo-800 dark:bg-gray-950/30 dark:text-indigo-100"
                 >
                   {item.product_type} · {item.count}
                 </span>
               ))}
             </div>
             {plan.etf_bdr_rankings?.length ? (
-              <div className="mt-3 space-y-1 text-[11px] text-indigo-900 dark:text-indigo-100">
+              <div className="mt-3 space-y-1 text-xs text-indigo-900 dark:text-indigo-100">
                 {plan.etf_bdr_rankings[0].rows.slice(0, 3).map((row) => (
                   <div key={`${row.ticker}-${row.score}`} className="flex justify-between gap-3">
                     <span>
@@ -416,7 +414,7 @@ export default function InvestmentProductDataPlanPanel({
                 ))}
               </div>
             ) : null}
-            <p className="mt-3 text-[11px] leading-5 text-indigo-900/80 dark:text-indigo-100/80">
+            <p className="mt-3 text-xs leading-5 text-indigo-900/80 dark:text-indigo-100/80">
               {plan.etf_bdr_profile.methodology}
             </p>
           </div>
@@ -430,7 +428,7 @@ export default function InvestmentProductDataPlanPanel({
               </div>
               <StatusBadge status={plan.methodology_readiness_ranking.status} />
             </div>
-            <div className="mt-3 space-y-2 text-[11px] text-emerald-900 dark:text-emerald-100">
+            <div className="mt-3 space-y-2 text-xs text-emerald-900 dark:text-emerald-100">
               {plan.methodology_readiness_ranking.rows.slice(0, 4).map((row) => (
                 <div key={row.instrument_id} className="rounded-lg border border-emerald-200 bg-white px-3 py-2 dark:border-emerald-800 dark:bg-gray-950/30">
                   <div className="flex justify-between gap-3">
@@ -445,7 +443,7 @@ export default function InvestmentProductDataPlanPanel({
                 </div>
               ))}
             </div>
-            <p className="mt-3 text-[11px] leading-5 text-emerald-900/80 dark:text-emerald-100/80">
+            <p className="mt-3 text-xs leading-5 text-emerald-900/80 dark:text-emerald-100/80">
               {plan.methodology_readiness_ranking.methodology}
             </p>
           </div>
@@ -487,7 +485,7 @@ export default function InvestmentProductDataPlanPanel({
               {plan.market_filter_backlog.map((filter) => (
                 <span
                   key={filter.filter_id}
-                  className="rounded-full border border-gray-300 bg-white px-2 py-1 text-[11px] text-gray-600 dark:border-gray-700 dark:bg-gray-900/70 dark:text-gray-300"
+                  className="rounded-full border border-gray-300 bg-white px-2 py-1 text-xs text-gray-600 dark:border-gray-700 dark:bg-gray-900/70 dark:text-gray-300"
                 >
                   {filter.label}
                 </span>
@@ -521,7 +519,7 @@ export default function InvestmentProductDataPlanPanel({
 function Metric({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-lg border border-sky-200 bg-white px-3 py-2 dark:border-sky-800 dark:bg-gray-950/30">
-      <div className="text-[11px] text-sky-900/70 dark:text-sky-100/70">{label}</div>
+      <div className="text-xs text-sky-900/70 dark:text-sky-100/70">{label}</div>
       <div className="mt-1 font-semibold text-sky-950 dark:text-sky-100">{value}</div>
     </div>
   );
@@ -551,14 +549,14 @@ function formatRankingScore(value: number, label: string) {
 function StatusBadge({ status }: { status: string }) {
   if (status === 'connected') {
     return (
-      <span className="rounded-full border border-emerald-300 bg-emerald-50 px-2 py-1 text-[11px] font-medium text-emerald-700 dark:border-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-200">
+      <span className="rounded-full border border-emerald-300 bg-emerald-50 px-2 py-1 text-xs font-medium text-emerald-700 dark:border-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-200">
         conectado
       </span>
     );
   }
   if (status === 'partial') {
     return (
-      <span className="rounded-full border border-blue-300 bg-blue-50 px-2 py-1 text-[11px] font-medium text-blue-700 dark:border-blue-700 dark:bg-blue-950/30 dark:text-blue-200">
+      <span className="rounded-full border border-blue-300 bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700 dark:border-blue-700 dark:bg-blue-950/30 dark:text-blue-200">
         parcial
       </span>
     );
@@ -575,20 +573,20 @@ function StatusBadge({ status }: { status: string }) {
     status === 'cache_hit'
   ) {
     return (
-      <span className="rounded-full border border-cyan-300 bg-cyan-50 px-2 py-1 text-[11px] font-medium text-cyan-700 dark:border-cyan-700 dark:bg-cyan-950/30 dark:text-cyan-200">
+      <span className="rounded-full border border-cyan-300 bg-cyan-50 px-2 py-1 text-xs font-medium text-cyan-700 dark:border-cyan-700 dark:bg-cyan-950/30 dark:text-cyan-200">
         pronto
       </span>
     );
   }
   if (status === 'specified' || status === 'mapped' || status === 'backlog_mapped') {
     return (
-      <span className="rounded-full border border-violet-300 bg-violet-50 px-2 py-1 text-[11px] font-medium text-violet-700 dark:border-violet-700 dark:bg-violet-950/30 dark:text-violet-200">
+      <span className="rounded-full border border-violet-300 bg-violet-50 px-2 py-1 text-xs font-medium text-violet-700 dark:border-violet-700 dark:bg-violet-950/30 dark:text-violet-200">
         mapeado
       </span>
     );
   }
   return (
-    <span className="rounded-full border border-amber-300 bg-amber-50 px-2 py-1 text-[11px] font-medium text-amber-700 dark:border-amber-700 dark:bg-amber-950/30 dark:text-amber-200">
+    <span className="rounded-full border border-amber-300 bg-amber-50 px-2 py-1 text-xs font-medium text-amber-700 dark:border-amber-700 dark:bg-amber-950/30 dark:text-amber-200">
       planejado
     </span>
   );

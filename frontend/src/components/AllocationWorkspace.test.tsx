@@ -70,7 +70,7 @@ describe('AllocationWorkspace', () => {
     render(<AllocationWorkspace onError={vi.fn()} />);
 
     await waitFor(() => {
-      expect(screen.getByText('Workspaces Salvos')).toBeTruthy();
+      expect(screen.getByText('Estudos salvos')).toBeTruthy();
     });
 
     await user.click(screen.getByRole('button', { name: 'Carregar Exemplo' }));

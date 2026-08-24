@@ -40,7 +40,7 @@ export default function RetailFixedIncomeEquivalencePanel({
             Horizonte do perfil: {equivalence.profile_horizon_label}
           </div>
           {equivalence.uses_fixed_income_backtest ? (
-            <span className="rounded-full border border-blue-300 bg-blue-50 px-2 py-1 text-[11px] font-medium text-blue-800 dark:border-blue-700 dark:bg-blue-950/30 dark:text-blue-200">
+            <span className="rounded-full border border-blue-300 bg-blue-50 px-2 py-1 text-xs font-medium text-blue-800 dark:border-blue-700 dark:bg-blue-950/30 dark:text-blue-200">
               estudo de renda fixa presente
             </span>
           ) : null}
@@ -113,7 +113,7 @@ export default function RetailFixedIncomeEquivalencePanel({
                 antes de escolher entre liquidez, emissor e produto real.
               </p>
             </div>
-            <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-1 text-[11px] font-medium text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200">
+            <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-1 text-xs font-medium text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200">
               prazo do perfil
             </span>
           </div>
@@ -156,7 +156,7 @@ export default function RetailFixedIncomeEquivalencePanel({
                 <p className="mt-3 text-xs leading-5 text-gray-600 dark:text-gray-300">
                   {item.interpretation}
                 </p>
-                <div className="mt-3 space-y-1 text-[11px] leading-4 text-gray-500 dark:text-gray-400">
+                <div className="mt-3 space-y-1 text-xs leading-4 text-gray-500 dark:text-gray-400">
                   <div>{item.liquidity}</div>
                   <div>{item.credit_note}</div>
                 </div>

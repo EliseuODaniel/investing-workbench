@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Wallet } from 'lucide-react';
 import InvestmentOrganizerParityPanel from './investments/InvestmentOrganizerParityPanel';
 import WorkspaceHeader from './ui/WorkspaceHeader';
@@ -20,38 +20,28 @@ export default function OrganizerWorkspace({ parity: parityProp, onError }: Orga
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const loadOrganizer = useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const catalog = await apiClient.getInvestmentCatalog();
+      setParity(catalog.investor_easy_parity);
+    } catch {
+      const message = 'Não foi possível carregar o organizador pessoal.';
+      setError(message);
+      onError?.(message);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [onError]);
+
   useEffect(() => {
     if (parityProp !== undefined) {
       setParity(parityProp);
       return;
     }
-    let cancelled = false;
-    async function load() {
-      setIsLoading(true);
-      setError(null);
-      try {
-        const catalog = await apiClient.getInvestmentCatalog();
-        if (!cancelled) {
-          setParity(catalog.investor_easy_parity);
-        }
-      } catch (err: any) {
-        const message =
-          err?.response?.data?.detail || 'Não foi possível carregar o organizador pessoal.';
-        if (!cancelled) {
-          setError(message);
-          onError?.(message);
-        }
-      } finally {
-        if (!cancelled) {
-          setIsLoading(false);
-        }
-      }
-    }
-    void load();
-    return () => {
-      cancelled = true;
-    };
-  }, [parityProp, onError]);
+    void loadOrganizer();
+  }, [loadOrganizer, parityProp]);
 
   if (isLoading) {
     return (
@@ -76,7 +66,7 @@ export default function OrganizerWorkspace({ parity: parityProp, onError }: Orga
           description="Metas, carteira manual e calculadoras — fora do fluxo de comparação."
           icon={<Wallet className="h-5 w-5" />}
         />
-        <ErrorState message={error} />
+        <ErrorState message={error} onRetry={() => void loadOrganizer()} />
       </div>
     );
   }

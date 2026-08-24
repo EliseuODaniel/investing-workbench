@@ -40,8 +40,8 @@ export default function ResultsSummaryHero({
               Resumo do Backtest
             </h3>
             <p className="mt-1 text-sm text-green-800 dark:text-green-200">
-              Os graficos ficam na aba principal. Aqui entram o contexto do teste e a leitura
-              numerica antes do detalhamento completo.
+              Os gráficos ficam na aba principal. Aqui entram o contexto do teste e a leitura
+              numérica antes do detalhamento completo.
             </p>
           </div>
         </div>
@@ -51,7 +51,7 @@ export default function ResultsSummaryHero({
             {backtestResponse.data_info.total_days} dias
           </span>
           <span className="rounded-full bg-white/70 px-3 py-1 text-xs font-medium text-green-900 dark:bg-green-950/40 dark:text-green-100">
-            {backtestRequest.strategies?.length || 0} estrategias
+            {backtestRequest.strategies?.length || 0} estratégias
           </span>
           <span className="rounded-full bg-white/70 px-3 py-1 text-xs font-medium text-green-900 dark:bg-green-950/40 dark:text-green-100">
             {benchmarkLabels.length} benchmarks
@@ -64,7 +64,7 @@ export default function ResultsSummaryHero({
 
       <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
         <div>
-          <div className="mb-1 text-xs font-medium text-green-600 dark:text-green-400">Periodo</div>
+          <div className="mb-1 text-xs font-medium text-green-600 dark:text-green-400">Período</div>
           <div className="text-sm text-green-900 dark:text-green-100">
             {new Date(backtestResponse.data_info.start_date).toLocaleDateString('pt-BR')} -{' '}
             {new Date(backtestResponse.data_info.end_date).toLocaleDateString('pt-BR')}
@@ -90,7 +90,7 @@ export default function ResultsSummaryHero({
 
         <div>
           <div className="mb-1 text-xs font-medium text-green-600 dark:text-green-400">
-            Estrategias
+            Estratégias
           </div>
           <div className="flex flex-wrap gap-1">
             {backtestRequest.strategies?.map((strategy) => (
@@ -128,7 +128,7 @@ export default function ResultsSummaryHero({
       <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
         <div className="rounded-xl border border-green-200 bg-white/70 px-4 py-3 dark:border-green-800 dark:bg-green-950/30">
           <div className="text-xs font-medium text-green-600 dark:text-green-400">
-            Custo total de execucao
+            Custo total de execução
           </div>
           <div className="mt-1 text-sm font-semibold text-green-900 dark:text-green-100">
             R$ {totalFeesPaid.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
@@ -143,7 +143,7 @@ export default function ResultsSummaryHero({
             {partialFillCount}
           </div>
           <div className="text-xs text-green-700 dark:text-green-300">
-            {liquidityConstrainedStrategies} estrategia(s) sentiram limite de liquidez
+            {liquidityConstrainedStrategies} estratégia(s) sentiram limite de liquidez
           </div>
         </div>
 
@@ -155,24 +155,26 @@ export default function ResultsSummaryHero({
             {rejectedOrderCount}
           </div>
           <div className="text-xs text-green-700 dark:text-green-300">
-            Rejeicoes por caixa insuficiente ou liquidez indisponivel
+            Rejeições por caixa insuficiente ou liquidez indisponível
           </div>
         </div>
       </div>
 
       {backtestResponse.run_info?.run_id && (
-        <div className="mt-4 border-t border-green-200 pt-4 text-xs text-green-700 dark:border-green-700 dark:text-green-300">
-          Run ID: <span className="font-mono">{backtestResponse.run_info.run_id}</span>
+        <details className="mt-4 border-t border-green-200 pt-4 text-xs text-green-700 dark:border-green-700 dark:text-green-300">
+          <summary className="cursor-pointer font-medium">Detalhes técnicos</summary>
+          <div className="mt-2">ID da execução: <span className="font-mono">{backtestResponse.run_info.run_id}</span>
           {backtestResponse.run_info.data_fingerprint && (
             <>
               {' '}
-              | Data:{' '}
+              | Assinatura dos dados:{' '}
               <span className="font-mono">
                 {backtestResponse.run_info.data_fingerprint.slice(0, 12)}
               </span>
             </>
           )}
-        </div>
+          </div>
+        </details>
       )}
     </div>
   );

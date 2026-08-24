@@ -107,7 +107,7 @@ describe('ResultsTabsPanel', () => {
       .getAllByRole('tab')
       .slice(0, 4)
       .map((button) => button.textContent);
-    expect(tabButtons).toEqual(['Resumo', 'Graficos', 'Trades', 'Detalhes']);
+    expect(tabButtons).toEqual(['Resumo', 'Gráficos', 'Operações', 'Detalhes']);
   });
 
   it('shows the summary hero and Leitura Guiada only inside the summary tab', () => {
@@ -158,9 +158,9 @@ describe('ResultsTabsPanel', () => {
       />
     );
 
-    expect(screen.getByText('Run legado invalidado')).toBeTruthy();
+    expect(screen.getByText('Execução legada invalidada')).toBeTruthy();
     expect(screen.getByText(/Reexecute o estudo com o modelo atual/i)).toBeTruthy();
-    const button = screen.getByRole('button', { name: /Abrir ultimo run valido/i });
+    const button = screen.getByRole('button', { name: /Abrir última execução válida/i });
     expect(button).toBeTruthy();
     button.click();
     expect(onOpenLatestValidRun).toHaveBeenCalledTimes(1);

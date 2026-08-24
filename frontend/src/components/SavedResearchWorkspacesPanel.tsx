@@ -115,11 +115,11 @@ export default function SavedResearchWorkspacesPanel({
         }
         setServerNarrative(buildResearchWorkspaceNarrativeFromReport(response.report));
       })
-      .catch((error: any) => {
+      .catch(() => {
         if (!isActive) {
           return;
         }
-        onError(error.response?.data?.detail || 'Failed to load research workspace report');
+        onError('Não foi possível carregar o relatório do estudo.');
       })
       .finally(() => {
         if (isActive) {
@@ -146,8 +146,8 @@ export default function SavedResearchWorkspacesPanel({
     setIsOpeningRun(true);
     try {
       await onLoadRun(runId);
-    } catch (error: any) {
-      onError(error?.message || 'Failed to load research workspace anchor run');
+    } catch {
+      onError('Não foi possível carregar a execução âncora do estudo.');
     } finally {
       setIsOpeningRun(false);
     }
@@ -172,8 +172,8 @@ export default function SavedResearchWorkspacesPanel({
         'markdown'
       );
       downloadText(markdown, `${selectedWorkspace.workspace_id}_brief.md`);
-    } catch (error: any) {
-      onError(error.response?.data?.detail || 'Failed to export research workspace brief');
+    } catch {
+      onError('Não foi possível exportar o resumo do estudo.');
     } finally {
       setIsExportingNarrative(false);
     }
@@ -191,8 +191,8 @@ export default function SavedResearchWorkspacesPanel({
         'html'
       );
       downloadHTMLDocument(html, `${selectedWorkspace.workspace_id}_brief.html`);
-    } catch (error: any) {
-      onError(error.response?.data?.detail || 'Failed to export research workspace HTML brief');
+    } catch {
+      onError('Não foi possível exportar o relatório HTML do estudo.');
     } finally {
       setIsExportingNarrative(false);
     }
@@ -210,8 +210,8 @@ export default function SavedResearchWorkspacesPanel({
         notes: editableNotes,
       });
       await onRefresh();
-    } catch (error: any) {
-      onError(error.response?.data?.detail || 'Failed to update research workspace');
+    } catch {
+      onError('Não foi possível atualizar o estudo.');
     } finally {
       setIsSavingMetadata(false);
     }
@@ -230,8 +230,8 @@ export default function SavedResearchWorkspacesPanel({
       const imported = await apiClient.importResearchWorkspace({ payload });
       await onRefresh();
       setSelectedWorkspaceId(imported.workspace_id);
-    } catch (error: any) {
-      onError(error?.message || 'Failed to import research workspace JSON');
+    } catch {
+      onError('Não foi possível importar o JSON do estudo.');
     } finally {
       event.target.value = '';
       setIsImportingWorkspace(false);
@@ -250,8 +250,8 @@ export default function SavedResearchWorkspacesPanel({
         'markdown'
       );
       await navigator.clipboard.writeText(markdown);
-    } catch (error: any) {
-      onError(error.response?.data?.detail || error?.message || 'Failed to copy research workspace brief');
+    } catch {
+      onError('Não foi possível copiar o resumo do estudo.');
     } finally {
       setIsExportingNarrative(false);
     }
@@ -264,11 +264,11 @@ export default function SavedResearchWorkspacesPanel({
           <div className="flex items-center mb-2">
             <FolderOpen className="h-4 w-4 mr-2 text-indigo-600 dark:text-indigo-400" />
             <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-              Saved Research Workspaces
+              Estudos de pesquisa salvos
             </h3>
           </div>
           <p className="text-sm text-gray-500 dark:text-gray-400">
-            Reopen curated experiment comparisons, export them, or jump to the anchor run.
+            Reabra comparações de experimentos, exporte-as ou acesse a execução âncora.
           </p>
         </div>
         <button
@@ -282,7 +282,7 @@ export default function SavedResearchWorkspacesPanel({
           ) : (
             <RefreshCw className="h-3 w-3 inline mr-1" />
           )}
-          Refresh
+          Atualizar
         </button>
       </div>
 
@@ -300,7 +300,7 @@ export default function SavedResearchWorkspacesPanel({
               </div>
               <div className="rounded-md bg-gray-50 dark:bg-gray-800 px-3 py-3">
                 <div className="uppercase tracking-wide text-gray-500 dark:text-gray-400">
-                  With Notes
+                  Com notas
                 </div>
                 <div className="mt-1 text-lg font-semibold text-gray-900 dark:text-gray-100">
                   {workspaces.filter((workspace) => Boolean(workspace.notes?.trim())).length}
@@ -308,7 +308,7 @@ export default function SavedResearchWorkspacesPanel({
               </div>
               <div className="rounded-md bg-gray-50 dark:bg-gray-800 px-3 py-3">
                 <div className="uppercase tracking-wide text-gray-500 dark:text-gray-400">
-                  With Anchor
+                  Com âncora
                 </div>
                 <div className="mt-1 text-lg font-semibold text-gray-900 dark:text-gray-100">
                   {workspaces.filter((workspace) => Boolean(workspace.selection.anchor_run_id)).length}
@@ -317,16 +317,16 @@ export default function SavedResearchWorkspacesPanel({
             </div>
             <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-3">
               <label className="text-xs text-gray-500 dark:text-gray-400">
-                Search
+                Buscar
                 <input
                   value={searchQuery}
                   onChange={(event) => setSearchQuery(event.target.value)}
-                  placeholder="Name, note, workspace id, run..."
+                  placeholder="Nome, nota ou execução..."
                   className="mt-1 w-full rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-sm text-gray-900 dark:text-gray-100"
                 />
               </label>
               <label className="text-xs text-gray-500 dark:text-gray-400">
-                Sort
+                Ordenar
                 <div className="relative mt-1">
                   <ArrowUpDown className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
                   <select
@@ -336,10 +336,10 @@ export default function SavedResearchWorkspacesPanel({
                     }
                     className="w-full rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 py-2 pl-9 pr-3 text-sm text-gray-900 dark:text-gray-100"
                   >
-                    <option value="created_desc">Newest first</option>
-                    <option value="created_asc">Oldest first</option>
-                    <option value="name_asc">Name A-Z</option>
-                    <option value="name_desc">Name Z-A</option>
+                    <option value="created_desc">Mais recentes</option>
+                    <option value="created_asc">Mais antigos</option>
+                    <option value="name_asc">Nome A-Z</option>
+                    <option value="name_desc">Nome Z-A</option>
                   </select>
                 </div>
               </label>
@@ -349,8 +349,8 @@ export default function SavedResearchWorkspacesPanel({
           {visibleWorkspaces.length === 0 && (
             <div className="text-sm text-gray-500 dark:text-gray-400">
               {workspaces.length === 0
-                ? 'No saved research workspace yet.'
-                : 'No workspace matches the current filters.'}
+                ? 'Nenhum estudo de pesquisa foi salvo.'
+                : 'Nenhum estudo corresponde aos filtros atuais.'}
             </div>
           )}
           {visibleWorkspaces.map((workspace) => (
@@ -370,9 +370,6 @@ export default function SavedResearchWorkspacesPanel({
               <div className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                 {formatDateTime(workspace.created_at)}
               </div>
-              <div className="mt-1 text-xs font-mono text-gray-500 dark:text-gray-400">
-                {workspace.workspace_id}
-              </div>
             </button>
           ))}
         </div>
@@ -380,7 +377,7 @@ export default function SavedResearchWorkspacesPanel({
         <div className="rounded-lg border border-gray-200 dark:border-gray-700 p-4 bg-white/80 dark:bg-gray-900/40">
           {!selectedWorkspace ? (
             <div className="text-sm text-gray-500 dark:text-gray-400">
-              Select a saved workspace to inspect or reopen it.
+              Selecione um estudo salvo para inspecioná-lo ou reabri-lo.
             </div>
           ) : (
             <div className="space-y-4">
@@ -390,7 +387,7 @@ export default function SavedResearchWorkspacesPanel({
                     {selectedWorkspace.name}
                   </div>
                   <div className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                    Created at {formatDateTime(selectedWorkspace.created_at)}
+                    Criado em {formatDateTime(selectedWorkspace.created_at)}
                   </div>
                 </div>
                 <div className="inline-flex rounded-lg border border-gray-200 dark:border-gray-700 p-1 bg-gray-50 dark:bg-gray-800">
@@ -403,7 +400,7 @@ export default function SavedResearchWorkspacesPanel({
                         : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'
                     }`}
                   >
-                    Workspace View
+                    Visão do estudo
                   </button>
                   <button
                     type="button"
@@ -414,7 +411,7 @@ export default function SavedResearchWorkspacesPanel({
                         : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'
                     }`}
                   >
-                    Report View
+                    Visão do relatório
                   </button>
                 </div>
               </div>
@@ -433,7 +430,7 @@ export default function SavedResearchWorkspacesPanel({
                 <>
                   <div className="grid grid-cols-1 gap-3">
                     <label className="text-xs text-gray-500 dark:text-gray-400">
-                      Workspace Name
+                      Nome do estudo
                       <input
                         value={editableName}
                         onChange={(event) => setEditableName(event.target.value)}
@@ -441,7 +438,7 @@ export default function SavedResearchWorkspacesPanel({
                       />
                     </label>
                     <label className="text-xs text-gray-500 dark:text-gray-400">
-                      Notes
+                      Notas
                       <textarea
                         value={editableNotes}
                         onChange={(event) => setEditableNotes(event.target.value)}
@@ -451,10 +448,12 @@ export default function SavedResearchWorkspacesPanel({
                     </label>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3 text-xs">
+                  <details className="rounded-md bg-gray-50 px-3 py-3 text-xs dark:bg-gray-800">
+                    <summary className="cursor-pointer font-medium text-gray-600 dark:text-gray-300">Detalhes técnicos</summary>
+                  <div className="mt-3 grid grid-cols-2 gap-3 text-xs">
                     <div className="rounded-md bg-gray-50 dark:bg-gray-800 px-3 py-3">
                       <div className="uppercase tracking-wide text-gray-500 dark:text-gray-400">
-                        Selected
+                        Selecionado
                       </div>
                       <div className="mt-1 font-mono text-gray-900 dark:text-gray-100">
                         {selectedWorkspace.selected_experiment.experiment_id}
@@ -462,7 +461,7 @@ export default function SavedResearchWorkspacesPanel({
                     </div>
                     <div className="rounded-md bg-gray-50 dark:bg-gray-800 px-3 py-3">
                       <div className="uppercase tracking-wide text-gray-500 dark:text-gray-400">
-                        Anchor Run
+                        Execução âncora
                       </div>
                       <div className="mt-1 font-mono text-gray-900 dark:text-gray-100">
                         {selectedWorkspace.selection.anchor_run_id ?? 'n/a'}
@@ -470,7 +469,7 @@ export default function SavedResearchWorkspacesPanel({
                     </div>
                     <div className="rounded-md bg-gray-50 dark:bg-gray-800 px-3 py-3">
                       <div className="uppercase tracking-wide text-gray-500 dark:text-gray-400">
-                        Optimization
+                        Otimização
                       </div>
                       <div className="mt-1 font-mono text-gray-900 dark:text-gray-100">
                         {selectedWorkspace.selection.optimization_id ?? 'n/a'}
@@ -494,26 +493,27 @@ export default function SavedResearchWorkspacesPanel({
                     </div>
                     <div className="rounded-md bg-gray-50 dark:bg-gray-800 px-3 py-3">
                       <div className="uppercase tracking-wide text-gray-500 dark:text-gray-400">
-                        Primary Type
+                        Tipo principal
                       </div>
                       <div className="mt-1 text-gray-900 dark:text-gray-100">
                         {selectedWorkspace.selected_experiment.experiment_type}
                       </div>
                     </div>
                   </div>
+                  </details>
 
                   {selectedNarrative && (
                     <div className="rounded-lg border border-gray-200 dark:border-gray-700 p-4 bg-gray-50 dark:bg-gray-800/60">
                       <div className="flex items-center mb-2 text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">
                         <ScrollText className="h-3 w-3 mr-1" />
-                        Executive Snapshot
+                        Resumo executivo
                       </div>
                       <p className="text-sm text-gray-700 dark:text-gray-200">
                         {selectedNarrative.executiveSummary}
                       </p>
                       <div className="mt-3">
                         <div className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">
-                          Highlights
+                          Destaques
                         </div>
                         <div className="space-y-1 text-sm text-gray-700 dark:text-gray-200">
                           {selectedNarrative.highlights.map((item) => (
@@ -523,12 +523,12 @@ export default function SavedResearchWorkspacesPanel({
                       </div>
                       <div className="mt-3">
                         <div className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">
-                          Risks
+                          Riscos
                         </div>
                         <div className="space-y-1 text-sm text-gray-700 dark:text-gray-200">
                           {(selectedNarrative.risks.length > 0
                             ? selectedNarrative.risks
-                            : ['No explicit risks or warnings were detected in this workspace.']
+                            : ['Nenhum risco ou aviso explícito foi detectado neste estudo.']
                           ).map((item) => (
                             <div key={item}>- {item}</div>
                           ))}
@@ -544,7 +544,7 @@ export default function SavedResearchWorkspacesPanel({
                       className="rounded bg-indigo-100 px-3 py-2 text-xs font-medium text-indigo-800 transition-colors hover:bg-indigo-200 dark:bg-indigo-900/40 dark:text-indigo-200 dark:hover:bg-indigo-900/60"
                     >
                       <Link2 className="mr-1 inline h-3 w-3" />
-                      Open In Research Overview
+                      Abrir na visão de pesquisa
                     </button>
                     <button
                       type="button"
@@ -553,7 +553,7 @@ export default function SavedResearchWorkspacesPanel({
                       className="rounded bg-emerald-100 px-3 py-2 text-xs font-medium text-emerald-800 transition-colors hover:bg-emerald-200 disabled:opacity-50 dark:bg-emerald-900/40 dark:text-emerald-200 dark:hover:bg-emerald-900/60"
                     >
                       <Save className="mr-1 inline h-3 w-3" />
-                      {isSavingMetadata ? 'Saving...' : 'Save Notes'}
+                      {isSavingMetadata ? 'Salvando...' : 'Salvar notas'}
                     </button>
                     <button
                       type="button"
@@ -561,7 +561,7 @@ export default function SavedResearchWorkspacesPanel({
                       disabled={!selectedWorkspace.selection.anchor_run_id || isOpeningRun}
                       className="rounded bg-amber-100 px-3 py-2 text-xs font-medium text-amber-800 transition-colors hover:bg-amber-200 disabled:opacity-50 dark:bg-amber-900/40 dark:text-amber-200 dark:hover:bg-amber-900/60"
                     >
-                      {isOpeningRun ? 'Opening...' : 'Open Anchor Run'}
+                      {isOpeningRun ? 'Abrindo...' : 'Abrir execução âncora'}
                     </button>
                     <button
                       type="button"
@@ -569,7 +569,7 @@ export default function SavedResearchWorkspacesPanel({
                       className="rounded bg-gray-100 px-3 py-2 text-xs font-medium text-gray-800 transition-colors hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600"
                     >
                       <Download className="mr-1 inline h-3 w-3" />
-                      Export JSON
+                      Exportar JSON
                     </button>
                     <button
                       type="button"
@@ -578,11 +578,11 @@ export default function SavedResearchWorkspacesPanel({
                       className="rounded bg-gray-100 px-3 py-2 text-xs font-medium text-gray-800 transition-colors hover:bg-gray-200 disabled:opacity-50 dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600"
                     >
                       <ScrollText className="mr-1 inline h-3 w-3" />
-                      Export Brief
+                      Exportar resumo
                     </button>
                     <label className="rounded bg-gray-100 px-3 py-2 text-xs font-medium text-gray-800 transition-colors hover:bg-gray-200 cursor-pointer dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600">
                       <Upload className="mr-1 inline h-3 w-3" />
-                      {isImportingWorkspace ? 'Importing...' : 'Import JSON'}
+                      {isImportingWorkspace ? 'Importando...' : 'Importar JSON'}
                       <input
                         type="file"
                         accept="application/json"

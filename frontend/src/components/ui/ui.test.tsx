@@ -45,6 +45,22 @@ describe('Tabs', () => {
     expect(onChange).toHaveBeenCalledWith('a');
   });
 
+  it('keeps ids and keyboard focus scoped to each tab list', async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <Tabs tabs={tabs} activeTab="a" onChange={() => undefined} ariaLabel="Principal" />
+        <Tabs tabs={tabs} activeTab="a" onChange={() => undefined} ariaLabel="Interna" />
+      </>
+    );
+
+    const allTabs = screen.getAllByRole('tab');
+    expect(new Set(allTabs.map((tab) => tab.id)).size).toBe(6);
+    allTabs[3].focus();
+    await user.keyboard('{ArrowRight}');
+    expect(allTabs[4]).toHaveFocus();
+  });
+
   it('renders badges in both variants', () => {
     const { rerender } = render(<Tabs tabs={tabs} activeTab="a" onChange={() => undefined} />);
     expect(screen.getByText('3')).toBeTruthy();
@@ -81,7 +97,11 @@ describe('FormField', () => {
         {(id) => <input id={id} />}
       </FormField>
     );
-    expect(screen.getByRole('alert')).toHaveTextContent('Informe um valor valido');
+    const control = screen.getByRole('textbox', { name: /Capital/ });
+    const alert = screen.getByRole('alert');
+    expect(alert).toHaveTextContent('Informe um valor valido');
+    expect(control).toHaveAttribute('aria-describedby', alert.id);
+    expect(control).toHaveAttribute('aria-invalid', 'true');
     expect(screen.queryByText('Use apenas numeros')).not.toBeTruthy();
   });
 
@@ -91,7 +111,10 @@ describe('FormField', () => {
         {(id) => <input id={id} />}
       </FormField>
     );
-    expect(screen.getByText('*')).toBeTruthy();
+    const control = screen.getByRole('textbox', { name: /Capital/ });
+    expect(screen.getByText('*')).toBeInTheDocument();
+    expect(control).toBeRequired();
+    expect(control).toHaveAttribute('aria-required', 'true');
   });
 });
 

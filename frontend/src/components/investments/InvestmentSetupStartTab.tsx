@@ -15,14 +15,11 @@ interface InvestmentSetupStartTabProps {
   entryMode: InvestmentsEntryMode;
   presetGroups: InvestmentSetupPresetGroup[];
   selectedPresetId: string;
-  investorEasyParity?: InvestmentCatalogPayload['investor_easy_parity'];
   marketExplorer?: InvestmentCatalogPayload['market_explorer'];
-  productDataPlan?: InvestmentCatalogPayload['product_data_plan'];
   onChooseGuided: () => void;
   onChooseManual: () => void;
   onApplyPreset: (presetId: string) => void;
   onClearManualSelection: () => void;
-  onRefreshProductData?: () => Promise<void> | void;
   onReturnToGuided: () => void;
 }
 
@@ -184,7 +181,7 @@ export default function InvestmentSetupStartTab({
                         <div className="mt-3 text-xs text-gray-500 dark:text-gray-400">
                           {preset.goal_label}
                         </div>
-                        <div className="mt-3 flex flex-wrap gap-2 text-[11px] text-gray-500 dark:text-gray-400">
+                        <div className="mt-3 flex flex-wrap gap-2 text-xs text-gray-500 dark:text-gray-400">
                           <span className="rounded-full border border-gray-300 px-2 py-1 dark:border-gray-700">
                             {preset.asset_ids.length} comparativos
                           </span>

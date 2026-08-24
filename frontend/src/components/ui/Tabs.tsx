@@ -1,4 +1,4 @@
-import type { KeyboardEvent, ReactNode } from 'react';
+import { useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import clsx from 'clsx';
 
 export interface TabOption<T extends string = string> {
@@ -21,9 +21,11 @@ export default function Tabs<T extends string = string>({
   activeTab,
   onChange,
   variant = 'pill',
-  ariaLabel,
+  ariaLabel = 'Navegação por abas',
 }: TabsProps<T>) {
-  const tabDomId = (id: string) => `tab-${id}`;
+  const instanceId = useId().replace(/:/g, '');
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const tabDomId = (id: string) => `${instanceId}-tab-${id}`;
 
   function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     let nextIndex: number | null = null;
@@ -39,7 +41,7 @@ export default function Tabs<T extends string = string>({
     if (nextIndex !== null) {
       event.preventDefault();
       onChange(tabs[nextIndex].id);
-      document.getElementById(tabDomId(tabs[nextIndex].id))?.focus();
+      tabRefs.current[nextIndex]?.focus();
     }
   }
 
@@ -53,6 +55,9 @@ export default function Tabs<T extends string = string>({
               <button
                 key={tab.id}
                 id={tabDomId(tab.id)}
+                ref={(element) => {
+                  tabRefs.current[index] = element;
+                }}
                 type="button"
                 role="tab"
                 aria-selected={isActive}
@@ -89,6 +94,9 @@ export default function Tabs<T extends string = string>({
           <button
             key={tab.id}
             id={tabDomId(tab.id)}
+            ref={(element) => {
+              tabRefs.current[index] = element;
+            }}
             type="button"
             role="tab"
             aria-selected={isActive}

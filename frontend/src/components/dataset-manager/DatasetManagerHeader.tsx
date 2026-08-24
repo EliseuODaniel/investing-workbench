@@ -14,11 +14,11 @@ export default function DatasetManagerHeader({
         <div className="flex items-center mb-2">
           <Database className="h-4 w-4 mr-2 text-cyan-600 dark:text-cyan-400" />
           <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-            Dataset Manager
+            Gerenciador de bases
           </h3>
         </div>
         <p className="text-sm text-gray-500 dark:text-gray-400">
-          Inspect local datasets and apply one to the current backtest request.
+          Inspecione bases locais e aplique uma delas ao backtest atual.
         </p>
       </div>
       <div className="flex items-center gap-2">
@@ -34,7 +34,7 @@ export default function DatasetManagerHeader({
             ) : (
               <RotateCcw className="h-3 w-3 inline mr-1" />
             )}
-            Refresh Due ({dueCount})
+            Atualizar pendentes ({dueCount})
           </button>
         )}
         <button
@@ -48,7 +48,7 @@ export default function DatasetManagerHeader({
           ) : (
             <RefreshCw className="h-3 w-3 inline mr-1" />
           )}
-          Refresh
+          Recarregar
         </button>
       </div>
     </div>

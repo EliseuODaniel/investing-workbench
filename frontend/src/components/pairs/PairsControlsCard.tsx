@@ -39,15 +39,15 @@ export function PairsControlsCard({
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="max-w-3xl">
           <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-            Pairs Trading B3
+            Negociação de pares B3
           </h2>
           <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            Universe builder, screener de cointegração, batch de cenários e leitura de robustez
-            para long-short em ações brasileiras.
+            Construtor de universo, filtro de cointegração, lotes de cenários e leitura de robustez
+            para posições compradas e vendidas em ações brasileiras.
           </p>
           {presetsSource === 'fallback' ? (
             <p className="mt-1 text-xs text-amber-600 dark:text-amber-300">
-              Presets carregados localmente (API indisponível no momento).
+              Predefinições carregadas localmente (API indisponível no momento).
             </p>
           ) : null}
           {presetsLoadError ? (
@@ -71,7 +71,7 @@ export function PairsControlsCard({
             onClick={onRunScreen}
             disabled={isScreening}
           >
-            Rodar screener
+            Rodar filtro
           </button>
           <button
             type="button"
@@ -82,7 +82,7 @@ export function PairsControlsCard({
             Backtest único
           </button>
           <button type="button" className="btn-secondary" onClick={onRunBatch} disabled={isRunning}>
-            Batch padrão
+            Lote padrão
           </button>
           <button
             type="button"
@@ -90,7 +90,7 @@ export function PairsControlsCard({
             onClick={onRunResearchBatch}
             disabled={isRunning}
           >
-            Batch de pesquisa
+            Lote de pesquisa
           </button>
         </div>
       </div>
@@ -102,7 +102,7 @@ export function PairsControlsCard({
         </summary>
         <div className="grid grid-cols-1 gap-4 border-t border-gray-200 p-4 dark:border-gray-700 md:grid-cols-2 xl:grid-cols-3">
           <label className="block text-sm">
-            <span className="mb-1 block font-medium text-gray-700 dark:text-gray-200">Preset</span>
+            <span className="mb-1 block font-medium text-gray-700 dark:text-gray-200">Predefinição</span>
             <select
               className="form-input"
               value={draft.presetId}
@@ -143,7 +143,7 @@ export function PairsControlsCard({
 
           <label className="block text-sm">
             <span className="mb-1 block font-medium text-gray-700 dark:text-gray-200">
-              Snapshot Ibov
+              Data de referência do Ibov
             </span>
             <input
               className="form-input"
@@ -183,7 +183,7 @@ export function PairsControlsCard({
 
           <label className="block text-sm md:col-span-2 xl:col-span-3">
             <span className="mb-1 block font-medium text-gray-700 dark:text-gray-200">
-              Snapshot de borrow
+              Arquivo de referência de aluguel
             </span>
             <input
               className="form-input"
@@ -198,7 +198,7 @@ export function PairsControlsCard({
 
       <details open className="rounded-lg border border-gray-200 dark:border-gray-700">
         <summary className="cursor-pointer list-none px-4 py-3 text-sm font-semibold text-gray-900 dark:text-gray-100 flex items-center justify-between">
-          <span>Filtros do screener</span>
+          <span>Filtros de seleção</span>
           <span className="text-xs font-normal text-gray-500 dark:text-gray-400">7 campos</span>
         </summary>
         <div className="grid grid-cols-1 gap-4 border-t border-gray-200 p-4 dark:border-gray-700 md:grid-cols-2 xl:grid-cols-3">
@@ -395,7 +395,7 @@ export function PairsControlsCard({
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
             <label className="block text-sm">
               <span className="mb-1 block font-medium text-gray-700 dark:text-gray-200">
-                Entry / Exit / Stop (z)
+                Entrada / Saída / Limite (z)
               </span>
               <div className="grid grid-cols-3 gap-2">
                 <input
@@ -461,8 +461,8 @@ export function PairsControlsCard({
                   )
                 }
               >
-                <option value="equal_notional">Equal notional</option>
-                <option value="risk_parity">Risk parity</option>
+                <option value="equal_notional">Mesmo valor financeiro</option>
+                <option value="risk_parity">Paridade de risco</option>
               </select>
             </label>
 
@@ -481,7 +481,7 @@ export function PairsControlsCard({
 
             <label className="block text-sm">
               <span className="mb-1 block font-medium text-gray-700 dark:text-gray-200">
-                Taxa / Slippage / Aluguel
+                Taxa / Deslizamento / Aluguel
               </span>
               <div className="grid grid-cols-3 gap-2">
                 <input
@@ -584,7 +584,7 @@ export function PairsControlsCard({
         <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
           <label className="block text-sm">
             <span className="mb-1 block font-medium text-gray-700 dark:text-gray-200">
-              Lista Entry Z
+              Lista de entrada Z
             </span>
             <input
               className="form-input"
@@ -596,7 +596,7 @@ export function PairsControlsCard({
 
           <label className="block text-sm">
             <span className="mb-1 block font-medium text-gray-700 dark:text-gray-200">
-              Lista Exit Z
+              Lista de saída Z
             </span>
             <input
               className="form-input"

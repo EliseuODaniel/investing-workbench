@@ -24,7 +24,7 @@ export default function RunComparisonPanel({
     return (
       <div className="card">
         <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-          Comparacao de resultados
+          Comparação de resultados
         </h3>
         <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
           Selecione pelo menos dois resultados em "Recentes" para comparar retorno,
@@ -44,11 +44,6 @@ export default function RunComparisonPanel({
   // max_drawdown is negative: higher (closest to 0) is better
   const bestDrawdown =
     hasComparisonTable ? Math.max(...summarizedRuns.map((r) => r.bestDrawdown)) : null;
-  const bestTrades =
-    hasComparisonTable ? Math.max(...summarizedRuns.map((r) => r.totalTrades)) : null;
-  const bestStrategyCount =
-    hasComparisonTable ? Math.max(...summarizedRuns.map((r) => r.strategyCount)) : null;
-
   const cellHighlight = 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-800 dark:text-emerald-200 font-semibold';
 
   return (
@@ -57,7 +52,7 @@ export default function RunComparisonPanel({
         <div className="flex items-center">
           <GitCompare className="h-4 w-4 mr-2" />
           <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-            Comparacao de resultados
+            Comparação de resultados
           </h3>
         </div>
         <button
@@ -89,11 +84,10 @@ export default function RunComparisonPanel({
                       <th
                         key={run.runId}
                         className="px-3 py-2 text-left text-xs font-medium text-gray-700 dark:text-gray-200"
-                        title={run.configPath}
                       >
                         <div className="truncate max-w-[140px]">{getConfigFileName(run.configPath)}</div>
-                        <div className="text-[11px] font-mono font-normal text-gray-500 dark:text-gray-400 truncate max-w-[140px]">
-                          {run.runId.slice(0, 8)}
+                        <div className="max-w-[140px] truncate text-xs font-normal text-gray-500 dark:text-gray-400">
+                          {new Date(run.createdAt).toLocaleDateString('pt-BR')}
                         </div>
                       </th>
                     ))}
@@ -143,37 +137,17 @@ export default function RunComparisonPanel({
                     })}
                   </tr>
                   <tr>
-                    <td className="px-3 py-2 font-medium text-gray-900 dark:text-gray-100">Trades</td>
-                    {summarizedRuns.map((run) => {
-                      const isBest = run.totalTrades === bestTrades;
-                      return (
-                        <td
-                          key={run.runId}
-                          className={`px-3 py-2 whitespace-nowrap ${isBest ? cellHighlight : 'text-gray-700 dark:text-gray-300'}`}
-                        >
-                          {run.totalTrades}
-                        </td>
-                      );
-                    })}
+                    <td className="px-3 py-2 font-medium text-gray-900 dark:text-gray-100">Operações</td>
+                    {summarizedRuns.map((run) => <td key={run.runId} className="px-3 py-2 whitespace-nowrap text-gray-700 dark:text-gray-300">{run.totalTrades}</td>)}
                   </tr>
                   <tr>
                     <td className="px-3 py-2 font-medium text-gray-900 dark:text-gray-100">Estratégias</td>
-                    {summarizedRuns.map((run) => {
-                      const isBest = run.strategyCount === bestStrategyCount;
-                      return (
-                        <td
-                          key={run.runId}
-                          className={`px-3 py-2 whitespace-nowrap ${isBest ? cellHighlight : 'text-gray-700 dark:text-gray-300'}`}
-                        >
-                          {run.strategyCount}
-                        </td>
-                      );
-                    })}
+                    {summarizedRuns.map((run) => <td key={run.runId} className="px-3 py-2 whitespace-nowrap text-gray-700 dark:text-gray-300">{run.strategyCount}</td>)}
                   </tr>
                 </tbody>
               </table>
               <div className="mt-2 text-xs text-gray-500 dark:text-gray-400">
-                Destaque em verde indica o melhor valor da linha.
+                O destaque em verde indica o melhor retorno, Sharpe ou drawdown da linha.
               </div>
             </div>
           )}
@@ -184,11 +158,8 @@ export default function RunComparisonPanel({
                 key={run.runId}
                 className="rounded-lg border border-gray-200 dark:border-gray-700 p-4 bg-white dark:bg-gray-800"
               >
-                <div className="text-xs font-mono text-gray-500 dark:text-gray-400 mb-2">
-                  {run.runId}
-                </div>
                 <div className="text-sm font-medium text-gray-900 dark:text-gray-100">
-                  {run.configPath}
+                  {getConfigFileName(run.configPath)}
                 </div>
                 <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                   {new Date(run.createdAt).toLocaleString('pt-BR')}
@@ -196,13 +167,13 @@ export default function RunComparisonPanel({
 
                 <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
                   <div>
-                    <div className="text-gray-500 dark:text-gray-400">Melhor estrategia</div>
+                    <div className="text-gray-500 dark:text-gray-400">Melhor estratégia</div>
                     <div className="font-medium text-gray-900 dark:text-gray-100">
                       {run.bestStrategyName}
                     </div>
                   </div>
                   <div>
-                    <div className="text-gray-500 dark:text-gray-400">Estrategias</div>
+                    <div className="text-gray-500 dark:text-gray-400">Estratégias</div>
                     <div className="font-medium text-gray-900 dark:text-gray-100">
                       {run.strategyCount}
                     </div>
@@ -220,22 +191,27 @@ export default function RunComparisonPanel({
                     </div>
                   </div>
                   <div>
-                    <div className="text-gray-500 dark:text-gray-400">Max DD</div>
+                    <div className="text-gray-500 dark:text-gray-400">Drawdown máximo</div>
                     <div className="font-medium text-amber-600 dark:text-amber-400">
                       {formatPercent(run.bestDrawdown)}
                     </div>
                   </div>
                   <div>
-                    <div className="text-gray-500 dark:text-gray-400">Trades</div>
+                    <div className="text-gray-500 dark:text-gray-400">Operações</div>
                     <div className="font-medium text-gray-900 dark:text-gray-100">
                       {run.totalTrades}
                     </div>
                   </div>
                 </div>
 
-                <div className="mt-4 text-xs text-gray-500 dark:text-gray-400">
-                  Data: <span className="font-mono">{run.dataFingerprint.slice(0, 12)}</span>
-                </div>
+                <details className="mt-4 rounded border border-gray-200 px-2 py-1.5 dark:border-gray-700">
+                  <summary className="cursor-pointer text-xs font-medium text-gray-600 dark:text-gray-300">Detalhes técnicos</summary>
+                  <div className="mt-2 space-y-1 break-all text-xs text-gray-600 dark:text-gray-300">
+                    <div>ID da execução: <code>{run.runId}</code></div>
+                    <div>Configuração: <code>{run.configPath}</code></div>
+                    <div>Assinatura dos dados: <code>{run.dataFingerprint}</code></div>
+                  </div>
+                </details>
               </div>
             ))}
           </div>

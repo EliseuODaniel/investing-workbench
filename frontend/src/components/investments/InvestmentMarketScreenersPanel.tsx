@@ -44,7 +44,7 @@ export default function InvestmentMarketScreenersPanel({
                     {preset.rule_summary}
                   </div>
                 </div>
-                <span className="rounded-full border border-blue-300 bg-blue-50 px-2 py-1 text-[11px] font-medium text-blue-800 dark:border-blue-700 dark:bg-blue-950/30 dark:text-blue-200">
+                <span className="rounded-full border border-blue-300 bg-blue-50 px-2 py-1 text-xs font-medium text-blue-800 dark:border-blue-700 dark:bg-blue-950/30 dark:text-blue-200">
                   {preset.matched_count}/{preset.universe_count}
                 </span>
               </div>

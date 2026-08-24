@@ -11,16 +11,16 @@ export default function DatasetRefreshQueue({ dueDatasets }: DatasetRefreshQueue
     <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 dark:border-amber-800 dark:bg-amber-950/30">
       <div className="flex items-center text-xs font-semibold uppercase tracking-wide text-amber-800 dark:text-amber-200">
         <Clock3 className="h-3 w-3 mr-1" />
-        Refresh Queue
+        Fila de atualizações
       </div>
       <div className="mt-2 text-xs text-amber-900 dark:text-amber-100">
-        {dueDatasets.length} dataset{dueDatasets.length > 1 ? 's are' : ' is'} due for refresh.
+        {dueDatasets.length} {dueDatasets.length > 1 ? 'bases aguardam' : 'base aguarda'} atualização.
       </div>
-      <div className="mt-2 space-y-1 text-[11px] text-amber-800 dark:text-amber-200">
+      <div className="mt-2 space-y-1 text-xs text-amber-800 dark:text-amber-200">
         {dueDatasets.slice(0, 4).map((dataset) => (
           <div key={dataset.dataset_id}>
             {dataset.name}
-            {dataset.next_refresh_due_at && ` · due ${formatDateTime(dataset.next_refresh_due_at)}`}
+            {dataset.next_refresh_due_at && ` · prevista para ${formatDateTime(dataset.next_refresh_due_at)}`}
           </div>
         ))}
       </div>

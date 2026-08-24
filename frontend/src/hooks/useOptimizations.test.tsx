@@ -26,7 +26,9 @@ describe('useOptimizations', () => {
     );
 
     await waitFor(() => {
-      expect(onError).toHaveBeenCalledWith('Failed to load persisted optimizations');
+      expect(onError).toHaveBeenCalledWith(
+        'Não foi possível carregar as otimizações persistidas.'
+      );
     });
 
     await act(async () => {

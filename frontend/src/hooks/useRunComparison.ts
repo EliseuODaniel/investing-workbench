@@ -40,7 +40,7 @@ export function useRunComparison(runs: RunSummary[], onError?: (message: string)
         if (!isCancelled) {
           setComparisonRuns([]);
         }
-        onError?.('Failed to load comparison runs');
+        onError?.('Não foi possível carregar as execuções para comparação.');
       } finally {
         if (!isCancelled) {
           setIsLoadingComparison(false);
@@ -62,7 +62,7 @@ export function useRunComparison(runs: RunSummary[], onError?: (message: string)
       }
 
       if (previous.length >= MAX_SELECTED_RUNS) {
-        onError?.('Select at most 3 runs for comparison');
+        onError?.('Selecione no máximo três execuções para comparar.');
         return previous;
       }
 

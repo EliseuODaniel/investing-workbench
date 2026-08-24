@@ -12,6 +12,7 @@ import { useResearchWorkspaces } from './hooks/useResearchWorkspaces';
 import { useRunComparison } from './hooks/useRunComparison';
 import { useRunHistory } from './hooks/useRunHistory';
 import { useRunPermalink } from './hooks/useRunPermalink';
+import { loadRunAndNavigate } from './lib/appNavigation';
 
 const AdvancedSection = lazy(() => import('./components/app-shell/AdvancedSection'));
 const InvestmentsWorkspace = lazy(() => import('./components/InvestmentsWorkspace'));
@@ -92,8 +93,7 @@ function App() {
 
   const handleLoadRunAndNavigate = useCallback(
     async (runId: string) => {
-      await workspace.handleLoadRun(runId);
-      appShell.setPrimarySection('simulate');
+      await loadRunAndNavigate(runId, workspace.handleLoadRun, appShell.setPrimarySection);
     },
     [workspace, appShell]
   );
@@ -136,6 +136,7 @@ function App() {
             tabs={appShell.primaryTabs}
             activeTab={appShell.primarySection}
             onChange={appShell.setPrimarySection}
+            ariaLabel="Seções principais"
           />
         </div>
 

@@ -28,9 +28,14 @@ function statusBadgeClasses(status: BacktestJobPayload['status']): string {
 function formatStatus(status: BacktestJobPayload['status']): string {
   if (status === 'queued') return 'Na fila';
   if (status === 'running') return 'Executando';
-  if (status === 'completed') return 'Concluido';
+  if (status === 'completed') return 'Concluído';
   if (status === 'failed') return 'Falhou';
   return 'Cancelado';
+}
+
+function configFileName(path?: string | null) {
+  if (!path) return 'Configuração não informada';
+  return path.split(/[/\\]/).pop() || path;
 }
 
 export default function BacktestJobsPanel({
@@ -74,7 +79,7 @@ export default function BacktestJobsPanel({
             <div className="space-y-2">
               <div className="flex items-center gap-2 text-sm font-medium text-amber-900 dark:text-amber-100">
                 <Loader2 className="h-4 w-4 animate-spin" />
-                Job ativo: {runningJob.job_id}
+                Tarefa ativa
               </div>
               <p className="text-sm text-amber-800 dark:text-amber-200">
                 {runningJob.progress.message}
@@ -113,10 +118,10 @@ export default function BacktestJobsPanel({
 
       <div className="space-y-3">
         {isLoadingJobs && jobs.length === 0 ? (
-          <p className="text-sm text-gray-500 dark:text-gray-400">Carregando jobs...</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">Carregando tarefas...</p>
         ) : jobs.length === 0 ? (
           <p className="text-sm text-gray-500 dark:text-gray-400">
-            Nenhum job assíncrono de backtest foi persistido ainda.
+            Nenhuma tarefa assíncrona de backtest foi persistida ainda.
           </p>
         ) : (
           jobs.map((job) => (
@@ -128,26 +133,30 @@ export default function BacktestJobsPanel({
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="font-medium text-gray-900 dark:text-gray-100">
-                      {job.job_id}
+                      {configFileName(job.config_path)}
                     </span>
                     <span
-                      className={`rounded-full px-2 py-1 text-[11px] font-medium ${statusBadgeClasses(
+                      className={`rounded-full px-2 py-1 text-xs font-medium ${statusBadgeClasses(
                         job.status
                       )}`}
                     >
                       {formatStatus(job.status)}
                     </span>
                   </div>
-                  <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                    {job.config_path ?? 'Config nao informado'}
-                  </p>
                   <div className="mt-2 flex flex-wrap gap-3 text-xs text-gray-500 dark:text-gray-400">
                     <span>{job.progress.percent.toFixed(0)}%</span>
                     <span>{job.progress.phase}</span>
                     <span>Tentativa {job.attempt_count}</span>
-                    {job.worker_id ? <span>Worker: {job.worker_id}</span> : null}
-                    {job.run_id ? <span>Run: {job.run_id}</span> : null}
                   </div>
+                  <details className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                    <summary className="cursor-pointer font-medium">Detalhes técnicos</summary>
+                    <div className="mt-1 space-y-1 break-all font-mono">
+                      <div>ID da tarefa: {job.job_id}</div>
+                      <div>Configuração: {job.config_path ?? 'não informada'}</div>
+                      {job.worker_id ? <div>Processo: {job.worker_id}</div> : null}
+                      {job.run_id ? <div>ID da execução: {job.run_id}</div> : null}
+                    </div>
+                  </details>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {job.status === 'completed' && job.run_id ? (
@@ -157,7 +166,7 @@ export default function BacktestJobsPanel({
                       className="inline-flex items-center gap-2 rounded-lg border border-emerald-200 px-3 py-2 text-xs font-medium text-emerald-700 transition hover:bg-emerald-50 dark:border-emerald-900/60 dark:text-emerald-200 dark:hover:bg-emerald-950/30"
                     >
                       <PlayCircle className="h-3.5 w-3.5" />
-                      Abrir run
+                      Abrir execução
                     </button>
                   ) : null}
                   {(job.status === 'failed' || job.status === 'cancelled') && (
@@ -201,12 +210,11 @@ export default function BacktestJobsPanel({
           <div className="flex items-start justify-between gap-4">
             <div>
               <h4 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-                Job selecionado
+                Tarefa selecionada
               </h4>
-              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{activeJob.job_id}</p>
             </div>
             <span
-              className={`rounded-full px-2 py-1 text-[11px] font-medium ${statusBadgeClasses(
+              className={`rounded-full px-2 py-1 text-xs font-medium ${statusBadgeClasses(
                 activeJob.status
               )}`}
             >
@@ -217,37 +225,45 @@ export default function BacktestJobsPanel({
           <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
             <div className="rounded-lg bg-gray-50 px-3 py-3 text-sm dark:bg-gray-800">
               <div className="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">
-                Config
+                Configuração
               </div>
               <div className="mt-1 font-medium text-gray-900 dark:text-gray-100">
-                {activeJob.config_path ?? 'n/a'}
+                {configFileName(activeJob.config_path)}
               </div>
             </div>
             <div className="rounded-lg bg-gray-50 px-3 py-3 text-sm dark:bg-gray-800">
               <div className="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">
-                Estrategias
+                Estratégias
               </div>
               <div className="mt-1 font-medium text-gray-900 dark:text-gray-100">
                 {activeJob.strategy_names.length > 0
                   ? activeJob.strategy_names.join(', ')
-                  : 'Todas do config'}
+                  : 'Todas da configuração'}
               </div>
             </div>
             <div className="rounded-lg bg-gray-50 px-3 py-3 text-sm dark:bg-gray-800">
               <div className="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">
-                Runtime
+                Processamento
               </div>
               <div className="mt-1 font-medium text-gray-900 dark:text-gray-100">
                 Tentativa {activeJob.attempt_count}
-                {activeJob.run_id ? ` · ${activeJob.run_id}` : ''}
-                {activeJob.worker_id ? ` · ${activeJob.worker_id}` : ''}
               </div>
             </div>
           </div>
 
+          <details className="mt-4 rounded border border-gray-200 px-3 py-2 text-xs text-gray-500 dark:border-gray-700 dark:text-gray-400">
+            <summary className="cursor-pointer font-medium">Detalhes técnicos</summary>
+            <div className="mt-2 space-y-1 break-all font-mono">
+              <div>ID da tarefa: {activeJob.job_id}</div>
+              <div>Configuração: {activeJob.config_path ?? 'não informada'}</div>
+              {activeJob.run_id ? <div>ID da execução: {activeJob.run_id}</div> : null}
+              {activeJob.worker_id ? <div>Processo: {activeJob.worker_id}</div> : null}
+            </div>
+          </details>
+
           <div className="mt-4">
             <div className="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">
-              Timeline recente
+              Linha do tempo recente
             </div>
             <div className="mt-2 space-y-2">
               {recentEvents.length === 0 ? (

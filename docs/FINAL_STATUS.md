@@ -125,6 +125,9 @@ Local verification on `2026-04-24`:
 Local verification on `2026-04-28`:
 - Full backend test suite passing with `uv run pytest -q` (`267 passed`, with existing NumPy warnings in pairs-service tests).
 - Full frontend test suite passing under Node `22.20.0` with `npm test -- --run`.
+- Final UI-refactor gate on 2026-08-24: `npm run lint`, the complete sequential
+  Vitest suite (56 files / 158 test cases), and `npm run build` all pass under
+  Node `22.20.0`; the production build transforms 2,273 modules.
 - Focused backend tests around Investments workspace, strategy catalog, setup plans, and setup-run persistence passing.
 - Backend `ruff` over `src/api`, `src/investing_workbench`, and focused tests passing.
 - Backend `mypy src/investing_workbench` passing.
@@ -179,11 +182,21 @@ Local verification on `2026-05-04`:
 - The frontend now includes a didactic interpretation layer for reading strategy results with explicit return-vs-risk guidance.
 - The frontend quick actions now export a complete JSON project bundle for the current run.
 - The frontend now includes saved research workspaces, executive snapshots, report exports, and a server-backed report view.
+- The six-phase UI refactor is complete: guided navigation defects are fixed,
+  Organizer/product-data concerns are extracted from `Investimentos`, the
+  advanced labs share a layout, investor surfaces use pt-BR with technical
+  disclosure, and charts/tables use the shared accessible UI system without
+  the unused Plotly dependency.
 - The legacy compatibility layer in `src/` still exists to preserve current contracts.
 - The legacy package name `src.bitcoin_martingale` still exists only as a compatibility shim.
-- The frontend is much simpler than before, but the `Investimentos` area is still early relative to the long-term platform ambition.
+- The `Investimentos` surface now has the planned two-level guided structure;
+  future work is deeper product-data integration and domain-panel
+  modularization rather than another shell rewrite.
 - Some fixed-income comparisons are intentionally methodology-specific: IDkA is an index-duration study, NTN-B ETFs are investable market products, Tesouro Direto studies are retail rolling simulations, and CDI/SELIC are cash-rate references.
-- The Investments frontend and backend service are feature-rich but still need deeper modularization beyond the first extracted result panels and narrative module.
+- The Investments backend service and a few domain-heavy frontend panels still
+  need incremental modularization; the workspace shell, Organizer,
+  product-data administration, setup navigation, and result grouping already
+  have separate ownership.
 - The setup radar now supports a full local-first workflow, but the setup score is still a first explainable version rather than a statistically complete EV/out-of-sample robustness score.
 - Pairs setup handoff and direct Pairs execution are integrated from `Simular`, while deeper diagnostics still belong to the dedicated Pairs lab.
 - Product-data roadmap 1-9 now reports 100% completion in the catalog payload: FIIs, CVM,

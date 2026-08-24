@@ -12,7 +12,7 @@ export default function DatasetImportCard({
   return (
     <div className="rounded-lg border border-gray-200 dark:border-gray-700 p-4 space-y-3">
       <div className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
-        Import Local Dataset
+        Importar base local
       </div>
       <input
         value={sourcePath}
@@ -23,7 +23,7 @@ export default function DatasetImportCard({
       <input
         value={datasetName}
         onChange={(event) => onDatasetNameChange(event.target.value)}
-        placeholder="Optional destination name"
+        placeholder="Nome de destino opcional"
         className="w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-sm"
       />
       <button
@@ -37,7 +37,7 @@ export default function DatasetImportCard({
         ) : (
           <FileStack className="h-3 w-3 mr-1" />
         )}
-        Import into data/
+        Importar para o diretório de dados
       </button>
     </div>
   );

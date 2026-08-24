@@ -134,8 +134,8 @@ export function useInvestmentsComparison(onError: (message: string | null) => vo
             current.fixed_income_window_frequency,
         }));
       }
-    } catch (error: any) {
-      onError(error.response?.data?.detail || 'Não foi possível carregar o catálogo de investimentos. Tente novamente.');
+    } catch {
+      onError('Não foi possível carregar o catálogo de investimentos. Tente novamente.');
     } finally {
       setIsLoadingCatalog(false);
     }
@@ -268,8 +268,8 @@ export function useInvestmentsComparison(onError: (message: string | null) => vo
       };
       const response = await apiClient.compareInvestments(payload);
       setComparison(response);
-    } catch (error: any) {
-      onError(error.response?.data?.detail || 'Não foi possível comparar os investimentos. Verifique a seleção e tente novamente.');
+    } catch {
+      onError('Não foi possível comparar os investimentos. Verifique a seleção e tente novamente.');
     } finally {
       setIsComparing(false);
     }

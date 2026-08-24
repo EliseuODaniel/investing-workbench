@@ -903,8 +903,8 @@ describe('investment decision panels', () => {
       />
     );
 
-    expect(screen.getByText('Resultado didatico')).toBeTruthy();
-    expect(screen.getByText('Escolha um objetivo, confirme os ativos e rode a comparacao.')).toBeTruthy();
+    expect(screen.getByText('Resultado didático')).toBeTruthy();
+    expect(screen.getByText('Escolha um objetivo, confirme os ativos e rode a comparação.')).toBeTruthy();
   });
 
   it('renders portfolio lifecycle scenarios and smart contribution rebalancing', () => {

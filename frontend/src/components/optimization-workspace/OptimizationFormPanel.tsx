@@ -38,10 +38,10 @@ export default function OptimizationFormPanel({
               onChange={(event) => onUpdateDraft('objective', event.target.value)}
               className="form-input"
             >
-              <option value="sharpe_ratio">Sharpe Ratio</option>
-              <option value="total_return">Total Return</option>
+              <option value="sharpe_ratio">Índice de Sharpe</option>
+              <option value="total_return">Retorno total</option>
               <option value="cagr">CAGR</option>
-              <option value="max_drawdown">Max Drawdown</option>
+              <option value="max_drawdown">Drawdown máximo</option>
               <option value="volatility">Volatilidade</option>
             </select>
           )}

@@ -32,28 +32,25 @@ export default function DatasetCatalogList({
                 </div>
                 <div className="text-xs text-gray-500 dark:text-gray-400">
                   {dataset.category} · {dataset.format} ·{' '}
-                  {dataset.row_count.toLocaleString('pt-BR')} rows
+                  {dataset.row_count.toLocaleString('pt-BR')} linhas
                 </div>
               </div>
               <div className="flex items-center gap-2">
                 {dataset.refresh_due && (
-                  <span className="rounded-full bg-amber-100 px-2 py-1 text-[11px] font-medium text-amber-700 dark:bg-amber-900 dark:text-amber-200">
-                    due
+                  <span className="rounded-full bg-amber-100 px-2 py-1 text-xs font-medium text-amber-700 dark:bg-amber-900 dark:text-amber-200">
+                    atualização pendente
                   </span>
                 )}
                 {isApplied && (
-                  <span className="rounded-full bg-emerald-100 px-2 py-1 text-[11px] font-medium text-emerald-700 dark:bg-emerald-900 dark:text-emerald-200">
-                    in use
+                  <span className="rounded-full bg-emerald-100 px-2 py-1 text-xs font-medium text-emerald-700 dark:bg-emerald-900 dark:text-emerald-200">
+                    em uso
                   </span>
                 )}
               </div>
             </div>
-            <div className="mt-2 text-[11px] font-mono text-gray-500 dark:text-gray-400">
-              {dataset.path}
-            </div>
             {dataset.next_refresh_due_at && (
-              <div className="mt-1 text-[11px] text-gray-500 dark:text-gray-400">
-                Next due: {formatDateTime(dataset.next_refresh_due_at)}
+              <div className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                Próxima atualização: {formatDateTime(dataset.next_refresh_due_at)}
               </div>
             )}
           </button>
@@ -62,7 +59,7 @@ export default function DatasetCatalogList({
 
       {datasets.length === 0 && !isLoadingDatasets && (
         <p className="text-sm text-gray-500 dark:text-gray-400">
-          No datasets discovered in the local `data/` directory.
+          Nenhuma base foi encontrada no diretório local de dados.
         </p>
       )}
     </div>

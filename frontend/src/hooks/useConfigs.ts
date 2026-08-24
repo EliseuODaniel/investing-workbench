@@ -32,7 +32,7 @@ export function useConfigs(onError?: (message: string) => void) {
         }
       } catch (error) {
         console.error('Failed to load configs:', error);
-        onError?.('Failed to load configuration files');
+        onError?.('Não foi possível carregar os arquivos de configuração.');
       }
     }
 

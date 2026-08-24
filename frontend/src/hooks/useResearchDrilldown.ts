@@ -53,8 +53,8 @@ export function useResearchDrilldown(onError: (message: string | null) => void) 
       setOptimizationResults(optimizationPayload);
       setWalkForwardResults(walkForwardPayload);
       setMonteCarloResults(monteCarloPayload);
-    } catch (error: any) {
-      onError(error.response?.data?.detail || 'Failed to load research drilldown');
+    } catch {
+      onError('Não foi possível carregar a análise detalhada da pesquisa.');
     } finally {
       setIsLoading(false);
     }

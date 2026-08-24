@@ -30,9 +30,6 @@ export function StrategyCatalogList({
                 {strategy.label}
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full border border-gray-300 px-2 py-1 text-[11px] text-gray-600 dark:border-gray-700 dark:text-gray-300">
-                  {strategy.family}
-                </span>
                 <button
                   type="button"
                   className="rounded-full border border-gray-300 p-1.5 text-gray-500 transition hover:border-amber-300 hover:text-amber-600 dark:border-gray-700 dark:text-gray-400 dark:hover:border-amber-700 dark:hover:text-amber-200"
@@ -51,25 +48,31 @@ export function StrategyCatalogList({
                 </button>
               </div>
             </div>
-            <div className="mt-2 flex flex-wrap gap-2 text-[11px] text-gray-500 dark:text-gray-400">
-              <span>{strategy.direction}</span>
-              <span>{strategy.supported_timeframes.join(', ')}</span>
-              <span>{strategy.required_inputs.length} parametros</span>
+            <div className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+              {strategy.required_inputs.length} entrada(s) obrigatória(s)
             </div>
-            {strategy.parameter_defaults ? (
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {Object.entries(strategy.parameter_defaults)
-                  .slice(0, 5)
-                  .map(([key, value]) => (
-                    <span
-                      key={key}
-                      className="rounded-full border border-gray-200 bg-white px-2 py-0.5 text-[11px] text-gray-600 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300"
-                    >
-                      {key}: {String(value)}
-                    </span>
-                  ))}
+            <details className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+              <summary className="cursor-pointer">Detalhes técnicos</summary>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <code>{strategy.family}</code>
+                <code>{strategy.direction}</code>
+                <code>{strategy.supported_timeframes.join(', ')}</code>
               </div>
-            ) : null}
+              {strategy.parameter_defaults ? (
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {Object.entries(strategy.parameter_defaults)
+                    .slice(0, 5)
+                    .map(([key, value]) => (
+                      <code
+                        key={key}
+                        className="rounded-full border border-gray-200 bg-white px-2 py-0.5 dark:border-gray-800 dark:bg-gray-900"
+                      >
+                        {key}: {String(value)}
+                      </code>
+                    ))}
+                </div>
+              ) : null}
+            </details>
             <ul className="mt-2 space-y-1 text-xs leading-5 text-gray-600 dark:text-gray-300">
               {strategy.risk_notes.slice(0, 2).map((note) => (
                 <li key={note}>- {note}</li>

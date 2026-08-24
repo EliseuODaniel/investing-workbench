@@ -70,7 +70,7 @@ export function PairsRadarPanel({
                     {item.benchmark_ids.slice(0, 3).map((benchmarkId) => (
                       <span
                         key={`${item.pairs_backtest_id}-${benchmarkId}`}
-                        className="rounded-full bg-gray-100 px-2 py-1 text-[11px] text-gray-600 dark:bg-gray-800 dark:text-gray-300"
+                        className="rounded-full bg-gray-100 px-2 py-1 text-xs text-gray-600 dark:bg-gray-800 dark:text-gray-300"
                       >
                         {benchmarkId}
                       </span>

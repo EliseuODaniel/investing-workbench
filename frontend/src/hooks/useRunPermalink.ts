@@ -27,7 +27,7 @@ export function useRunPermalink({
 
     onLoadRun(runId).catch((error) => {
       console.error('Failed to hydrate run from URL:', error);
-      onError?.('Failed to load run from shared URL');
+      onError?.('Não foi possível carregar a execução do endereço compartilhado.');
     });
   }, [isReady, onError, onLoadRun]);
 

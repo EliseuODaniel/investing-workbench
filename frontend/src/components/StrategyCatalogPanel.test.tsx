@@ -201,8 +201,8 @@ describe('StrategyCatalogPanel', () => {
     expect(await screen.findByText('Plano preparado')).toBeTruthy();
     expect(screen.getByText('/pairs/backtests · ready_to_review')).toBeTruthy();
     expect(screen.getByText(/Confirmar aluguel/)).toBeTruthy();
-    fireEvent.click(screen.getByText('Enviar para Pairs'));
-    expect(screen.getByText(/Setup enviado para o laboratorio de Pairs/)).toBeTruthy();
+    fireEvent.click(screen.getByText('Enviar para pares'));
+    expect(screen.getByText(/Configuração enviada para o laboratório de pares/)).toBeTruthy();
     expect(window.localStorage.getItem('investing-workbench.pairs-setup-handoff.v1')).toContain(
       'PETR4, VALE3'
     );
@@ -333,11 +333,11 @@ describe('StrategyCatalogPanel', () => {
     fireEvent.click(screen.getByLabelText('Preparar execucao Pairs por cointegracao'));
     expect(await screen.findByText('Plano preparado')).toBeTruthy();
 
-    fireEvent.click(screen.getByText('Rodar Pairs'));
+    fireEvent.click(screen.getByText('Rodar pares'));
 
-    expect(await screen.findByText(/Pairs concluido: 1/)).toBeTruthy();
+    expect(await screen.findByText(/Pares concluídos: 1/)).toBeTruthy();
     expect(screen.getAllByText(/pairs_123/).length).toBeGreaterThan(0);
-    expect(screen.getByText('Historico do setup')).toBeTruthy();
+    expect(screen.getByText('Histórico da configuração')).toBeTruthy();
     expect(screen.getByText('Ranking dos setups executados')).toBeTruthy();
     expect(screen.getAllByText(/score 13.3/).length).toBeGreaterThan(0);
     expect(screen.getAllByText('retorno +12.0').length).toBeGreaterThan(0);
@@ -374,8 +374,8 @@ describe('StrategyCatalogPanel', () => {
         route_hint: '/pairs/backtests',
       })
     );
-    fireEvent.click(screen.getByText('Ver Pairs'));
-    expect(await screen.findByText('trades 3')).toBeTruthy();
+    fireEvent.click(screen.getByText('Ver pares'));
+    expect(await screen.findByText('operações 3')).toBeTruthy();
     expect(apiClient.getPairsBacktestResults).toHaveBeenCalledWith('pairs_123');
   });
 
@@ -498,9 +498,9 @@ describe('StrategyCatalogPanel', () => {
 
     fireEvent.click(screen.getByText('Rodar backtest'));
 
-    expect(await screen.findByText(/Execucao concluida: 1/)).toBeTruthy();
-    expect(screen.getByText(/run run_123/)).toBeTruthy();
-    expect(screen.getByText('Historico do setup')).toBeTruthy();
+    expect(await screen.findByText(/Execução concluída: 1/)).toBeTruthy();
+    expect(screen.getByText('run_123')).toBeTruthy();
+    expect(screen.getByText('Histórico da configuração')).toBeTruthy();
     expect(screen.getByText('Ranking dos setups executados')).toBeTruthy();
     expect(screen.getByText('1 execucao(oes)')).toBeTruthy();
     expect(screen.getAllByText(/score 10.0/).length).toBeGreaterThan(0);
@@ -509,7 +509,7 @@ describe('StrategyCatalogPanel', () => {
       'run_123'
     );
     fireEvent.click(screen.getByText('Ver resultado'));
-    expect(await screen.findByText('trades 0')).toBeTruthy();
+    expect(await screen.findByText('operações 0')).toBeTruthy();
     expect(apiClient.getRunResponse).toHaveBeenCalledWith('run_123');
     expect(apiClient.saveStrategySetupRun).toHaveBeenCalledWith(
       expect.objectContaining({
