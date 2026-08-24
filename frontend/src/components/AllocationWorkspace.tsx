@@ -11,7 +11,7 @@ import {
   Upload,
   Wand2,
 } from 'lucide-react';
-import SectionTabs from './app-shell/SectionTabs';
+import Tabs from './ui/Tabs';
 import { useAllocationWorkspaces } from '../hooks/useAllocationWorkspaces';
 import { apiClient } from '../lib/api';
 import {
@@ -389,7 +389,7 @@ export default function AllocationWorkspace({ onError }: AllocationWorkspaceProp
         </div>
 
         <div className="mt-4">
-          <SectionTabs tabs={tabs} activeTab={activeTab} onChange={setActiveTab} />
+          <Tabs tabs={tabs} activeTab={activeTab} onChange={setActiveTab} />
         </div>
       </div>
 

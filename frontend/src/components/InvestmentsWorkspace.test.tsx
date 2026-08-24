@@ -150,7 +150,7 @@ describe('InvestmentsWorkspace', () => {
 
     expect(screen.getByText('1. Escolha como quer começar')).toBeTruthy();
 
-    await user.click(screen.getByRole('button', { name: '2. Cenário' }));
+    await user.click(screen.getByRole('tab', { name: '2. Cenário' }));
 
     expect(screen.queryByText('1. Escolha como quer começar')).toBeNull();
     expect(screen.getByText('2. Defina o dinheiro e o periodo')).toBeTruthy();
@@ -163,7 +163,7 @@ describe('InvestmentsWorkspace', () => {
 
     render(<InvestmentsWorkspace onError={vi.fn()} />);
 
-    await user.click(screen.getByRole('button', { name: '2. Cenário' }));
+    await user.click(screen.getByRole('tab', { name: '2. Cenário' }));
 
     expect(screen.getByText('1. Objetivo')).toBeTruthy();
     expect(screen.queryByText('Marcação a mercado')).toBeNull();
@@ -196,7 +196,7 @@ describe('InvestmentsWorkspace', () => {
 
     render(<InvestmentsWorkspace onError={vi.fn()} />);
 
-    await user.click(screen.getByRole('button', { name: /3\. Revisão/i }));
+    await user.click(screen.getByRole('tab', { name: /3\. Revisão/i }));
 
     expect(screen.getByText('Estudo ativo: IPCA+ vs CDI (vídeo)')).toBeTruthy();
     expect(screen.getByText('O que está entrando agora na comparação')).toBeTruthy();
@@ -209,7 +209,7 @@ describe('InvestmentsWorkspace', () => {
 
     render(<InvestmentsWorkspace onError={vi.fn()} />);
 
-    await user.click(screen.getByRole('button', { name: 'Resultado' }));
+    await user.click(screen.getByRole('tab', { name: 'Resultado' }));
 
     expect(screen.getByText('Resultado em uma aba separada')).toBeTruthy();
     expect(screen.queryByText('1. Escolha como quer começar')).toBeNull();

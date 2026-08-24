@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import AppHeader from './components/app-shell/AppHeader';
 import ErrorBanner from './components/app-shell/ErrorBanner';
 import HomeSection from './components/app-shell/HomeSection';
-import SectionTabs from './components/app-shell/SectionTabs';
+import Tabs from './components/ui/Tabs';
 import LoadingSpinner from './components/LoadingSpinner';
 import { useAppShellState } from './hooks/useAppShellState';
 import { useBacktestJobs } from './hooks/useBacktestJobs';
@@ -123,7 +123,7 @@ function App() {
         <AppHeader />
 
         <div className="card mb-6">
-          <SectionTabs
+          <Tabs
             tabs={appShell.primaryTabs}
             activeTab={appShell.primarySection}
             onChange={appShell.setPrimarySection}

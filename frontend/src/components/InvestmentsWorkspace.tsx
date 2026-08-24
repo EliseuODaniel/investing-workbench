@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import SectionTabs from './app-shell/SectionTabs';
+import Tabs from './ui/Tabs';
 import InvestmentResultsPanel from './investments/InvestmentResultsPanel';
 import InvestmentSetupStartTab from './investments/InvestmentSetupStartTab';
 import InvestmentSetupScenarioTab from './investments/InvestmentSetupScenarioTab';
@@ -314,7 +314,7 @@ export default function InvestmentsWorkspace({ onError }: InvestmentsWorkspacePr
           ) : null}
         </div>
         <div className="mt-4">
-          <SectionTabs
+          <Tabs
             tabs={workspaceTabs}
             activeTab={workspaceTab}
             onChange={setWorkspaceTab}
@@ -333,7 +333,7 @@ export default function InvestmentsWorkspace({ onError }: InvestmentsWorkspacePr
               quer começar, ajusta o cenário e revisa a comparação.
             </p>
             <div className="mt-4">
-              <SectionTabs tabs={setupTabs} activeTab={setupTab} onChange={setSetupTab} />
+              <Tabs tabs={setupTabs} activeTab={setupTab} onChange={setSetupTab} />
             </div>
           </div>
 

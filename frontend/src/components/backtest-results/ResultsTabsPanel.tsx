@@ -1,4 +1,4 @@
-import SectionTabs from '../app-shell/SectionTabs';
+import Tabs from '../ui/Tabs';
 import ResultsDetailsTab from './ResultsDetailsTab';
 import ResultsOverviewTab from './ResultsOverviewTab';
 import ResultsSummaryHero from './ResultsSummaryHero';
@@ -59,7 +59,7 @@ export default function ResultsTabsPanel({
             quiser aprofundar.
           </p>
         </div>
-        <SectionTabs tabs={tabs} activeTab={activeTab} onChange={onSetActiveTab} />
+        <Tabs tabs={tabs} activeTab={activeTab} onChange={onSetActiveTab} />
       </div>
 
       {backtestResponse.run_quality?.status === 'legacy_invalid' ? (

@@ -30,7 +30,7 @@ vi.mock('../LoadingSpinner', () => ({
   default: ({ message }: { message: string }) => <div>{message}</div>,
 }));
 
-vi.mock('./SectionTabs', () => ({
+vi.mock('../ui/Tabs', () => ({
   default: () => <div>section-tabs</div>,
 }));
 

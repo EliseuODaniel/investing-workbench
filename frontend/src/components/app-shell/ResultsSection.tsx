@@ -2,7 +2,7 @@ import { lazy, Suspense } from 'react';
 import LoadingSpinner from '../LoadingSpinner';
 import RunHistoryPanel from '../RunHistoryPanel';
 import SavedResearchWorkspacesPanel from '../SavedResearchWorkspacesPanel';
-import SectionTabs from './SectionTabs';
+import Tabs from '../ui/Tabs';
 import { ComparisonRun, ResearchWorkspacePayload, RunSummary } from '../../types/api';
 import { ResultsTab } from '../../hooks/useAppShellState';
 
@@ -60,7 +60,7 @@ export default function ResultsSection({
           </p>
         </div>
         <div className="mt-4">
-          <SectionTabs
+          <Tabs
             tabs={resultsTabs}
             activeTab={resultsTab}
             onChange={onResultsTabChange}

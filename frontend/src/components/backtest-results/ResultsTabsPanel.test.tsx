@@ -99,7 +99,7 @@ describe('ResultsTabsPanel', () => {
     expect(screen.getByText('Charts View')).toBeTruthy();
 
     const tabButtons = screen
-      .getAllByRole('button')
+      .getAllByRole('tab')
       .slice(0, 4)
       .map((button) => button.textContent);
     expect(tabButtons).toEqual(['Graficos', 'Resumo', 'Trades', 'Detalhes']);

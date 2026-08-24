@@ -5,13 +5,13 @@ import BacktestResultsWorkspace from '../BacktestResultsWorkspace';
 import DatasetManagerPanel from '../DatasetManagerPanel';
 import InitialWorkspaceState from '../InitialWorkspaceState';
 import LoadingSpinner from '../LoadingSpinner';
-import SectionTabs from './SectionTabs';
+import Tabs from '../ui/Tabs';
 import ErrorBanner from './ErrorBanner';
 
 const StrategyCatalogPanel = lazy(() => import('../StrategyCatalogPanel'));
 
 interface OperateSectionProps {
-  simulateTabs: ComponentProps<typeof SectionTabs>['tabs'];
+  simulateTabs: ComponentProps<typeof Tabs>['tabs'];
   simulateTab: string;
   onSimulateTabChange: (tab: string) => void;
   backtestFormProps: ComponentProps<typeof BacktestForm>;
@@ -52,7 +52,7 @@ export default function OperateSection({
               dados sem sair do fluxo principal.
             </p>
           </div>
-          <SectionTabs
+          <Tabs
             tabs={simulateTabs}
             activeTab={simulateTab}
             onChange={onSimulateTabChange}
