@@ -1,18 +1,26 @@
+import { useState } from 'react';
+import Button from '../ui/Button';
 import { MonteCarloJobsPanelProps } from './types';
+
+const JOBS_PREVIEW_LIMIT = 6;
 
 export default function MonteCarloJobsPanel({
   executions,
   selectedExecutionId,
   onLoadExecution,
 }: MonteCarloJobsPanelProps) {
+  const [showAll, setShowAll] = useState(false);
+  const visibleExecutions = showAll ? executions : executions.slice(0, JOBS_PREVIEW_LIMIT);
+  const hasMore = executions.length > JOBS_PREVIEW_LIMIT;
+
   return (
     <div className="rounded-lg border border-gray-200 dark:border-gray-700 p-4">
       <div className="flex items-center justify-between mb-3">
-        <h4 className="text-sm font-semibold text-gray-900 dark:text-gray-100">Persisted Jobs</h4>
+        <h4 className="text-sm font-semibold text-gray-900 dark:text-gray-100">Jobs persistidos</h4>
         <span className="text-xs text-gray-500 dark:text-gray-400">{executions.length} total</span>
       </div>
       <div className="space-y-2 max-h-72 overflow-auto">
-        {executions.map((execution) => (
+        {visibleExecutions.map((execution) => (
           <button
             key={execution.montecarlo_id}
             type="button"
@@ -36,8 +44,19 @@ export default function MonteCarloJobsPanel({
         ))}
         {executions.length === 0 && (
           <p className="text-sm text-gray-500 dark:text-gray-400">
-            No persisted Monte Carlo jobs yet.
+            Nenhum job de Monte Carlo ainda.
           </p>
+        )}
+        {hasMore && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => setShowAll((prev) => !prev)}
+            className="w-full mt-2"
+          >
+            {showAll ? 'Ver menos' : `Ver todos (${executions.length})`}
+          </Button>
         )}
       </div>
     </div>

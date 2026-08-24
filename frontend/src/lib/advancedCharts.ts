@@ -5,6 +5,7 @@ import {
   WalkForwardResultsPayload,
 } from '../types/api';
 import { InteractiveSeriesDefinition } from '../components/charts/InteractiveSeriesChart';
+import { STRATEGY_PALETTE } from './chartSeries';
 
 type ChartPoint = Record<string, string | number | null | undefined>;
 
@@ -14,7 +15,7 @@ interface BuiltChart {
   referenceSeriesId?: string | null;
 }
 
-const PALETTE = ['#2563eb', '#f59e0b', '#22c55e', '#8b5cf6', '#ef4444', '#06b6d4'];
+const PALETTE = [...STRATEGY_PALETTE] as string[];
 
 function createSeries(
   id: string,

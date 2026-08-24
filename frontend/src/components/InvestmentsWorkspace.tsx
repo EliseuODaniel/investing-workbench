@@ -450,6 +450,54 @@ export default function InvestmentsWorkspace({ onError }: InvestmentsWorkspacePr
           />
         </div>
       )}
+
+      {workspaceTab === 'setup' && (
+        <div
+          className="sticky bottom-0 z-10 rounded-2xl border border-gray-200 bg-white p-4 shadow-lg dark:border-gray-700 dark:bg-gray-900"
+          style={{ position: 'sticky', bottom: 0 }}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="text-sm">
+              {(request.asset_ids ?? []).length === 0 ? (
+                <span className="font-medium text-red-600 dark:text-red-300">
+                  Selecione pelo menos um comparativo para continuar.
+                </span>
+              ) : setupTab === 'review' ? (
+                <span className="text-gray-600 dark:text-gray-300">
+                  {request.asset_ids?.length ?? 0} comparativos prontos · clique em Rodar estudo para ver a análise.
+                </span>
+              ) : setupTab === 'scenario' ? (
+                <span className="text-gray-600 dark:text-gray-300">
+                  Cenário configurado · avance para revisar a comparação.
+                </span>
+              ) : (
+                <span className="text-gray-600 dark:text-gray-300">
+                  Estudo montado · continue para o cenário.
+                </span>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                if (setupTab === 'start') {
+                  setSetupTab('scenario');
+                } else if (setupTab === 'scenario') {
+                  setSetupTab('review');
+                } else {
+                  void compare();
+                }
+              }}
+              disabled={
+                setupTab === 'review' &&
+                ((request.asset_ids ?? []).length === 0 || isComparing || isLoadingCatalog)
+              }
+              className="rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {setupTab === 'review' ? (isComparing ? 'Comparando...' : 'Rodar estudo') : 'Continuar'}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

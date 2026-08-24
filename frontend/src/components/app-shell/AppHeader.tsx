@@ -33,7 +33,7 @@ export default function AppHeader() {
         : 'Sistema pronto';
 
   return (
-    <div className="mb-8 flex items-start justify-between gap-6">
+    <div className="mb-8 flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
       <div className="max-w-3xl">
         <h1 className="mb-2 text-3xl font-bold text-gray-900 dark:text-gray-100">
           Investing Workbench
@@ -44,9 +44,9 @@ export default function AppHeader() {
         </p>
       </div>
 
-      <div className="flex items-start gap-3">
+      <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-start sm:flex-wrap">
         <div
-          className={`min-w-[250px] rounded-2xl border px-4 py-3 text-sm ${statusClasses(
+          className={`w-full sm:min-w-[250px] sm:max-w-[320px] rounded-2xl border px-4 py-3 text-sm ${statusClasses(
             isLoading,
             isDegraded,
             hasError
@@ -86,7 +86,7 @@ export default function AppHeader() {
                   <div className="mt-1 font-semibold">
                     {status.dataset_count}
                     {status.due_dataset_count > 0 && (
-                      <span className="ml-1 text-[10px] font-medium opacity-75">
+                      <span className="ml-1 text-xs font-medium opacity-75">
                         ({status.due_dataset_count} due)
                       </span>
                     )}
@@ -103,11 +103,11 @@ export default function AppHeader() {
               </div>
 
               <details className="mt-3 rounded-xl border border-current/10 bg-black/5 px-3 py-2 dark:bg-white/5">
-                <summary className="flex cursor-pointer list-none items-center gap-2 text-[11px] font-medium opacity-80">
+                <summary className="flex cursor-pointer list-none items-center gap-2 text-xs font-medium opacity-80">
                   <ChevronDown className="h-3.5 w-3.5" />
                   Ver diagnostico tecnico
                 </summary>
-                <div className="mt-2 space-y-1 text-[11px] opacity-75">
+                <div className="mt-2 space-y-1 text-xs opacity-75">
                   <div>Core runtime: {status.job_runtime.execution_mode}</div>
                   <div>Pairs runtime: {status.pairs_job_runtime.execution_mode}</div>
                   {status.latest_backtest_job_id ? <div>Ultimo job core: {status.latest_backtest_job_id}</div> : null}

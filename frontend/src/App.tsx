@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import AppHeader from './components/app-shell/AppHeader';
 import ErrorBanner from './components/app-shell/ErrorBanner';
 import HomeSection from './components/app-shell/HomeSection';
@@ -90,12 +90,21 @@ function App() {
     loadRunFromPermalinkRef.current = workspace.handleLoadRun;
   }, [workspace.handleLoadRun]);
 
+  const handleLoadRunAndNavigate = useCallback(
+    async (runId: string) => {
+      await workspace.handleLoadRun(runId);
+      appShell.setPrimarySection('simulate');
+    },
+    [workspace, appShell]
+  );
+
   useEffect(() => {
     function handleNavigateAdvancedTool(event: Event) {
       const detail = (event as NavigateAdvancedToolEvent).detail;
-      if (detail?.tool === 'pairs') {
+      const tool = detail?.tool;
+      if (tool === 'pairs' || tool === 'organizer') {
         appShell.setPrimarySection('advanced');
-        appShell.setAdvancedTool('pairs');
+        appShell.setAdvancedTool(tool as typeof appShell.advancedTool);
       }
     }
     window.addEventListener(
@@ -230,7 +239,7 @@ function App() {
               }
               isBacktestBusy={isBacktestBusy}
               loadingMessage={
-                backtestJobs.activeJob?.progress.message || 'Running backtest analysis...'
+                backtestJobs.activeJob?.progress.message || 'Executando análise de backtest...'
               }
               workspaceState={workspace.appState}
               error={error}
@@ -247,7 +256,7 @@ function App() {
               runs={runs}
               isLoadingRuns={isLoadingRuns}
               onRefreshRuns={refreshRuns}
-              onLoadRun={workspace.handleLoadRun}
+              onLoadRun={handleLoadRunAndNavigate}
               selectedRunIds={selectedRunIds}
               onToggleCompare={toggleRunSelection}
               comparisonRuns={comparisonRuns}
@@ -272,7 +281,7 @@ function App() {
               defaultStrategies={defaultStrategies}
               currentRunId={workspace.backtestResponse?.run_info?.run_id}
               onError={setError}
-              onLoadRun={workspace.handleLoadRun}
+              onLoadRun={handleLoadRunAndNavigate}
               workspaceToOpen={appShell.workspaceToOpen}
               onWorkspaceOpened={appShell.clearWorkspaceToOpen}
               onWorkspaceSaved={() =>

@@ -53,7 +53,7 @@ export default function SeriesLegendButtons({
               />
               <span className={isHidden ? 'line-through' : ''}>{item.label}</span>
               {isHidden ? (
-                <span className="rounded-full border border-gray-300 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-gray-500 dark:border-gray-700 dark:text-gray-400">
+                <span className="rounded-full border border-gray-300 px-1.5 py-0.5 text-xs uppercase tracking-wide text-gray-500 dark:border-gray-700 dark:text-gray-400">
                   oculto
                 </span>
               ) : null}

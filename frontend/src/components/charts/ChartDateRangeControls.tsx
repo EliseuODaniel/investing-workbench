@@ -53,13 +53,13 @@ export default function ChartDateRangeControls({
       <div className="mt-5">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3 text-sm">
           <div className="rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-blue-900 dark:border-blue-900/50 dark:bg-blue-950/30 dark:text-blue-100">
-            <div className="text-[11px] uppercase tracking-[0.16em] text-blue-700 dark:text-blue-300">
+            <div className="text-xs uppercase tracking-[0.16em] text-blue-700 dark:text-blue-300">
               Início do recorte
             </div>
             <div className="mt-1 font-semibold">{formatDate(startDate)}</div>
           </div>
           <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-emerald-900 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-100">
-            <div className="text-[11px] uppercase tracking-[0.16em] text-emerald-700 dark:text-emerald-300">
+            <div className="text-xs uppercase tracking-[0.16em] text-emerald-700 dark:text-emerald-300">
               Fim do recorte
             </div>
             <div className="mt-1 font-semibold">{formatDate(endDate)}</div>

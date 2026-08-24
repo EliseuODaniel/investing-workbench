@@ -1,3 +1,4 @@
+import ResultsInterpretationPanel from '../ResultsInterpretationPanel';
 import Tabs from '../ui/Tabs';
 import ResultsDetailsTab from './ResultsDetailsTab';
 import ResultsOverviewTab from './ResultsOverviewTab';
@@ -33,8 +34,8 @@ export default function ResultsTabsPanel({
   onSetActiveTab,
 }: ResultsTabsPanelProps) {
   const tabs = [
-    { id: 'charts' as const, label: 'Graficos' },
     { id: 'summary' as const, label: 'Resumo' },
+    { id: 'charts' as const, label: 'Graficos' },
     {
       id: 'trades' as const,
       label: 'Trades',
@@ -55,8 +56,8 @@ export default function ResultsTabsPanel({
             Workspace do Resultado
           </h3>
           <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            Comece pelos graficos. Resumo, trades e detalhes ficam um passo abaixo quando voce
-            quiser aprofundar.
+            Comece pelo resumo com a Leitura Guiada. Gráficos, trades e detalhes ficam um passo
+            abaixo quando você quiser aprofundar.
           </p>
         </div>
         <Tabs tabs={tabs} activeTab={activeTab} onChange={onSetActiveTab} />
@@ -96,6 +97,7 @@ export default function ResultsTabsPanel({
       <div className="mt-6">
         {activeTab === 'summary' && (
           <div className="space-y-6">
+            <ResultsInterpretationPanel results={backtestResponse.results} />
             <ResultsSummaryHero
               backtestRequest={backtestRequest}
               backtestResponse={backtestResponse}

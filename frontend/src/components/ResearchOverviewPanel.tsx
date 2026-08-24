@@ -445,7 +445,7 @@ export default function ResearchOverviewPanel({
         <div className="rounded-lg border border-gray-200 dark:border-gray-700 p-4 bg-white/80 dark:bg-gray-900/40">
           <div className="flex items-center justify-between gap-3 mb-3">
             <h4 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-              Recent Research Timeline
+              Linha do tempo de pesquisa
             </h4>
             <select
               value={timelineFilter}
@@ -477,73 +477,86 @@ export default function ResearchOverviewPanel({
               </p>
             )}
             {timeline.map((entry) => (
-              <button
+              <div
                 key={`${entry.type}-${entry.id}`}
-                type="button"
-                onClick={() => {
-                  const next = experiments.find((item) => item.experiment_id === entry.id);
-                  if (next) {
-                    openExperiment(next);
-                  }
-                }}
-                className={`w-full text-left rounded-md border px-3 py-3 transition-colors ${
+                className={`w-full rounded-md border px-3 py-3 transition-colors ${
                   selectedExperiment?.experiment_id === entry.id
                     ? 'border-amber-300 bg-amber-50 dark:border-amber-700 dark:bg-amber-950/20'
                     : 'border-gray-200 dark:border-gray-700'
                 }`}
               >
-                <div className="flex items-center justify-between gap-3">
-                  <div className="text-sm font-medium text-gray-900 dark:text-gray-100">
-                    {entry.title}
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = experiments.find((item) => item.experiment_id === entry.id);
+                    if (next) {
+                      openExperiment(next);
+                    }
+                  }}
+                  className="w-full text-left"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="text-sm font-medium text-gray-900 dark:text-gray-100">
+                      {entry.title}
+                    </div>
+                    <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+                      <span>{new Date(entry.createdAt).toLocaleString('pt-BR')}</span>
+                      <ChevronRight className="h-3 w-3" />
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
-                    <span>{new Date(entry.createdAt).toLocaleString('pt-BR')}</span>
-                    <ChevronRight className="h-3 w-3" />
+                  <div className="mt-2 text-sm text-gray-600 dark:text-gray-300">
+                    {entry.subtitle}
                   </div>
-                </div>
-                <div className="mt-1 text-xs text-gray-500 dark:text-gray-400 font-mono">
-                  {entry.id}
-                </div>
-                <div className="mt-2 text-sm text-gray-600 dark:text-gray-300">
-                  {entry.subtitle}
-                </div>
-                {entry.warnings.length > 0 && (
-                  <div className="mt-2 text-xs text-amber-700 dark:text-amber-300">
-                    {entry.warnings.join(' | ')}
+                  {entry.warnings.length > 0 && (
+                    <div className="mt-2 text-xs text-amber-700 dark:text-amber-300">
+                      {entry.warnings.join(' | ')}
+                    </div>
+                  )}
+                </button>
+                <details className="mt-2">
+                  <summary className="cursor-pointer text-xs text-gray-500 dark:text-gray-400">Detalhes técnicos (ID)</summary>
+                  <div className="mt-1 break-all text-xs font-mono text-gray-500 dark:text-gray-400">
+                    {entry.id}
                   </div>
-                )}
-              </button>
+                </details>
+              </div>
             ))}
           </div>
         </div>
 
         <div className="rounded-lg border border-gray-200 dark:border-gray-700 p-4 bg-white/80 dark:bg-gray-900/40">
           <h4 className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-3">
-            Experiment Detail
+            Detalhe do experimento
           </h4>
           {!selectedExperiment && (
             <p className="text-sm text-gray-500 dark:text-gray-400">
-              Select a timeline item to inspect its persisted manifest.
+              Selecione um item da linha do tempo para inspecionar o manifest persistido.
             </p>
           )}
           {detailLoading && (
             <div className="flex items-center text-sm text-gray-500 dark:text-gray-400">
               <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-              Loading detail...
+              Carregando detalhe...
             </div>
           )}
           {selectedDetail && !detailLoading && (
             <div className="space-y-3 text-sm">
               <div className="rounded-md bg-gray-50 dark:bg-gray-800 px-3 py-3">
                 <div className="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">
-                  Record
+                  Registro
                 </div>
                 <div className="font-medium text-gray-900 dark:text-gray-100">
-                  {selectedDetail.record.experiment_type} · {selectedDetail.record.experiment_id}
+                  {selectedDetail.record.strategy_names.join(', ') || selectedDetail.record.experiment_type}
                 </div>
                 <div className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                  {selectedDetail.record.strategy_names.join(', ') || 'No strategies'}
+                  Tipo: {selectedDetail.record.experiment_type} · {new Date(selectedDetail.record.created_at).toLocaleString('pt-BR')}
                 </div>
+                <details className="mt-2">
+                  <summary className="cursor-pointer text-xs text-gray-500 dark:text-gray-400">Detalhes técnicos (ID)</summary>
+                  <div className="mt-1 break-all text-xs font-mono text-gray-500 dark:text-gray-400">
+                    {selectedDetail.record.experiment_id}
+                  </div>
+                </details>
               </div>
               <div className="rounded-md bg-gray-50 dark:bg-gray-800 px-3 py-3">
                 <div className="flex items-center text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-2">
@@ -552,27 +565,37 @@ export default function ResearchOverviewPanel({
                 </div>
                 {selectedDetail.related_experiments.length === 0 ? (
                   <div className="text-xs text-gray-500 dark:text-gray-400">
-                    No linked experiments yet.
+                    Nenhum experimento vinculado ainda.
                   </div>
                 ) : (
                   <div className="space-y-2">
                     {selectedDetail.related_experiments.map((relation) => (
-                      <button
+                      <div
                         key={`${relation.relationship}-${relation.record.experiment_type}-${relation.record.experiment_id}`}
-                        type="button"
-                        onClick={() => openExperiment(relation.record)}
-                        className="w-full rounded-md border border-gray-200 dark:border-gray-700 px-3 py-2 text-left hover:border-amber-300 dark:hover:border-amber-700 transition-colors"
+                        className="w-full rounded-md border border-gray-200 dark:border-gray-700 px-3 py-2 hover:border-amber-300 dark:hover:border-amber-700 transition-colors"
                       >
-                        <div className="text-xs uppercase tracking-wide text-amber-600 dark:text-amber-400">
-                          {relationshipLabel(relation.relationship)}
-                        </div>
-                        <div className="mt-1 text-sm font-medium text-gray-900 dark:text-gray-100">
-                          {relation.record.experiment_type} · {relation.record.experiment_id}
-                        </div>
-                        <div className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                          {relation.record.strategy_names.join(', ') || 'No strategies'}
-                        </div>
-                      </button>
+                        <button
+                          type="button"
+                          onClick={() => openExperiment(relation.record)}
+                          className="w-full text-left"
+                        >
+                          <div className="text-xs uppercase tracking-wide text-amber-600 dark:text-amber-400">
+                            {relationshipLabel(relation.relationship)}
+                          </div>
+                          <div className="mt-1 text-sm font-medium text-gray-900 dark:text-gray-100">
+                            {relation.record.strategy_names.join(', ') || relation.record.experiment_type}
+                          </div>
+                          <div className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                            {relation.record.experiment_type}
+                          </div>
+                        </button>
+                        <details className="mt-1">
+                          <summary className="cursor-pointer text-xs text-gray-500 dark:text-gray-400">Detalhes técnicos (ID)</summary>
+                          <div className="mt-1 break-all text-xs font-mono text-gray-500 dark:text-gray-400">
+                            {relation.record.experiment_id}
+                          </div>
+                        </details>
+                      </div>
                     ))}
                   </div>
                 )}
@@ -680,58 +703,85 @@ export default function ResearchOverviewPanel({
                       </button>
                     </div>
                     <div className="grid grid-cols-2 gap-2 text-xs">
-                      <button
-                        type="button"
-                        disabled={!contextTargets.optimization}
-                        onClick={() => contextTargets.optimization && openExperiment(contextTargets.optimization)}
-                        className="rounded-md border border-gray-200 dark:border-gray-700 px-2 py-2 text-left disabled:opacity-50"
-                      >
-                        <div className="uppercase tracking-wide text-gray-500 dark:text-gray-400">
-                          Optimization
-                        </div>
-                        <div className="mt-1 font-mono text-gray-700 dark:text-gray-200">
-                          {contextTargets.optimization?.experiment_id ?? 'n/a'}
-                        </div>
-                      </button>
-                      <button
-                        type="button"
-                        disabled={!contextTargets.walkforward}
-                        onClick={() => contextTargets.walkforward && openExperiment(contextTargets.walkforward)}
-                        className="rounded-md border border-gray-200 dark:border-gray-700 px-2 py-2 text-left disabled:opacity-50"
-                      >
-                        <div className="uppercase tracking-wide text-gray-500 dark:text-gray-400">
-                          Walk-Forward
-                        </div>
-                        <div className="mt-1 font-mono text-gray-700 dark:text-gray-200">
-                          {contextTargets.walkforward?.experiment_id ?? 'n/a'}
-                        </div>
-                      </button>
-                      <button
-                        type="button"
-                        disabled={!contextTargets.montecarlo}
-                        onClick={() => contextTargets.montecarlo && openExperiment(contextTargets.montecarlo)}
-                        className="rounded-md border border-gray-200 dark:border-gray-700 px-2 py-2 text-left disabled:opacity-50"
-                      >
-                        <div className="uppercase tracking-wide text-gray-500 dark:text-gray-400">
-                          Monte Carlo
-                        </div>
-                        <div className="mt-1 font-mono text-gray-700 dark:text-gray-200">
-                          {contextTargets.montecarlo?.experiment_id ?? 'n/a'}
-                        </div>
-                      </button>
+                      <div className="rounded-md border border-gray-200 dark:border-gray-700 px-2 py-2">
+                        <button
+                          type="button"
+                          disabled={!contextTargets.optimization}
+                          onClick={() => contextTargets.optimization && openExperiment(contextTargets.optimization)}
+                          className="w-full text-left disabled:opacity-50"
+                        >
+                          <div className="uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                            Otimização
+                          </div>
+                          <div className="mt-1 text-xs font-medium text-gray-900 dark:text-gray-100">
+                            {contextTargets.optimization?.strategy_names.join(', ') || contextTargets.optimization?.experiment_type || 'n/a'}
+                          </div>
+                        </button>
+                        <details className="mt-1">
+                          <summary className="cursor-pointer text-xs text-gray-500 dark:text-gray-400">ID</summary>
+                          <div className="mt-1 break-all font-mono text-xs text-gray-700 dark:text-gray-200">
+                            {contextTargets.optimization?.experiment_id ?? 'n/a'}
+                          </div>
+                        </details>
+                      </div>
+                      <div className="rounded-md border border-gray-200 dark:border-gray-700 px-2 py-2">
+                        <button
+                          type="button"
+                          disabled={!contextTargets.walkforward}
+                          onClick={() => contextTargets.walkforward && openExperiment(contextTargets.walkforward)}
+                          className="w-full text-left disabled:opacity-50"
+                        >
+                          <div className="uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                            Walk-Forward
+                          </div>
+                          <div className="mt-1 text-xs font-medium text-gray-900 dark:text-gray-100">
+                            {contextTargets.walkforward?.strategy_names.join(', ') || contextTargets.walkforward?.experiment_type || 'n/a'}
+                          </div>
+                        </button>
+                        <details className="mt-1">
+                          <summary className="cursor-pointer text-xs text-gray-500 dark:text-gray-400">ID</summary>
+                          <div className="mt-1 break-all font-mono text-xs text-gray-700 dark:text-gray-200">
+                            {contextTargets.walkforward?.experiment_id ?? 'n/a'}
+                          </div>
+                        </details>
+                      </div>
+                      <div className="rounded-md border border-gray-200 dark:border-gray-700 px-2 py-2">
+                        <button
+                          type="button"
+                          disabled={!contextTargets.montecarlo}
+                          onClick={() => contextTargets.montecarlo && openExperiment(contextTargets.montecarlo)}
+                          className="w-full text-left disabled:opacity-50"
+                        >
+                          <div className="uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                            Monte Carlo
+                          </div>
+                          <div className="mt-1 text-xs font-medium text-gray-900 dark:text-gray-100">
+                            {contextTargets.montecarlo?.strategy_names.join(', ') || contextTargets.montecarlo?.experiment_type || 'n/a'}
+                          </div>
+                        </button>
+                        <details className="mt-1">
+                          <summary className="cursor-pointer text-xs text-gray-500 dark:text-gray-400">ID</summary>
+                          <div className="mt-1 break-all font-mono text-xs text-gray-700 dark:text-gray-200">
+                            {contextTargets.montecarlo?.experiment_id ?? 'n/a'}
+                          </div>
+                        </details>
+                      </div>
                       <div className="rounded-md border border-gray-200 dark:border-gray-700 px-2 py-2">
                         <div className="uppercase tracking-wide text-gray-500 dark:text-gray-400">
-                          Anchor Run
+                          Execução âncora
                         </div>
-                        <div className="mt-1 font-mono text-gray-700 dark:text-gray-200">
-                          {contextTargets.anchorRunId ?? 'n/a'}
-                        </div>
+                        <details className="mt-1">
+                          <summary className="cursor-pointer text-xs text-gray-500 dark:text-gray-400">Detalhes técnicos (ID)</summary>
+                          <div className="mt-1 break-all font-mono text-xs text-gray-700 dark:text-gray-200">
+                            {contextTargets.anchorRunId ?? 'n/a'}
+                          </div>
+                        </details>
                         {contextTargets.anchorRunId && (
                           <button
                             type="button"
                             onClick={openAnchorRun}
                             disabled={isOpeningRun}
-                            className="mt-2 rounded bg-amber-100 px-2 py-1 text-[11px] font-medium text-amber-800 transition-colors hover:bg-amber-200 disabled:opacity-50 dark:bg-amber-900/40 dark:text-amber-200 dark:hover:bg-amber-900/60"
+                            className="mt-2 rounded bg-amber-100 px-2 py-1 text-xs font-medium text-amber-800 transition-colors hover:bg-amber-200 disabled:opacity-50 dark:bg-amber-900/40 dark:text-amber-200 dark:hover:bg-amber-900/60"
                           >
                             {isOpeningRun ? 'Opening...' : 'Open Run'}
                           </button>
@@ -781,14 +831,14 @@ export default function ResearchOverviewPanel({
                   </div>
                 )}
               </div>
-              <div className="rounded-md bg-gray-50 dark:bg-gray-800 px-3 py-3">
-                <div className="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">
-                  Manifest Preview
-                </div>
-                <pre className="max-h-80 overflow-auto text-xs text-gray-700 dark:text-gray-200 whitespace-pre-wrap break-all">
+              <details className="rounded-md bg-gray-50 dark:bg-gray-800 px-3 py-3">
+                <summary className="cursor-pointer text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                  Detalhes técnicos (JSON)
+                </summary>
+                <pre className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap break-all text-xs text-gray-700 dark:text-gray-200">
                   {JSON.stringify(selectedDetail.manifest, null, 2)}
                 </pre>
-              </div>
+              </details>
             </div>
           )}
         </div>

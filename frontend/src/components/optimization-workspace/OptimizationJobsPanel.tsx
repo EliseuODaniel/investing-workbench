@@ -1,5 +1,9 @@
+import { useState } from 'react';
 import { Loader2 } from 'lucide-react';
+import Button from '../ui/Button';
 import { OptimizationJobsPanelProps } from './types';
+
+const JOBS_PREVIEW_LIMIT = 6;
 
 export default function OptimizationJobsPanel({
   optimizations,
@@ -7,11 +11,17 @@ export default function OptimizationJobsPanel({
   isLoadingOptimizations,
   onLoadOptimization,
 }: OptimizationJobsPanelProps) {
+  const [showAll, setShowAll] = useState(false);
+  const visibleOptimizations = showAll
+    ? optimizations
+    : optimizations.slice(0, JOBS_PREVIEW_LIMIT);
+  const hasMore = optimizations.length > JOBS_PREVIEW_LIMIT;
+
   return (
     <div className="rounded-lg border border-gray-200 dark:border-gray-700 p-4">
       <div className="flex items-center justify-between mb-3">
         <h4 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-          Persisted Optimization Jobs
+          Jobs persistidos
         </h4>
         {isLoadingOptimizations && (
           <Loader2 className="h-4 w-4 animate-spin text-gray-500 dark:text-gray-400" />
@@ -19,10 +29,10 @@ export default function OptimizationJobsPanel({
       </div>
 
       {optimizations.length === 0 ? (
-        <p className="text-sm text-gray-500 dark:text-gray-400">No optimization jobs yet.</p>
+        <p className="text-sm text-gray-500 dark:text-gray-400">Nenhum job de otimização ainda.</p>
       ) : (
         <div className="space-y-2">
-          {optimizations.slice(0, 6).map((optimization) => (
+          {visibleOptimizations.map((optimization) => (
             <button
               key={optimization.optimization_id}
               type="button"
@@ -47,11 +57,22 @@ export default function OptimizationJobsPanel({
               {optimization.best_objective_value !== null &&
                 optimization.best_objective_value !== undefined && (
                   <div className="mt-1 text-xs text-emerald-600 dark:text-emerald-400">
-                    Best: {optimization.best_objective_value.toFixed(4)}
+                    Melhor: {optimization.best_objective_value.toFixed(4)}
                   </div>
                 )}
             </button>
           ))}
+          {hasMore && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowAll((prev) => !prev)}
+              className="w-full"
+            >
+              {showAll ? 'Ver menos' : `Ver todos (${optimizations.length})`}
+            </Button>
+          )}
         </div>
       )}
     </div>

@@ -70,7 +70,7 @@ export function StrategySetupRankingPanel({
                 dados +{score.data_validity_score.toFixed(1)}
               </span>
             </div>
-            <div className="mt-1 text-[10px] leading-4 text-indigo-800/80 dark:text-indigo-100/80">
+            <div className="mt-1 text-xs leading-4 text-indigo-800/80 dark:text-indigo-100/80">
               {score.methodology}
             </div>
           </div>
@@ -87,7 +87,7 @@ export function StrategySetupRankingPanel({
               <div className="mt-1">
                 {insight.setup_label} · {insight.value_label}
               </div>
-              <div className="mt-1 text-[10px] leading-4 text-indigo-800/80 dark:text-indigo-100/80">
+              <div className="mt-1 text-xs leading-4 text-indigo-800/80 dark:text-indigo-100/80">
                 {insight.interpretation}
               </div>
             </div>
@@ -98,11 +98,11 @@ export function StrategySetupRankingPanel({
         <div className="mt-3 rounded-lg border border-indigo-100 bg-white/80 p-2.5 text-[11px] text-indigo-950 dark:border-indigo-900/50 dark:bg-indigo-950/40 dark:text-indigo-100">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="font-semibold">Diversificação de estratégias combinadas</span>
-            <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-semibold text-indigo-800 dark:bg-indigo-900/60 dark:text-indigo-200">
+            <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-semibold text-indigo-800 dark:bg-indigo-900/60 dark:text-indigo-200">
               score {diversification.diversificationScore}/100
             </span>
           </div>
-          <div className="mt-1 text-[10px] leading-4 text-indigo-900/80 dark:text-indigo-200/80">
+          <div className="mt-1 text-xs leading-4 text-indigo-900/80 dark:text-indigo-200/80">
             {diversification.interpretation}
           </div>
         </div>
@@ -111,12 +111,12 @@ export function StrategySetupRankingPanel({
         <div className="mt-3 rounded-lg border border-indigo-100 bg-white/80 p-2.5 text-[11px] text-indigo-950 dark:border-indigo-900/50 dark:bg-indigo-950/40 dark:text-indigo-100">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="font-semibold">Matriz de correlação entre setups</span>
-            <span className="text-[10px] text-indigo-700 dark:text-indigo-300">
+            <span className="text-xs text-indigo-700 dark:text-indigo-300">
               correlação média: {correlation.averageCorrelation.toFixed(2)}
             </span>
           </div>
           <div className="mt-2 overflow-x-auto">
-            <table className="w-full text-center text-[10px]">
+            <table className="w-full text-center text-xs">
               <thead>
                 <tr>
                   <th className="py-1 text-left font-medium text-gray-500">Setup</th>

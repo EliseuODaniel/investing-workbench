@@ -20,6 +20,10 @@ vi.mock('./ResultsDetailsTab', () => ({
   default: () => <div>Details View</div>,
 }));
 
+vi.mock('../ResultsInterpretationPanel', () => ({
+  default: () => <div>Leitura Guiada</div>,
+}));
+
 const backtestRequest = {
   strategies: ['Simple Martingale'],
   initial_capital: 10000,
@@ -91,23 +95,25 @@ function renderPanel(activeTab: 'summary' | 'charts' | 'trades' | 'details') {
 }
 
 describe('ResultsTabsPanel', () => {
-  it('puts charts first and avoids the summary hero in chart mode', () => {
+  it('puts Resumo first and avoids the summary hero in chart mode', () => {
     renderPanel('charts');
 
-    expect(screen.getByText(/Comece pelos graficos/i)).toBeTruthy();
+    expect(screen.getByText(/Comece pelo resumo/i)).toBeTruthy();
     expect(screen.queryByText('Summary Hero')).toBeNull();
+    expect(screen.queryByText('Leitura Guiada')).toBeNull();
     expect(screen.getByText('Charts View')).toBeTruthy();
 
     const tabButtons = screen
       .getAllByRole('tab')
       .slice(0, 4)
       .map((button) => button.textContent);
-    expect(tabButtons).toEqual(['Graficos', 'Resumo', 'Trades', 'Detalhes']);
+    expect(tabButtons).toEqual(['Resumo', 'Graficos', 'Trades', 'Detalhes']);
   });
 
-  it('shows the summary hero only inside the summary tab', () => {
+  it('shows the summary hero and Leitura Guiada only inside the summary tab', () => {
     renderPanel('summary');
 
+    expect(screen.getByText('Leitura Guiada')).toBeTruthy();
     expect(screen.getByText('Summary Hero')).toBeTruthy();
     expect(screen.getByText('Summary View')).toBeTruthy();
   });

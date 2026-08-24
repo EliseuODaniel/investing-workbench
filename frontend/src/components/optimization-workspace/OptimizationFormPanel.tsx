@@ -1,4 +1,6 @@
 import { Beaker, Loader2, PlayCircle } from 'lucide-react';
+import Button from '../ui/Button';
+import FormField from '../ui/FormField';
 import { OptimizationFormPanelProps } from './types';
 
 export default function OptimizationFormPanel({
@@ -12,140 +14,147 @@ export default function OptimizationFormPanel({
 }: OptimizationFormPanelProps) {
   return (
     <div className="space-y-4">
-      <div>
-        <label className="block text-xs font-medium text-gray-600 dark:text-gray-300 mb-2">
-          Strategies
-        </label>
-        <input
-          value={draft.strategiesText}
-          onChange={(event) => onUpdateDraft('strategiesText', event.target.value)}
-          placeholder="Simple Martingale, Buy & Hold"
-          className="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-sm"
-        />
-        <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-          Comma or line-separated. Defaults to the strategies selected in the current form.
-        </p>
-      </div>
+      <FormField
+        label="Estratégias"
+        hint="Separadas por vírgula ou linha. Padrão: estratégias do formulário atual."
+      >
+        {(id) => (
+          <input
+            id={id}
+            value={draft.strategiesText}
+            onChange={(event) => onUpdateDraft('strategiesText', event.target.value)}
+            placeholder="Simple Martingale, Buy & Hold"
+            className="form-input"
+          />
+        )}
+      </FormField>
 
       <div className="grid grid-cols-2 gap-4">
-        <div>
-          <label className="block text-xs font-medium text-gray-600 dark:text-gray-300 mb-2">
-            Objective
-          </label>
-          <select
-            value={draft.objective}
-            onChange={(event) => onUpdateDraft('objective', event.target.value)}
-            className="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-sm"
-          >
-            <option value="sharpe_ratio">Sharpe Ratio</option>
-            <option value="total_return">Total Return</option>
-            <option value="cagr">CAGR</option>
-            <option value="max_drawdown">Max Drawdown</option>
-            <option value="volatility">Volatility</option>
-          </select>
-        </div>
-        <div>
-          <label className="block text-xs font-medium text-gray-600 dark:text-gray-300 mb-2">
-            Direction
-          </label>
-          <select
-            value={draft.direction}
-            onChange={(event) =>
-              onUpdateDraft('direction', event.target.value as 'maximize' | 'minimize')
-            }
-            className="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-sm"
-          >
-            <option value="maximize">Maximize</option>
-            <option value="minimize">Minimize</option>
-          </select>
-        </div>
-        <div>
-          <label className="block text-xs font-medium text-gray-600 dark:text-gray-300 mb-2">
-            Mode
-          </label>
-          <select
-            value={draft.mode}
-            onChange={(event) => onUpdateDraft('mode', event.target.value as 'grid' | 'random')}
-            className="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-sm"
-          >
-            <option value="grid">Grid</option>
-            <option value="random">Random</option>
-          </select>
-        </div>
-        <div>
-          <label className="block text-xs font-medium text-gray-600 dark:text-gray-300 mb-2">
-            Max Trials
-          </label>
+        <FormField label="Objetivo">
+          {(id) => (
+            <select
+              id={id}
+              value={draft.objective}
+              onChange={(event) => onUpdateDraft('objective', event.target.value)}
+              className="form-input"
+            >
+              <option value="sharpe_ratio">Sharpe Ratio</option>
+              <option value="total_return">Total Return</option>
+              <option value="cagr">CAGR</option>
+              <option value="max_drawdown">Max Drawdown</option>
+              <option value="volatility">Volatilidade</option>
+            </select>
+          )}
+        </FormField>
+        <FormField label="Direção">
+          {(id) => (
+            <select
+              id={id}
+              value={draft.direction}
+              onChange={(event) =>
+                onUpdateDraft('direction', event.target.value as 'maximize' | 'minimize')
+              }
+              className="form-input"
+            >
+              <option value="maximize">Maximizar</option>
+              <option value="minimize">Minimizar</option>
+            </select>
+          )}
+        </FormField>
+        <FormField label="Modo">
+          {(id) => (
+            <select
+              id={id}
+              value={draft.mode}
+              onChange={(event) => onUpdateDraft('mode', event.target.value as 'grid' | 'random')}
+              className="form-input"
+            >
+              <option value="grid">Grade</option>
+              <option value="random">Aleatório</option>
+            </select>
+          )}
+        </FormField>
+        <FormField label="Máx. tentativas">
+          {(id) => (
+            <input
+              id={id}
+              value={draft.maxTrialsText}
+              onChange={(event) => onUpdateDraft('maxTrialsText', event.target.value)}
+              className="form-input"
+            />
+          )}
+        </FormField>
+      </div>
+
+      <FormField label="Semente aleatória">
+        {(id) => (
           <input
-            value={draft.maxTrialsText}
-            onChange={(event) => onUpdateDraft('maxTrialsText', event.target.value)}
-            className="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-sm"
+            id={id}
+            value={draft.seedText}
+            onChange={(event) => onUpdateDraft('seedText', event.target.value)}
+            className="form-input"
           />
+        )}
+      </FormField>
+
+      <details className="rounded-lg border border-gray-200 dark:border-gray-700">
+        <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-gray-700 dark:text-gray-200">
+          Espaço de busca (JSON avançado)
+        </summary>
+        <div className="space-y-4 border-t border-gray-200 dark:border-gray-700 p-4">
+          <FormField label="Espaço global (JSON)">
+            {(id) => (
+              <textarea
+                id={id}
+                value={draft.globalSpaceText}
+                onChange={(event) => onUpdateDraft('globalSpaceText', event.target.value)}
+                rows={10}
+                className="form-input min-h-[160px] font-mono text-xs"
+              />
+            )}
+          </FormField>
+
+          <FormField label="Sobrescritas por estratégia (JSON)">
+            {(id) => (
+              <textarea
+                id={id}
+                value={draft.strategySpaceText}
+                onChange={(event) => onUpdateDraft('strategySpaceText', event.target.value)}
+                rows={10}
+                className="form-input min-h-[160px] font-mono text-xs"
+              />
+            )}
+          </FormField>
         </div>
-      </div>
-
-      <div>
-        <label className="block text-xs font-medium text-gray-600 dark:text-gray-300 mb-2">
-          Random Seed
-        </label>
-        <input
-          value={draft.seedText}
-          onChange={(event) => onUpdateDraft('seedText', event.target.value)}
-          className="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-sm"
-        />
-      </div>
-
-      <div>
-        <label className="block text-xs font-medium text-gray-600 dark:text-gray-300 mb-2">
-          Global Search Space JSON
-        </label>
-        <textarea
-          value={draft.globalSpaceText}
-          onChange={(event) => onUpdateDraft('globalSpaceText', event.target.value)}
-          rows={10}
-          className="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-xs font-mono"
-        />
-      </div>
-
-      <div>
-        <label className="block text-xs font-medium text-gray-600 dark:text-gray-300 mb-2">
-          Strategy Overrides JSON
-        </label>
-        <textarea
-          value={draft.strategySpaceText}
-          onChange={(event) => onUpdateDraft('strategySpaceText', event.target.value)}
-          rows={10}
-          className="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-xs font-mono"
-        />
-      </div>
+      </details>
 
       <div className="flex flex-wrap gap-3">
-        <button
+        <Button
           type="button"
+          variant="secondary"
           onClick={onPreviewPlan}
           disabled={!canSubmit || isPlanning}
-          className="inline-flex items-center px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 disabled:opacity-50"
         >
           {isPlanning ? (
-            <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+            <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
-            <Beaker className="h-4 w-4 mr-2" />
+            <Beaker className="h-4 w-4" />
           )}
-          Preview Plan
-        </button>
-        <button
+          Previsualizar plano
+        </Button>
+        <Button
           type="button"
+          variant="primary"
           onClick={onRunOptimization}
           disabled={!canSubmit || isExecuting}
-          className="inline-flex items-center px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 disabled:opacity-50"
         >
           {isExecuting ? (
-            <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+            <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
-            <PlayCircle className="h-4 w-4 mr-2" />
+            <PlayCircle className="h-4 w-4" />
           )}
-          Run Optimization
-        </button>
+          Executar otimização
+        </Button>
       </div>
     </div>
   );

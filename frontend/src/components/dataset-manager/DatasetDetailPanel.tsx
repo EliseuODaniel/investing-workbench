@@ -176,7 +176,7 @@ export default function DatasetDetailPanel({
                       {formatDateTime(entry.occurred_at)}
                     </div>
                     {Object.keys(entry.details).length > 0 && (
-                      <pre className="mt-1 text-[10px] whitespace-pre-wrap break-words text-gray-600 dark:text-gray-300">
+                      <pre className="mt-1 text-xs whitespace-pre-wrap break-words text-gray-600 dark:text-gray-300">
                         {JSON.stringify(entry.details, null, 2)}
                       </pre>
                     )}

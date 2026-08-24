@@ -135,7 +135,7 @@ export function useInvestmentsComparison(onError: (message: string | null) => vo
         }));
       }
     } catch (error: any) {
-      onError(error.response?.data?.detail || 'Failed to load investment catalog');
+      onError(error.response?.data?.detail || 'Não foi possível carregar o catálogo de investimentos. Tente novamente.');
     } finally {
       setIsLoadingCatalog(false);
     }
@@ -269,7 +269,7 @@ export function useInvestmentsComparison(onError: (message: string | null) => vo
       const response = await apiClient.compareInvestments(payload);
       setComparison(response);
     } catch (error: any) {
-      onError(error.response?.data?.detail || 'Failed to compare investments');
+      onError(error.response?.data?.detail || 'Não foi possível comparar os investimentos. Verifique a seleção e tente novamente.');
     } finally {
       setIsComparing(false);
     }

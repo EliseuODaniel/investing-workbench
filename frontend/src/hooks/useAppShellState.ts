@@ -6,6 +6,7 @@ export type SimulateTab = 'configure' | 'datasets';
 export type ResultsTab = 'history' | 'compare' | 'workspaces';
 export type AdvancedTool =
   | 'allocation'
+  | 'organizer'
   | 'optimization'
   | 'research'
   | 'walkforward'
@@ -29,7 +30,7 @@ export function useAppShellState({
   const [primarySection, setPrimarySection] = useState<PrimarySection>('home');
   const [simulateTab, setSimulateTab] = useState<SimulateTab>('configure');
   const [resultsTab, setResultsTab] = useState<ResultsTab>('history');
-  const [advancedTool, setAdvancedTool] = useState<AdvancedTool>('pairs');
+  const [advancedTool, setAdvancedTool] = useState<AdvancedTool>('allocation');
 
   const primaryTabs = [
     { id: 'home' as const, label: 'Inicio' },
@@ -52,6 +53,7 @@ export function useAppShellState({
 
   const advancedTools = [
     { id: 'allocation' as const, label: 'Planejamento de carteira' },
+    { id: 'organizer' as const, label: 'Organizador pessoal' },
     { id: 'optimization' as const, label: 'Optimization' },
     { id: 'research' as const, label: 'Pesquisa guiada' },
     { id: 'walkforward' as const, label: 'Walk-Forward' },

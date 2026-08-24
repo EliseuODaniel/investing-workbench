@@ -1,4 +1,6 @@
 import { Activity, Loader2 } from 'lucide-react';
+import Button from '../ui/Button';
+import FormField from '../ui/FormField';
 import { MonteCarloFormPanelProps } from './types';
 
 export default function MonteCarloFormPanel({
@@ -22,7 +24,7 @@ export default function MonteCarloFormPanel({
               : 'border-gray-200 text-gray-600 dark:border-gray-700 dark:text-gray-300'
           }`}
         >
-          Current Run
+          Execução atual
         </button>
         <button
           type="button"
@@ -33,96 +35,96 @@ export default function MonteCarloFormPanel({
               : 'border-gray-200 text-gray-600 dark:border-gray-700 dark:text-gray-300'
           }`}
         >
-          Fresh Config Run
+          Nova execução
         </button>
       </div>
 
       <div className="rounded-lg bg-gray-50 dark:bg-gray-800 px-3 py-3 text-xs text-gray-600 dark:text-gray-300">
         {draft.sourceMode === 'current-run' ? (
           <span>
-            Source run: <span className="font-mono">{currentRunId ?? 'none loaded'}</span>
+            Execução origem: <span className="font-mono">{currentRunId ?? 'nenhuma carregada'}</span>
           </span>
         ) : (
           <span>
-            Source config:{' '}
-            <span className="font-mono">{selectedConfigPath ?? 'none selected'}</span>
+            Config origem:{' '}
+            <span className="font-mono">{selectedConfigPath ?? 'nenhuma selecionada'}</span>
           </span>
         )}
       </div>
 
-      <div>
-        <label className="block text-xs font-medium text-gray-600 dark:text-gray-300 mb-2">
-          Strategies
-        </label>
-        <input
-          value={draft.strategiesText}
-          onChange={(event) => onUpdateDraft('strategiesText', event.target.value)}
-          placeholder="Simple Martingale, Buy & Hold"
-          className="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-sm"
-        />
-      </div>
+      <FormField label="Estratégias">
+        {(id) => (
+          <input
+            id={id}
+            value={draft.strategiesText}
+            onChange={(event) => onUpdateDraft('strategiesText', event.target.value)}
+            placeholder="Simple Martingale, Buy & Hold"
+            className="form-input"
+          />
+        )}
+      </FormField>
 
       <div className="grid grid-cols-2 gap-4">
-        <div>
-          <label className="block text-xs font-medium text-gray-600 dark:text-gray-300 mb-2">
-            Simulations
-          </label>
-          <input
-            value={draft.simulationsText}
-            onChange={(event) => onUpdateDraft('simulationsText', event.target.value)}
-            className="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-sm"
-          />
-        </div>
-        <div>
-          <label className="block text-xs font-medium text-gray-600 dark:text-gray-300 mb-2">
-            Random Seed
-          </label>
-          <input
-            value={draft.seedText}
-            onChange={(event) => onUpdateDraft('seedText', event.target.value)}
-            className="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-sm"
-          />
-        </div>
-        <div>
-          <label className="block text-xs font-medium text-gray-600 dark:text-gray-300 mb-2">
-            Method
-          </label>
-          <select
-            value={draft.method}
-            onChange={(event) =>
-              onUpdateDraft('method', event.target.value as 'bootstrap' | 'shuffle')
-            }
-            className="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-sm"
-          >
-            <option value="bootstrap">Bootstrap</option>
-            <option value="shuffle">Shuffle</option>
-          </select>
-        </div>
-        <div>
-          <label className="block text-xs font-medium text-gray-600 dark:text-gray-300 mb-2">
-            Ruin Threshold
-          </label>
-          <input
-            value={draft.ruinThresholdText}
-            onChange={(event) => onUpdateDraft('ruinThresholdText', event.target.value)}
-            className="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-sm"
-          />
-        </div>
+        <FormField label="Simulações">
+          {(id) => (
+            <input
+              id={id}
+              value={draft.simulationsText}
+              onChange={(event) => onUpdateDraft('simulationsText', event.target.value)}
+              className="form-input"
+            />
+          )}
+        </FormField>
+        <FormField label="Semente aleatória">
+          {(id) => (
+            <input
+              id={id}
+              value={draft.seedText}
+              onChange={(event) => onUpdateDraft('seedText', event.target.value)}
+              className="form-input"
+            />
+          )}
+        </FormField>
+        <FormField label="Método">
+          {(id) => (
+            <select
+              id={id}
+              value={draft.method}
+              onChange={(event) =>
+                onUpdateDraft('method', event.target.value as 'bootstrap' | 'shuffle')
+              }
+              className="form-input"
+            >
+              <option value="bootstrap">Bootstrap</option>
+              <option value="shuffle">Shuffle</option>
+            </select>
+          )}
+        </FormField>
+        <FormField label="Limite de ruína">
+          {(id) => (
+            <input
+              id={id}
+              value={draft.ruinThresholdText}
+              onChange={(event) => onUpdateDraft('ruinThresholdText', event.target.value)}
+              className="form-input"
+            />
+          )}
+        </FormField>
       </div>
 
-      <button
+      <Button
         type="button"
+        variant="primary"
         onClick={onRun}
         disabled={!canSubmit || isExecuting}
-        className="inline-flex items-center px-4 py-2 rounded-lg bg-rose-600 text-white text-sm font-medium hover:bg-rose-700 disabled:opacity-50"
       >
         {isExecuting ? (
-          <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+          <Loader2 className="h-4 w-4 animate-spin" />
         ) : (
-          <Activity className="h-4 w-4 mr-2" />
+          <Activity className="h-4 w-4" />
         )}
-        Run Monte Carlo
-      </button>
+        Executar Monte Carlo
+      </Button>
     </div>
   );
 }

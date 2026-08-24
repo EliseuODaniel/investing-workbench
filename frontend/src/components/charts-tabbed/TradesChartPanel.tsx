@@ -8,6 +8,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import dayjs from 'dayjs';
 import SeriesLegendButtons from '../charts/SeriesLegendButtons';
 import { useSeriesLegendState } from '../../hooks/useSeriesLegendState';
 import { TradesChartPanelProps } from './types';
@@ -34,6 +35,15 @@ export default function TradesChartPanel({
     legendItems.map((item) => item.id)
   );
   const hiddenSeriesSet = useMemo(() => new Set(hiddenSeriesIds), [hiddenSeriesIds]);
+  const tradesByStrategy = useMemo(() => {
+    const map = new Map<string, (typeof tradesData)[number][]>();
+    for (const trade of tradesData) {
+      const arr = map.get(trade.strategy);
+      if (arr) arr.push(trade);
+      else map.set(trade.strategy, [trade]);
+    }
+    return map;
+  }, [tradesData]);
 
   return (
     <div>
@@ -45,8 +55,10 @@ export default function TradesChartPanel({
               dataKey="timestamp"
               tick={{ fontSize: 12 }}
               stroke="#6b7280"
-              type="category"
+              type="number"
+              scale="time"
               domain={['dataMin', 'dataMax']}
+              tickFormatter={(value: number | string | Date) => dayjs(value as number | string | Date).format('DD/MM/YY')}
             />
             <YAxis
               tick={{ fontSize: 12 }}
@@ -65,7 +77,7 @@ export default function TradesChartPanel({
                 return (
                   <div className="bg-white p-3 border border-gray-200 rounded shadow-lg">
                     <p className="font-semibold">{data.strategy}</p>
-                    <p>{data.timestamp.toLocaleDateString('pt-BR')}</p>
+                    <p>{dayjs(data.timestamp as unknown as Date | number | string).format('DD/MM/YYYY')}</p>
                     <p>Preço: {formatCurrency(data.price)}</p>
                     <p>Ação: {data.action}</p>
                     <p>PnL: {formatCurrency(data.pnl)}</p>
@@ -80,7 +92,13 @@ export default function TradesChartPanel({
                 <Scatter
                   key={strategyName}
                   name={strategyName}
-                  data={tradesData.filter((trade) => trade.strategy === strategyName)}
+                  data={(tradesByStrategy.get(strategyName) ?? []).map((trade) => ({
+                    ...trade,
+                    timestamp:
+                      trade.timestamp instanceof Date
+                        ? trade.timestamp.getTime()
+                        : new Date(trade.timestamp as unknown as string).getTime(),
+                  }))}
                   hide={hiddenSeriesSet.has(strategyName)}
                   fill={getStrategyColor(strategyName)}
                   fillOpacity={activeSeriesId === null || activeSeriesId === strategyName ? 1 : 0.18}

@@ -1,3 +1,4 @@
+import { FlaskConical } from 'lucide-react';
 import OptimizationFormPanel from './optimization-workspace/OptimizationFormPanel';
 import OptimizationJobsPanel from './optimization-workspace/OptimizationJobsPanel';
 import OptimizationPlanPreview from './optimization-workspace/OptimizationPlanPreview';
@@ -5,6 +6,8 @@ import OptimizationResultsPanel from './optimization-workspace/OptimizationResul
 import OptimizationWorkspaceHeader from './optimization-workspace/OptimizationWorkspaceHeader';
 import { OptimizationWorkspaceProps } from './optimization-workspace/types';
 import { useOptimizations } from '../hooks/useOptimizations';
+import EmptyState from './ui/EmptyState';
+import WorkspaceLayout from './ui/WorkspaceLayout';
 
 export default function OptimizationWorkspace({
   selectedConfigPath,
@@ -31,31 +34,36 @@ export default function OptimizationWorkspace({
     loadOptimizationResults,
   } = useOptimizations(selectedConfigPath, defaultStrategies, onError);
 
+  const hasResults = Boolean(selectedResults ?? latestExecution ?? selectedManifest);
+
   return (
-    <div className="card">
-      <OptimizationWorkspaceHeader
-        isLoadingOptimizations={isLoadingOptimizations}
-        onRefresh={refreshOptimizations}
-      />
-
-      {!canSubmit && (
-        <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
-          Select a config in the sidebar before building an optimization plan.
-        </div>
-      )}
-
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-        <OptimizationFormPanel
-          draft={draft}
-          canSubmit={canSubmit}
-          isPlanning={isPlanning}
-          isExecuting={isExecuting}
-          onUpdateDraft={updateDraft}
-          onPreviewPlan={previewPlan}
-          onRunOptimization={runOptimization}
+    <WorkspaceLayout
+      header={
+        <OptimizationWorkspaceHeader
+          isLoadingOptimizations={isLoadingOptimizations}
+          onRefresh={refreshOptimizations}
         />
-
-        <div className="space-y-4">
+      }
+      form={
+        <>
+          {!canSubmit && (
+            <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
+              Selecione uma configuração na barra lateral antes de montar o plano de otimização.
+            </div>
+          )}
+          <OptimizationFormPanel
+            draft={draft}
+            canSubmit={canSubmit}
+            isPlanning={isPlanning}
+            isExecuting={isExecuting}
+            onUpdateDraft={updateDraft}
+            onPreviewPlan={previewPlan}
+            onRunOptimization={runOptimization}
+          />
+        </>
+      }
+      jobs={
+        <>
           <OptimizationPlanPreview plan={plan} />
           <OptimizationJobsPanel
             optimizations={optimizations}
@@ -65,14 +73,24 @@ export default function OptimizationWorkspace({
               void loadOptimizationResults(optimizationId);
             }}
           />
+        </>
+      }
+      summary={
+        hasResults ? (
           <OptimizationResultsPanel
             latestExecution={latestExecution}
             selectedResults={selectedResults}
             selectedManifest={selectedManifest}
             isLoadingSelected={isLoadingSelected}
           />
-        </div>
-      </div>
-    </div>
+        ) : (
+          <EmptyState
+            icon={<FlaskConical className="h-8 w-8" />}
+            title="Nenhuma otimização para exibir"
+            description="Configure os parâmetros e execute uma otimização para ver os resultados aqui."
+          />
+        )
+      }
+    />
   );
 }

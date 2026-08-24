@@ -1,15 +1,8 @@
-const strategyColors = [
-  '#3b82f6',
-  '#10b981',
-  '#f59e0b',
-  '#ef4444',
-  '#8b5cf6',
-  '#ec4899',
-  '#14b8a6',
-  '#f97316',
-];
+import { BENCHMARK_PALETTE, STRATEGY_PALETTE } from '../../lib/chartSeries';
 
-const benchmarkColors = ['#9333ea', '#64748b', '#06b6d4', '#facc15', '#22c55e'];
+const strategyColors = [...STRATEGY_PALETTE] as string[];
+
+const benchmarkColors = [...BENCHMARK_PALETTE] as string[];
 
 export function getStrategyColorFactory(strategyNames: string[]) {
   return (strategyName: string) => {

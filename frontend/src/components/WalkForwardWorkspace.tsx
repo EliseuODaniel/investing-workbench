@@ -1,9 +1,12 @@
+import { CalendarRange } from 'lucide-react';
 import WalkForwardFormPanel from './walkforward-workspace/WalkForwardFormPanel';
 import WalkForwardJobsPanel from './walkforward-workspace/WalkForwardJobsPanel';
 import WalkForwardSummaryPanel from './walkforward-workspace/WalkForwardSummaryPanel';
 import WalkForwardWorkspaceHeader from './walkforward-workspace/WalkForwardWorkspaceHeader';
 import { WalkForwardWorkspaceProps } from './walkforward-workspace/types';
 import { useWalkForward } from '../hooks/useWalkForward';
+import EmptyState from './ui/EmptyState';
+import WorkspaceLayout from './ui/WorkspaceLayout';
 
 export default function WalkForwardWorkspace({
   selectedConfigPath,
@@ -30,20 +33,20 @@ export default function WalkForwardWorkspace({
   const activeResults = selectedResults ?? latestExecution;
 
   return (
-    <div className="card">
-      <WalkForwardWorkspaceHeader
-        isLoadingExecutions={isLoadingExecutions}
-        onRefresh={refreshExecutions}
-      />
-
-      {!canSubmit && (
-        <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
-          Select a config in the sidebar before running walk-forward validation.
-        </div>
-      )}
-
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-        <div className="space-y-4">
+    <WorkspaceLayout
+      header={
+        <WalkForwardWorkspaceHeader
+          isLoadingExecutions={isLoadingExecutions}
+          onRefresh={refreshExecutions}
+        />
+      }
+      form={
+        <>
+          {!canSubmit && (
+            <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
+              Selecione uma configuração na barra lateral antes de executar a validação walk-forward.
+            </div>
+          )}
           <WalkForwardFormPanel
             draft={draft}
             canSubmit={canSubmit}
@@ -51,23 +54,32 @@ export default function WalkForwardWorkspace({
             onUpdateDraft={updateDraft}
             onRun={runWalkForward}
           />
-          <WalkForwardJobsPanel
-            executions={executions}
-            selectedExecutionId={selectedExecutionId}
-            onLoadExecution={(executionId) => {
-              void loadWalkForwardResults(executionId);
-            }}
-          />
-        </div>
-
-        <div className="space-y-4">
+        </>
+      }
+      jobs={
+        <WalkForwardJobsPanel
+          executions={executions}
+          selectedExecutionId={selectedExecutionId}
+          onLoadExecution={(executionId) => {
+            void loadWalkForwardResults(executionId);
+          }}
+        />
+      }
+      summary={
+        activeResults ? (
           <WalkForwardSummaryPanel
             activeResults={activeResults}
             selectedManifest={selectedManifest}
             isLoadingSelected={isLoadingSelected}
           />
-        </div>
-      </div>
-    </div>
+        ) : (
+          <EmptyState
+            icon={<CalendarRange className="h-8 w-8" />}
+            title="Nenhuma validação para exibir"
+            description="Configure as janelas e execute o walk-forward para ver o resumo aqui."
+          />
+        )
+      }
+    />
   );
 }

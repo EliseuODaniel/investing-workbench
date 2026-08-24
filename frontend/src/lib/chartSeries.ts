@@ -1,3 +1,28 @@
+export const STRATEGY_PALETTE = [
+  '#2563eb',
+  '#0ea5e9',
+  '#16a34a',
+  '#f59e0b',
+  '#dc2626',
+  '#7c3aed',
+  '#e11d48',
+  '#059669',
+  '#ea580c',
+  '#0891b2',
+  '#be185d',
+  '#4338ca',
+] as const;
+
+export const BENCHMARK_PALETTE = [
+  '#9333ea',
+  '#64748b',
+  '#06b6d4',
+  '#a16207',
+  '#16a34a',
+] as const;
+
+export const BENCHMARK_AMBER_HIGH_CONTRAST = '#a16207';
+
 function toFiniteNumber(value: unknown): number | null {
   return typeof value === 'number' && Number.isFinite(value) ? value : null;
 }

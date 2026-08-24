@@ -1,7 +1,8 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Download, Filter, ArrowUpDown } from 'lucide-react';
 import { StrategyResult, Trade } from '../types/api';
 import { formatCurrency, formatDateTime, downloadCSV } from '../lib/utils';
+import Button from './ui/Button';
 
 interface TradesTableProps {
   results: Record<string, StrategyResult>;
@@ -15,6 +16,8 @@ const TradesTable: React.FC<TradesTableProps> = ({ results }) => {
     key: keyof Trade;
     direction: 'asc' | 'desc';
   } | null>(null);
+  const [page, setPage] = useState(0);
+  const pageSize = 25;
 
   // Combine all trades from all strategies
   const allTrades = useMemo(() => {
@@ -81,6 +84,24 @@ const TradesTable: React.FC<TradesTableProps> = ({ results }) => {
     return filtered;
   }, [allTrades, selectedStrategy, actionFilter, layerFilter, sortConfig]);
 
+  // Reset pagination when filters or sort change
+  useEffect(() => {
+    setPage(0);
+  }, [selectedStrategy, actionFilter, layerFilter, sortConfig, results]);
+
+  const totalPages = Math.ceil(filteredTrades.length / pageSize);
+  const paginatedTrades = useMemo(() => {
+    const start = page * pageSize;
+    return filteredTrades.slice(start, start + pageSize);
+  }, [filteredTrades, page, pageSize]);
+
+  // Clamp page if filtered length shrinks
+  useEffect(() => {
+    if (totalPages > 0 && page >= totalPages) {
+      setPage(totalPages - 1);
+    }
+  }, [page, totalPages]);
+
   const handleSort = (key: keyof Trade) => {
     setSortConfig(current => {
       if (!current || current.key !== key) {
@@ -123,7 +144,7 @@ const TradesTable: React.FC<TradesTableProps> = ({ results }) => {
       <div className="flex items-center justify-between mb-6">
         <h3 className="text-lg font-semibold flex items-center">
           <Filter className="h-5 w-5 mr-2" />
-          Trading History ({filteredTrades.length} trades)
+          Histórico de trades ({filteredTrades.length} trades)
         </h3>
         <button
           onClick={downloadTradesCSV}
@@ -138,13 +159,14 @@ const TradesTable: React.FC<TradesTableProps> = ({ results }) => {
       {/* Filters */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
         <div>
-          <label className="form-label mb-2 block">Strategy</label>
+          <label className="form-label mb-2 block">Estratégia</label>
           <select
             value={selectedStrategy}
             onChange={(e) => setSelectedStrategy(e.target.value)}
             className="form-input"
+            aria-label="Filtrar por estratégia"
           >
-            <option value="all">All Strategies</option>
+            <option value="all">Todas as estratégias</option>
             {Object.keys(results).map(strategy => (
               <option key={strategy} value={strategy}>{strategy}</option>
             ))}
@@ -152,26 +174,28 @@ const TradesTable: React.FC<TradesTableProps> = ({ results }) => {
         </div>
 
         <div>
-          <label className="form-label mb-2 block">Action</label>
+          <label className="form-label mb-2 block">Operação</label>
           <select
             value={actionFilter}
             onChange={(e) => setActionFilter(e.target.value)}
             className="form-input"
+            aria-label="Filtrar por operação"
           >
-            <option value="all">All Actions</option>
-            <option value="BUY">Buy Only</option>
-            <option value="SELL">Sell Only</option>
+            <option value="all">Todas as operações</option>
+            <option value="BUY">Apenas compras</option>
+            <option value="SELL">Apenas vendas</option>
           </select>
         </div>
 
         <div>
-          <label className="form-label mb-2 block">Layer</label>
+          <label className="form-label mb-2 block">Camada</label>
           <select
             value={layerFilter}
             onChange={(e) => setLayerFilter(e.target.value)}
             className="form-input"
+            aria-label="Filtrar por camada"
           >
-            <option value="all">All Layers</option>
+            <option value="all">Todas as camadas</option>
             {availableLayers.map(layer => (
               <option key={layer} value={layer}>Layer {layer}</option>
             ))}
@@ -179,7 +203,7 @@ const TradesTable: React.FC<TradesTableProps> = ({ results }) => {
         </div>
 
         <div>
-          <label className="form-label mb-2 block">Summary</label>
+          <label className="form-label mb-2 block">Resumo</label>
           <div className="text-sm">
             <div>Total P&L: <span className={totalPnL >= 0 ? 'text-success-600' : 'text-danger-600'}>
               {formatCurrency(totalPnL)}
@@ -204,14 +228,14 @@ const TradesTable: React.FC<TradesTableProps> = ({ results }) => {
                 </div>
               </th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Strategy
+                Estratégia
               </th>
               <th
                 onClick={() => handleSort('action')}
                 className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100"
               >
                 <div className="flex items-center">
-                  Action
+                  Operação
                   <ArrowUpDown className="h-4 w-4 ml-1" />
                 </div>
               </th>
@@ -220,7 +244,7 @@ const TradesTable: React.FC<TradesTableProps> = ({ results }) => {
                 className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100"
               >
                 <div className="flex items-center">
-                  Price
+                  Preço
                   <ArrowUpDown className="h-4 w-4 ml-1" />
                 </div>
               </th>
@@ -229,7 +253,7 @@ const TradesTable: React.FC<TradesTableProps> = ({ results }) => {
                 className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100"
               >
                 <div className="flex items-center">
-                  Quantity
+                  Quantidade
                   <ArrowUpDown className="h-4 w-4 ml-1" />
                 </div>
               </th>
@@ -254,7 +278,7 @@ const TradesTable: React.FC<TradesTableProps> = ({ results }) => {
             </tr>
           </thead>
           <tbody className="bg-white divide-y divide-gray-200">
-            {filteredTrades.map((trade, index) => (
+            {paginatedTrades.map((trade, index) => (
               <tr key={index} className="hover:bg-gray-50">
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                   {formatDateTime(trade.timestamp)}
@@ -296,10 +320,38 @@ const TradesTable: React.FC<TradesTableProps> = ({ results }) => {
 
         {filteredTrades.length === 0 && (
           <div className="text-center py-8 text-gray-500">
-            No trades found with the selected filters
+            Nenhum trade encontrado com os filtros atuais.
           </div>
         )}
       </div>
+
+      {filteredTrades.length > 0 && (
+        <div className="mt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="text-sm text-gray-600 dark:text-gray-400">
+            Página {totalPages === 0 ? 0 : page + 1} de {totalPages} · {filteredTrades.length} trades
+          </div>
+          <div className="flex gap-2">
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setPage((p) => Math.max(0, p - 1))}
+              disabled={page === 0}
+              aria-label="Página anterior"
+            >
+              Anterior
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
+              disabled={page >= totalPages - 1}
+              aria-label="Próxima página"
+            >
+              Próxima
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

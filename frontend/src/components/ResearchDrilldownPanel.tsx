@@ -3,6 +3,7 @@ import {
   BrainCircuit,
   CalendarRange,
   Dices,
+  FlaskConical,
   Loader2,
   Link2,
   RefreshCw,
@@ -10,6 +11,8 @@ import {
 import { useResearchDrilldown } from '../hooks/useResearchDrilldown';
 import { summarizeResearchAlignment } from '../lib/researchDrilldown';
 import { formatCurrency, formatPercent } from '../lib/utils';
+import Button from './ui/Button';
+import EmptyState from './ui/EmptyState';
 
 interface ResearchDrilldownPanelProps {
   onError: (message: string | null) => void;
@@ -44,7 +47,18 @@ export default function ResearchDrilldownPanel({
     !latestWalkForward &&
     !latestMonteCarlo
   ) {
-    return null;
+    return (
+      <EmptyState
+        icon={<FlaskConical className="h-8 w-8" />}
+        title="Nenhum experimento para analisar"
+        description="Execute um backtest, otimização ou walk-forward para ver o drilldown aqui."
+        action={
+          <Button onClick={() => void refresh()} variant="secondary" size="sm">
+            Atualizar
+          </Button>
+        }
+      />
+    );
   }
 
   return (
@@ -61,19 +75,20 @@ export default function ResearchDrilldownPanel({
             Cross-check return optimization against out-of-sample behavior and Monte Carlo tail risk.
           </p>
         </div>
-        <button
+        <Button
           type="button"
-          onClick={refresh}
+          variant="secondary"
+          size="sm"
+          onClick={() => void refresh()}
           disabled={isLoading}
-          className="text-xs px-2 py-1 rounded bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
         >
           {isLoading ? (
-            <Loader2 className="h-3 w-3 inline mr-1 animate-spin" />
+            <Loader2 className="h-3 w-3 animate-spin" />
           ) : (
-            <RefreshCw className="h-3 w-3 inline mr-1" />
+            <RefreshCw className="h-3 w-3" />
           )}
-          Refresh
-        </button>
+          Atualizar
+        </Button>
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-4 gap-4">

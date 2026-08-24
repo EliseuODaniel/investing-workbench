@@ -118,4 +118,16 @@
     background: transparent;
     border: 0;
   }
+
+  .chart-tooltip {
+    @apply rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs shadow-lg dark:border-gray-700 dark:bg-gray-800;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1, "rlig" 1, "calt" 1;
+    line-height: 1.5;
+  }
+
+  .chart-axis-tick {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
 }

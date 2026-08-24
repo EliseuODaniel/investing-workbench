@@ -8,6 +8,7 @@ import {
   Orbit,
   SearchCode,
   TrendingUp,
+  Wallet,
 } from 'lucide-react';
 import LoadingSpinner from '../LoadingSpinner';
 import { AdvancedTool } from '../../hooks/useAppShellState';
@@ -15,6 +16,7 @@ import { ResearchWorkspacePayload } from '../../types/api';
 
 const AllocationSection = lazy(() => import('./AllocationSection'));
 const MonteCarloWorkspace = lazy(() => import('../MonteCarloWorkspace'));
+const OrganizerWorkspace = lazy(() => import('../OrganizerWorkspace'));
 const OptimizationWorkspace = lazy(() => import('../OptimizationWorkspace'));
 const PairsTradingWorkspace = lazy(() => import('../PairsTradingWorkspace'));
 const ResearchDrilldownPanel = lazy(() => import('../ResearchDrilldownPanel'));
@@ -48,6 +50,11 @@ const TOOL_COPY: Record<
     icon: <Briefcase className="h-5 w-5" />,
     eyebrow: 'Planejamento',
     description: 'Monte um plano de rebalanceamento para a carteira atual.',
+  },
+  organizer: {
+    icon: <Wallet className="h-5 w-5" />,
+    eyebrow: 'Pessoal',
+    description: 'Metas, carteira manual e calculadoras — fora do fluxo de comparação.',
   },
   optimization: {
     icon: <TrendingUp className="h-5 w-5" />,
@@ -96,6 +103,8 @@ function renderAdvancedTool(
   switch (tool) {
     case 'allocation':
       return <AllocationSection onError={props.onError} />;
+    case 'organizer':
+      return <OrganizerWorkspace onError={props.onError} />;
     case 'optimization':
       return (
         <OptimizationWorkspace

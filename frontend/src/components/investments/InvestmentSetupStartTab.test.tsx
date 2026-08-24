@@ -205,13 +205,15 @@ describe('InvestmentSetupStartTab', () => {
     );
 
     expect(screen.getByText('1. Escolha como quer começar')).toBeTruthy();
-    expect(screen.getByText('Plano pos-roadmap de dados de produto')).toBeTruthy();
-    expect(screen.getByText('Manifesto local de dados externos')).toBeTruthy();
-    expect(screen.getByText('Paridade Investidor Facil')).toBeTruthy();
-    expect(screen.getByText('15 calculadoras educativas')).toBeTruthy();
-    expect(screen.getByRole('button', { name: /Atualizar fonte/i })).toBeTruthy();
-    expect(screen.getByText('Enriquecimento do catálogo')).toBeTruthy();
-    expect(screen.getByText('Roadmap 1-9')).toBeTruthy();
+    // Banner movido para Avançado → Organizador pessoal
+    expect(screen.getByText(/Ferramentas pessoais/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Organizador pessoal/ })).toBeTruthy();
+    // Organizer e product plan foram removidos do passo 1
+    expect(screen.queryByText('Plano pos-roadmap de dados de produto')).toBeNull();
+    expect(screen.queryByText('Manifesto local de dados externos')).toBeNull();
+    expect(screen.queryByText('Paridade Investidor Facil')).toBeNull();
+    // Market explorer agora está atrás de disclosure
+    expect(screen.getByText('Explorar mercado (opcional)')).toBeTruthy();
     expect(screen.getByRole('button', { name: /Quero um estudo pronto/i })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Quero montar manualmente/i })).toBeTruthy();
 
@@ -225,6 +227,33 @@ describe('InvestmentSetupStartTab', () => {
     expect(presetButton).not.toBeNull();
     await user.click(presetButton!);
     expect(onApplyPreset).toHaveBeenCalledTimes(1);
+  });
+
+  it('navigates to organizer when banner is clicked', async () => {
+    const user = userEvent.setup();
+    const handler = vi.fn();
+    window.addEventListener('investing-workbench:navigate-advanced-tool', handler as EventListener);
+
+    render(
+      <InvestmentSetupStartTab
+        entryMode="guided"
+        presetGroups={presetGroups}
+        selectedPresetId="fixed_income_ipca_vs_cdi"
+        marketExplorer={marketExplorer}
+        onChooseGuided={vi.fn()}
+        onChooseManual={vi.fn()}
+        onApplyPreset={vi.fn()}
+        onClearManualSelection={vi.fn()}
+        onReturnToGuided={vi.fn()}
+      />
+    );
+
+    await user.click(screen.getByRole('button', { name: /Organizador pessoal/ }));
+    expect(handler).toHaveBeenCalledOnce();
+    const detail = (handler.mock.calls[0][0] as CustomEvent).detail;
+    expect(detail.tool).toBe('organizer');
+
+    window.removeEventListener('investing-workbench:navigate-advanced-tool', handler as EventListener);
   });
 
   it('invokes apply preset and manual reset callbacks', async () => {

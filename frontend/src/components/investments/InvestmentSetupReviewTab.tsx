@@ -1,4 +1,5 @@
 import { BarChart3, Save, Trash2, Wallet } from 'lucide-react';
+import ErrorState from '../ui/ErrorState';
 import type {
   InvestmentBenchmarkOptionPayload,
   InvestmentCustomPortfolioRequestPayload,
@@ -331,7 +332,7 @@ export default function InvestmentSetupReviewTab({
       <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900/60">
         <div className="flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-gray-100">
           <Wallet className="h-4 w-4 text-blue-600 dark:text-blue-300" />
-          4. Benchmarks e carteira pessoal
+          Benchmarks e carteira pessoal
         </div>
         <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">
           Depois de definir quem entra na disputa, você decide quais referências deixam a leitura mais
@@ -547,6 +548,12 @@ export default function InvestmentSetupReviewTab({
             </div>
           ) : null}
         </div>
+
+        {(request.asset_ids ?? []).length === 0 && (
+          <div className="mt-6">
+            <ErrorState message="Selecione pelo menos um comparativo para continuar. Escolha um estudo pronto ou selecione ativos manualmente na lista acima." />
+          </div>
+        )}
 
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <button

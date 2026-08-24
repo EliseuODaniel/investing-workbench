@@ -16,3 +16,5 @@ export { default as Tabs } from './Tabs';
 export type { TabOption, TabsProps } from './Tabs';
 export { default as WorkspaceHeader } from './WorkspaceHeader';
 export type { WorkspaceHeaderProps } from './WorkspaceHeader';
+export { default as WorkspaceLayout } from './WorkspaceLayout';
+export type { WorkspaceLayoutProps } from './WorkspaceLayout';

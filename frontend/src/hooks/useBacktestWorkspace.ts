@@ -119,7 +119,7 @@ export function useBacktestWorkspace({
       }
     } catch (err: any) {
       console.error('Backtest failed:', err);
-      onError(err.response?.data?.detail || 'Failed to run backtest');
+      onError(err.response?.data?.detail || 'Falha ao executar o backtest.');
       setAppState('error');
       setRunConfigSnapshot(null);
       setRunDataProfile(null);
@@ -177,7 +177,7 @@ export function useBacktestWorkspace({
         })
         .catch((err) => {
           console.error('CSV download failed:', err);
-          onError('Failed to download CSV for persisted run');
+          onError('Falha ao baixar o CSV.');
         });
     },
     [backtestResponse?.run_info?.run_id, onError]
@@ -192,7 +192,7 @@ export function useBacktestWorkspace({
 
     downloadNodeAsPng(exportContainerRef.current, filename).catch((err) => {
       console.error('PNG download failed:', err);
-      onError('Failed to download PNG snapshot');
+      onError('Falha ao baixar o PNG.');
     });
   }, [backtestResponse?.run_info?.run_id, onError]);
 
@@ -213,7 +213,7 @@ export function useBacktestWorkspace({
       })
       .catch((err) => {
         console.error('HTML download failed:', err);
-        onError('Failed to download HTML report for persisted run');
+        onError('Falha ao baixar o HTML.');
       });
   }, [backtestResponse?.run_info?.run_id, onError]);
 
@@ -223,7 +223,7 @@ export function useBacktestWorkspace({
 
     shareRunUrl(runId).catch((err) => {
       console.error('Share failed:', err);
-      onError('Failed to share run URL');
+      onError('Falha ao compartilhar o link.');
     });
   }, [backtestResponse?.run_info?.run_id, onError, shareRunUrl]);
 
@@ -250,7 +250,7 @@ export function useBacktestWorkspace({
 
     copyRunUrl(runId).catch((err) => {
       console.error('Copy URL failed:', err);
-      onError('Failed to copy run URL');
+      onError('Falha ao copiar o link.');
     });
   }, [backtestResponse?.run_info?.run_id, copyRunUrl, onError]);
 

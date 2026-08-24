@@ -2,8 +2,6 @@ import { Coins, Globe2, Landmark, ListChecks, SlidersHorizontal, Wallet } from '
 import type { InvestmentPresetPayload, InvestmentCatalogPayload } from '../../types/api';
 import { formatDate } from '../../lib/utils';
 import InvestmentMarketExplorerPanel from './InvestmentMarketExplorerPanel';
-import InvestmentOrganizerParityPanel from './InvestmentOrganizerParityPanel';
-import InvestmentProductDataPlanPanel from './InvestmentProductDataPlanPanel';
 
 type InvestmentsEntryMode = 'guided' | 'manual';
 
@@ -17,9 +15,9 @@ interface InvestmentSetupStartTabProps {
   entryMode: InvestmentsEntryMode;
   presetGroups: InvestmentSetupPresetGroup[];
   selectedPresetId: string;
-  investorEasyParity: InvestmentCatalogPayload['investor_easy_parity'];
-  marketExplorer: InvestmentCatalogPayload['market_explorer'];
-  productDataPlan: InvestmentCatalogPayload['product_data_plan'];
+  investorEasyParity?: InvestmentCatalogPayload['investor_easy_parity'];
+  marketExplorer?: InvestmentCatalogPayload['market_explorer'];
+  productDataPlan?: InvestmentCatalogPayload['product_data_plan'];
   onChooseGuided: () => void;
   onChooseManual: () => void;
   onApplyPreset: (presetId: string) => void;
@@ -48,18 +46,35 @@ export default function InvestmentSetupStartTab({
   entryMode,
   presetGroups,
   selectedPresetId,
-  investorEasyParity,
   marketExplorer,
-  productDataPlan,
   onChooseGuided,
   onChooseManual,
   onApplyPreset,
   onClearManualSelection,
-  onRefreshProductData,
   onReturnToGuided,
 }: InvestmentSetupStartTabProps) {
   return (
     <div className="space-y-6">
+      <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/20 dark:text-amber-100">
+        <span>
+          Ferramentas pessoais (metas, carteira, calculadoras) foram movidas para{' '}
+        </span>
+        <button
+          type="button"
+          className="font-semibold underline underline-offset-2 hover:text-amber-700 dark:hover:text-amber-200"
+          onClick={() =>
+            window.dispatchEvent(
+              new CustomEvent('investing-workbench:navigate-advanced-tool', {
+                detail: { tool: 'organizer' },
+              })
+            )
+          }
+        >
+          Avançado → Organizador pessoal
+        </button>
+        <span>.</span>
+      </div>
+
       <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900/60">
         <div className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-600 dark:text-blue-300">
           Novo fluxo principal
@@ -220,16 +235,22 @@ export default function InvestmentSetupStartTab({
         )}
       </div>
 
-      <InvestmentOrganizerParityPanel parity={investorEasyParity} />
-
-      <InvestmentMarketExplorerPanel
-        explorer={marketExplorer}
-        selectedPresetId={selectedPresetId}
-      />
-      <InvestmentProductDataPlanPanel
-        plan={productDataPlan}
-        onRefreshComplete={onRefreshProductData}
-      />
+      {marketExplorer ? (
+        <details className="group rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900/60">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-5 text-sm font-semibold text-gray-900 dark:text-gray-100">
+            <span>Explorar mercado (opcional)</span>
+            <span className="rounded-full border border-gray-300 px-3 py-1 text-xs font-medium text-gray-600 transition group-open:rotate-0 dark:border-gray-700 dark:text-gray-300">
+              {marketExplorer.category_lists.length} listas · {marketExplorer.product_type_facets.length} tipos
+            </span>
+          </summary>
+          <div className="border-t border-gray-200 p-5 dark:border-gray-800">
+            <InvestmentMarketExplorerPanel
+              explorer={marketExplorer}
+              selectedPresetId={selectedPresetId}
+            />
+          </div>
+        </details>
+      ) : null}
     </div>
   );
 }
