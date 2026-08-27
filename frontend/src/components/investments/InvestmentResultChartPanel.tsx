@@ -1,6 +1,10 @@
 import InteractiveSeriesChart from '../charts/InteractiveSeriesChart';
 import { formatCurrency, formatDate } from '../../lib/utils';
-import type { InvestmentComparisonChartPayload } from '../../types/api';
+import { useMemo, useState } from 'react';
+import Tabs from '../ui/Tabs';
+import type { InvestmentComparisonChartPayload, InvestmentComparisonResultPayload } from '../../types/api';
+import InvestmentRiskReturnChart from './InvestmentRiskReturnChart';
+import InvestmentDrawdownChart from './InvestmentDrawdownChart';
 
 export type InvestmentResultChartMode = 'nominal' | 'real';
 
@@ -9,6 +13,7 @@ interface InvestmentResultChartPanelProps {
   realChart: InvestmentComparisonChartPayload;
   chartMode: InvestmentResultChartMode;
   onChartModeChange: (mode: InvestmentResultChartMode) => void;
+  results: InvestmentComparisonResultPayload[];
 }
 
 export default function InvestmentResultChartPanel({
@@ -16,15 +21,24 @@ export default function InvestmentResultChartPanel({
   realChart,
   chartMode,
   onChartModeChange,
+  results,
 }: InvestmentResultChartPanelProps) {
+  const [view, setView] = useState<'wealth' | 'risk' | 'drawdown'>('wealth');
   const currentChart = chartMode === 'real' ? realChart : chart;
+  const colors = useMemo(() => new Map(chart.series.map((item) => [item.id, item.color])), [chart.series]);
 
   return (
-    <>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="text-sm text-gray-500 dark:text-gray-400">
-          Visualizacao do patrimonio em valores nominais ou ajustados pelo IPCA.
-        </div>
+    <div className="space-y-4">
+      <Tabs
+        id="investment-chart-views"
+        tabs={[{ id: 'wealth', label: 'Patrimônio' }, { id: 'risk', label: 'Risco × retorno' }, { id: 'drawdown', label: 'Quedas' }]}
+        activeTab={view}
+        onChange={setView}
+        ariaLabel="Gráficos da comparação"
+        variant="underline"
+      />
+      {view === 'wealth' ? <>
+      <div className="flex flex-wrap items-center justify-end gap-3">
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
@@ -73,7 +87,11 @@ export default function InvestmentResultChartPanel({
         heightClassName="h-[28rem]"
         enableDateFilter
         rebaseOnDateFilter
+        helpTopic="wealthChart"
       />
-    </>
+      </> : null}
+      {view === 'risk' ? <InvestmentRiskReturnChart results={results} colors={colors} /> : null}
+      {view === 'drawdown' ? <InvestmentDrawdownChart chart={chart} /> : null}
+    </div>
   );
 }

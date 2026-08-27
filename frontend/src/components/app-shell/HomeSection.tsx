@@ -22,7 +22,7 @@ interface TaskCardProps {
 
 function TaskCard({ title, description, action, icon: Icon, onClick, primary }: TaskCardProps) {
   return (
-    <Card className="flex min-h-60 flex-col rounded-2xl p-5 sm:p-6">
+    <Card className="flex min-h-48 flex-col rounded-2xl p-5 sm:p-6">
       <div
         className={`grid h-11 w-11 place-items-center rounded-xl ${
           primary
@@ -32,7 +32,7 @@ function TaskCard({ title, description, action, icon: Icon, onClick, primary }: 
       >
         <Icon className="h-5 w-5" aria-hidden="true" />
       </div>
-      <h2 className="mt-5 text-xl font-semibold text-gray-950 dark:text-white">{title}</h2>
+      <h2 className="mt-4 text-lg font-semibold text-gray-950 dark:text-white">{title}</h2>
       <p className="mt-2 flex-1 text-sm leading-6 text-gray-600 dark:text-gray-300">
         {description}
       </p>
@@ -40,7 +40,7 @@ function TaskCard({ title, description, action, icon: Icon, onClick, primary }: 
         variant={primary ? 'primary' : 'outline'}
         size="lg"
         onClick={onClick}
-        className="mt-5 w-full justify-between"
+        className="mt-4 w-full justify-between"
       >
         {action}
         <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -58,24 +58,17 @@ export default function HomeSection({
   onOpenAdvanced,
 }: HomeSectionProps) {
   return (
-    <div className="space-y-8">
-      <section className="max-w-3xl py-3 sm:py-6">
-        <p className="text-sm font-semibold text-primary-700 dark:text-primary-300">
-          Pesquisa financeira local e reproduzível
-        </p>
-        <h2 className="mt-3 text-3xl font-semibold tracking-tight text-gray-950 dark:text-white sm:text-4xl">
-          O que você quer analisar agora?
+    <div className="space-y-6">
+      <section className="max-w-3xl py-2 sm:py-4">
+        <h2 className="text-3xl font-semibold tracking-tight text-gray-950 dark:text-white sm:text-4xl">
+          O que você quer fazer?
         </h2>
-        <p className="mt-4 text-base leading-7 text-gray-600 dark:text-gray-300">
-          Comece por uma comparação direta, teste uma estratégia ou retome um resultado. As
-          premissas e limitações continuam disponíveis quando você precisar aprofundar.
-        </p>
       </section>
 
       <section className="grid gap-4 lg:grid-cols-3" aria-label="Ações principais">
         <TaskCard
           title="Comparar investimentos"
-          description="Coloque carteiras, ativos e referências lado a lado usando o mesmo capital, período e aportes."
+          description="Coloque alternativas lado a lado."
           action="Criar comparação"
           icon={Scale}
           onClick={onOpenInvestments}
@@ -83,14 +76,14 @@ export default function HomeSection({
         />
         <TaskCard
           title="Simular uma estratégia"
-          description="Escolha uma configuração, revise os dados e execute um backtest com premissas explícitas."
+          description="Teste regras em dados históricos."
           action="Abrir simulador"
           icon={BarChart3}
           onClick={onStartSimulation}
         />
         <TaskCard
           title="Consultar resultados"
-          description="Encontre execuções anteriores, selecione estudos e compare resultados persistidos."
+          description="Retome ou compare estudos anteriores."
           action="Abrir biblioteca"
           icon={History}
           onClick={onOpenResults}

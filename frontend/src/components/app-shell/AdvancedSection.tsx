@@ -14,6 +14,8 @@ import {
 import LoadingSpinner from '../LoadingSpinner';
 import { AdvancedTool } from '../../hooks/useAppShellState';
 import { ResearchWorkspacePayload } from '../../types/api';
+import PageHeader from '../ui/PageHeader';
+import { HelpTrigger } from '../ui/Help';
 
 const AllocationSection = lazy(() => import('./AllocationSection'));
 const MonteCarloWorkspace = lazy(() => import('../MonteCarloWorkspace'));
@@ -179,15 +181,10 @@ export default function AdvancedSection({
 
   return (
     <div className="space-y-6">
-      <div className="card flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-        <div className="max-w-2xl">
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Laboratório</h2>
-          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            Ferramentas de pesquisa e validação. O fluxo comum continua em Comparar e Simular.
-          </p>
-        </div>
-        <label className="block w-full md:w-80">
-          <span className="form-label">Ferramenta ativa</span>
+      <div>
+        <PageHeader title="Laboratório" actions={<HelpTrigger topic="laboratory" />} />
+        <label className="mt-5 block w-full md:w-96">
+          <span className="form-label">Ferramenta</span>
           <select
             className="form-input mt-2"
             value={advancedTool}
@@ -202,19 +199,16 @@ export default function AdvancedSection({
         </label>
       </div>
 
-      <div className="card">
-        <div className="mb-5 flex max-w-3xl items-start gap-4">
+      <div className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 dark:border-gray-800 dark:bg-gray-900/60">
+        <div className="mb-5 flex max-w-3xl items-start gap-3 border-b border-gray-200 pb-5 dark:border-gray-800">
           <div className="rounded-xl bg-blue-100 p-3 text-blue-700 dark:bg-blue-900/50 dark:text-blue-200">
             {activeCopy.icon}
           </div>
           <div>
-            <div className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-700 dark:text-blue-300">
-              {activeCopy.eyebrow}
-            </div>
-            <h3 className="mt-1 text-2xl font-semibold text-gray-900 dark:text-gray-100">
+            <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
               {advancedTools.find((tool) => tool.id === advancedTool)?.label}
             </h3>
-            <p className="mt-2 text-sm leading-6 text-gray-600 dark:text-gray-300">
+            <p className="mt-1 text-sm leading-6 text-gray-600 dark:text-gray-300">
               {activeCopy.description}
             </p>
           </div>

@@ -2,8 +2,8 @@
 
 Last updated: `2026-08-27`
 
-Status: systemic implementation delivered; incremental legacy adoption remains
-part of normal feature maintenance.
+Status: systemic implementation and novice-UX second pass delivered;
+incremental legacy adoption remains part of normal feature maintenance.
 
 ## Outcome
 
@@ -42,7 +42,9 @@ validation or browser accessibility tests.
 | Server data | repeated effects and ad hoc loading | shared QueryClient; cancellation-aware queries |
 | API discovery | six sequential base-URL probes | one `/api` origin with a development proxy |
 | Main shell | duplicated desktop/mobile feature tabs | semantic NavLink navigation and mobile task bar |
-| Comparison entry | every preset visible immediately | four recommendations, then search/full catalog |
+| Comparison entry | every preset visible immediately | three recommendations, then search/full catalog |
+| Help | long guidance mixed with the task | short tooltip plus accessible drawer on demand |
+| Result charts | wealth curve and misleading categorical Monte Carlo line | wealth, risk-return, drawdown and P5–P95 interval views with data tables |
 | Backtest validation | boolean disabled buttons | Zod boundary schema plus visible blocking reason |
 | Result history | repeated tall cards | TanStack Table desktop view plus mobile action cards |
 | Laboratory | ten equal launcher cards | one labeled tool selector and stable tool routes |
@@ -59,7 +61,8 @@ Início
  └─ Laboratório → selecionar ferramenta → workspace técnico
 ```
 
-Every primary destination is linkable and survives reload. Technical IDs,
+Every primary destination is linkable and survives reload. Comparison steps
+and the result view are also represented in the query string. Technical IDs,
 system diagnostics and deeper controls remain available through disclosures or
 the laboratory instead of occupying the first viewport.
 
@@ -93,6 +96,9 @@ and mobile Chromium, direct deep links, the complete comparison setup, backtest
 submission, two-run result comparison and WCAG A/AA rules on the application
 shell. GitHub Actions installs only Chromium, uses one CI worker and retains the
 HTML report plus failure diagnostics.
+
+The detailed novice-facing contract and implemented chart semantics are in
+`docs/NOVICE_UX_REFACTOR.md`.
 
 ## Incremental Adoption Boundary
 

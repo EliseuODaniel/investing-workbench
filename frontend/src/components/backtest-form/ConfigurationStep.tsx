@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { BarChart3, BookOpen, ChevronRight, Info, Settings, TrendingUp } from 'lucide-react';
+import { useState } from 'react';
+import { BarChart3, ChevronRight, Info, Settings, TrendingUp } from 'lucide-react';
 import { getStrategyGuide } from '../../lib/strategyGuide';
 import { ConfigurationStepProps } from './types';
 
@@ -17,12 +17,7 @@ export default function ConfigurationStep({
   isLoading,
 }: ConfigurationStepProps) {
   const [expandedStrategy, setExpandedStrategy] = useState<string | null>(null);
-  const [showGlossary, setShowGlossary] = useState(false);
   const [showBenchmarks, setShowBenchmarks] = useState(false);
-  const glossaryEntries = useMemo(
-    () => (selectedConfig?.strategies ?? []).map((strategy) => [strategy, getStrategyGuide(strategy)] as const),
-    [selectedConfig?.strategies],
-  );
   const selectedBenchmarkCount =
     (backtestRequest.include_buy_hold_benchmark !== false ? 1 : 0) +
     (backtestRequest.include_selic_benchmark ? 1 : 0) +
@@ -33,7 +28,7 @@ export default function ConfigurationStep({
       <div>
         <label htmlFor="backtest-config" className="form-label mb-2 flex items-center">
           <Settings className="h-4 w-4 mr-2" />
-          Perfil de Configuração
+          Modelo do estudo
         </label>
         <select
           id="backtest-config"
@@ -61,20 +56,6 @@ export default function ConfigurationStep({
           <BarChart3 className="h-4 w-4 mr-2" />
           Estratégias para Testar
         </label>
-        <div className="mb-3 flex items-center justify-between gap-3 rounded-lg border border-sky-200 bg-sky-50 px-3 py-3 dark:border-sky-900/50 dark:bg-sky-950/20">
-          <div className="text-xs text-sky-800 dark:text-sky-200">
-            Escolha as estratégias com menos chute. Use o <span className="font-semibold">(i)</span>{' '}
-            em cada linha ou abra o dicionário rápido.
-          </div>
-          <button
-            type="button"
-            onClick={() => setShowGlossary((current) => !current)}
-            className="shrink-0 rounded-full border border-sky-300 bg-white px-3 py-1.5 text-xs font-medium text-sky-800 transition-colors hover:bg-sky-100 dark:border-sky-800 dark:bg-sky-950/40 dark:text-sky-200 dark:hover:bg-sky-900/40"
-          >
-            <BookOpen className="mr-1 inline h-3 w-3" />
-            {showGlossary ? 'Fechar dicionário' : 'Abrir dicionário rápido'}
-          </button>
-        </div>
         {selectedConfig?.strategies && selectedConfig.strategies.length > 0 ? (
           <div className="space-y-2">
             {selectedConfig.strategies.map((strategy) => {
@@ -153,42 +134,6 @@ export default function ConfigurationStep({
           </div>
         )}
 
-        {showGlossary && glossaryEntries.length > 0 && (
-          <div className="mt-4 rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-900/40">
-            <div className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-              Dicionário rápido das estratégias deste preset
-            </div>
-            <div className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-              Escolha a estratégia pelo comportamento esperado, não só pelo nome.
-            </div>
-            <div className="mt-4 grid grid-cols-1 gap-3">
-              {glossaryEntries.map(([strategy, guide]) => (
-                <div
-                  key={strategy}
-                  className="rounded-lg border border-gray-200 bg-white p-3 dark:border-gray-700 dark:bg-gray-800"
-                >
-                  <div className="flex flex-wrap items-center gap-2">
-                    <div className="text-sm font-medium text-gray-900 dark:text-gray-100">
-                      {strategy}
-                    </div>
-                    <span className="rounded-full bg-gray-100 px-2 py-1 text-xs text-gray-700 dark:bg-gray-700 dark:text-gray-300">
-                      {guide.category}
-                    </span>
-                    <span className="rounded-full bg-amber-100 px-2 py-1 text-xs text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">
-                      Risco {guide.risk}
-                    </span>
-                  </div>
-                  <div className="mt-2 text-sm text-gray-700 dark:text-gray-300">
-                    {guide.summary}
-                  </div>
-                  <div className="mt-2 text-xs text-gray-500 dark:text-gray-400">
-                    Melhor para: {guide.bestFor}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
       </div>
 
       <div>

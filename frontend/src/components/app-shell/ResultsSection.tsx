@@ -5,6 +5,8 @@ import SavedResearchWorkspacesPanel from '../SavedResearchWorkspacesPanel';
 import Tabs, { TabPanel } from '../ui/Tabs';
 import { ComparisonRun, ResearchWorkspacePayload, RunSummary } from '../../types/api';
 import { ResultsTab } from '../../hooks/useAppShellState';
+import PageHeader from '../ui/PageHeader';
+import { HelpTrigger } from '../ui/Help';
 
 const RunComparisonPanel = lazy(() => import('../RunComparisonPanel'));
 
@@ -49,17 +51,9 @@ export default function ResultsSection({
 }: ResultsSectionProps) {
   return (
     <div className="space-y-6">
-      <div className="card">
-        <div className="max-w-3xl">
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-            Resultados e historico
-          </h2>
-          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            Tudo que ja foi executado fica aqui. Primeiro leia o que aconteceu, depois
-            compare runs ou reabra estudos salvos quando precisar.
-          </p>
-        </div>
-        <div className="mt-4">
+      <div>
+        <PageHeader title="Resultados" actions={<HelpTrigger topic="results" />} />
+        <div className="mt-5">
           <Tabs
             id="results-tabs"
             tabs={resultsTabs}

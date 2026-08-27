@@ -17,7 +17,7 @@ export default function SeriesLegendButtons({
   activeSeriesId,
   hiddenSeriesIds = [],
   onToggle,
-  helperText = 'Um clique destaca, dois ocultam a curva escolhida e o próximo clique traz essa curva de volta.',
+  helperText,
 }: SeriesLegendButtonsProps) {
   if (items.length === 0) {
     return null;
@@ -62,7 +62,7 @@ export default function SeriesLegendButtons({
         })}
       </div>
 
-      <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">{helperText}</p>
+      {helperText ? <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">{helperText}</p> : null}
     </div>
   );
 }

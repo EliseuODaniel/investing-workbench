@@ -4,8 +4,12 @@ import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import InvestmentsWorkspace from './InvestmentsWorkspace';
 
-function renderWorkspace() {
-  return render(<InvestmentsWorkspace onError={vi.fn()} />, { wrapper: MemoryRouter });
+function renderWorkspace(initialEntry = '/comparar') {
+  return render(
+    <MemoryRouter initialEntries={[initialEntry]}>
+      <InvestmentsWorkspace onError={vi.fn()} />
+    </MemoryRouter>
+  );
 }
 
 const { useInvestmentsComparisonMock } = vi.hoisted(() => ({
@@ -139,8 +143,8 @@ describe('InvestmentsWorkspace', () => {
 
     renderWorkspace();
 
-    expect(screen.getByText('1. Escolha como quer começar')).toBeTruthy();
-    expect(screen.getByText('Quero um estudo pronto')).toBeTruthy();
+    expect(screen.getByText('Como quer começar?')).toBeTruthy();
+    expect(screen.getByText('Usar estudo pronto')).toBeTruthy();
     expect(screen.getByText('Explorador de mercado')).toBeTruthy();
     expect(screen.queryByText('Estudo ativo: IPCA+ vs CDI (vídeo)')).toBeNull();
     expect(screen.queryByText('O que está entrando agora na comparação')).toBeNull();
@@ -153,13 +157,13 @@ describe('InvestmentsWorkspace', () => {
 
     renderWorkspace();
 
-    expect(screen.getByText('1. Escolha como quer começar')).toBeTruthy();
+    expect(screen.getByText('Como quer começar?')).toBeTruthy();
 
-    await user.click(screen.getByRole('tab', { name: '2. Cenário' }));
+    await user.click(screen.getByRole('button', { name: 'Continuar' }));
 
-    expect(screen.queryByText('1. Escolha como quer começar')).toBeNull();
-    expect(screen.getByText('2. Defina o dinheiro e o periodo')).toBeTruthy();
-    expect(screen.getByText('Perfil da decisão')).toBeTruthy();
+    expect(screen.queryByText('Como quer começar?')).toBeNull();
+    expect(screen.getByText('Qual cenário quer comparar?')).toBeTruthy();
+    expect(screen.getByText('Personalizar a leitura')).toBeTruthy();
   });
 
   it('guides the decision profile in wizard steps', async () => {
@@ -168,8 +172,9 @@ describe('InvestmentsWorkspace', () => {
 
     renderWorkspace();
 
-    await user.click(screen.getByRole('tab', { name: '2. Cenário' }));
+    await user.click(screen.getByRole('button', { name: 'Continuar' }));
 
+    await user.click(screen.getByText('Personalizar a leitura'));
     expect(screen.getByText('1. Objetivo')).toBeTruthy();
     expect(screen.queryByText('Marcação a mercado')).toBeNull();
 
@@ -185,13 +190,13 @@ describe('InvestmentsWorkspace', () => {
 
     renderWorkspace();
 
-    const manualModeCard = screen.getByText('Quero montar manualmente').closest('button');
+    const manualModeCard = screen.getByText('Montar manualmente').closest('button');
     expect(manualModeCard).toBeTruthy();
 
     await user.click(manualModeCard!);
 
-    expect(await screen.findByText('Você está montando a comparação manualmente')).toBeTruthy();
-    expect(screen.getByText('Voltar para estudos prontos')).toBeTruthy();
+    expect(await screen.findByText('Modo manual')).toBeTruthy();
+    expect(screen.getAllByText('Usar estudo pronto').length).toBeGreaterThan(0);
     expect(screen.queryByText('Volatilidade alta para comparar com renda fixa.')).toBeNull();
   });
 
@@ -201,23 +206,20 @@ describe('InvestmentsWorkspace', () => {
 
     renderWorkspace();
 
-    await user.click(screen.getByRole('tab', { name: /3\. Revisão/i }));
+    await user.click(screen.getByRole('button', { name: 'Continuar' }));
+    await user.click(screen.getByRole('button', { name: 'Continuar' }));
 
     expect(screen.getByText('Estudo ativo: IPCA+ vs CDI (vídeo)')).toBeTruthy();
-    expect(screen.getByText('O que está entrando agora na comparação')).toBeTruthy();
+    expect(screen.getByText('Alternativas selecionadas')).toBeTruthy();
     expect(screen.getByText('Quer manter o roteiro ou personalizar?')).toBeTruthy();
   });
 
-  it('shows the results on a separate internal tab', async () => {
-    const user = userEvent.setup();
+  it('restores the results view from a shareable URL', () => {
     useInvestmentsComparisonMock.mockReturnValue(buildHookState());
 
-    renderWorkspace();
-
-    await user.click(screen.getByRole('tab', { name: 'Resultado' }));
-
-    expect(screen.getByText('Resultado em uma aba separada')).toBeTruthy();
-    expect(screen.queryByText('1. Escolha como quer começar')).toBeNull();
+    renderWorkspace('/comparar?visao=resultado');
+    expect(screen.getByText('Resultado da comparação')).toBeTruthy();
+    expect(screen.queryByText('Como quer começar?')).toBeNull();
     expect(screen.getByText('Escolha um objetivo, confirme os ativos e rode a comparação.')).toBeTruthy();
   });
 });

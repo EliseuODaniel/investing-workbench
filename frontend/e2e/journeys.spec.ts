@@ -109,12 +109,12 @@ test('Comparar: preset, cenário, revisão e resultado formam uma jornada comple
   await page.goto('/comparar');
   await expect(page.getByRole('button', { name: /Brasil versus exterior/ })).toBeVisible();
   await page.getByRole('button', { name: 'Continuar' }).click();
-  await expect(page.getByText('2. Defina o dinheiro e o periodo')).toBeVisible();
+  await expect(page.getByText('Qual cenário quer comparar?')).toBeVisible();
   await page.getByRole('button', { name: 'Continuar' }).click();
-  await expect(page.getByText('3. Revise quem entra na comparacao')).toBeVisible();
+  await expect(page.getByText('Tudo certo para comparar?')).toBeVisible();
   await page.getByRole('button', { name: 'Rodar estudo' }).click();
 
-  await expect(page.getByText('Resultado didático')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Resultado da comparação' })).toBeVisible();
   await expect(page.getByText('Melhor valor final')).toBeVisible();
   expect(receivedComparisonRequest).toMatchObject({
     asset_ids: ['BOVA11', 'IVVB11'],
@@ -168,7 +168,6 @@ test('Simular: seleciona estratégia, revisa parâmetros e enfileira o backtest'
   });
 
   await page.goto('/simular');
-  await page.getByRole('button', { name: 'Continuar para parâmetros' }).click();
   await page.getByRole('checkbox', { name: /Fixed Martingale/ }).check();
   await page.getByRole('button', { name: 'Próximo: Período e SELIC' }).click();
   await page.getByRole('button', { name: 'Próximo: Executar' }).click();

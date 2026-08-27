@@ -1,5 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import Tabs from './ui/Tabs';
+import { useSearchParams } from 'react-router-dom';
+import Button from './ui/Button';
+import { HelpTrigger } from './ui/Help';
+import JourneyStepper from './ui/JourneyStepper';
+import PageHeader from './ui/PageHeader';
 import InvestmentResultsPanel from './investments/InvestmentResultsPanel';
 import InvestmentSetupStartTab from './investments/InvestmentSetupStartTab';
 import InvestmentSetupScenarioTab from './investments/InvestmentSetupScenarioTab';
@@ -72,6 +76,7 @@ function presetFamily(
 }
 
 export default function InvestmentsWorkspace({ onError }: InvestmentsWorkspaceProps) {
+  const [searchParams, setSearchParams] = useSearchParams();
   const {
     catalog,
     comparison,
@@ -103,9 +108,27 @@ export default function InvestmentsWorkspace({ onError }: InvestmentsWorkspacePr
   const [entryMode, setEntryMode] = useState<InvestmentsEntryMode>('guided');
   const [isAssetEditorExpanded, setIsAssetEditorExpanded] = useState(false);
   const [workspaceTab, setWorkspaceTab] = useState<InvestmentsWorkspaceTab>(
-    comparison ? 'results' : 'setup'
+    searchParams.get('visao') === 'resultado' || comparison ? 'results' : 'setup'
   );
-  const [setupTab, setSetupTab] = useState<InvestmentSetupStep>('start');
+  const requestedStep = searchParams.get('etapa');
+  const [setupTab, setSetupTab] = useState<InvestmentSetupStep>(
+    requestedStep === 'cenario' ? 'scenario' : requestedStep === 'revisao' ? 'review' : 'start'
+  );
+
+  const changeSetupStep = (step: InvestmentSetupStep) => {
+    setSetupTab(step);
+    setWorkspaceTab('setup');
+    setSearchParams({ etapa: step === 'scenario' ? 'cenario' : step === 'review' ? 'revisao' : 'escolha' });
+  };
+
+  const changeWorkspaceTab = (tab: InvestmentsWorkspaceTab) => {
+    setWorkspaceTab(tab);
+    if (tab === 'results') {
+      setSearchParams({ visao: 'resultado' });
+    } else {
+      setSearchParams({ etapa: setupTab === 'scenario' ? 'cenario' : setupTab === 'review' ? 'revisao' : 'escolha' });
+    }
+  };
 
   const instrumentsByCategory = useMemo(() => {
     if (!catalog) {
@@ -270,79 +293,60 @@ export default function InvestmentsWorkspace({ onError }: InvestmentsWorkspacePr
   useEffect(() => {
     if (comparison) {
       setWorkspaceTab('results');
+      setSearchParams({ visao: 'resultado' }, { replace: true });
     }
-  }, [comparison]);
+  }, [comparison, setSearchParams]);
 
-  const workspaceTabs = [
-    { id: 'setup' as const, label: 'Montagem do estudo' },
-    {
-      id: 'results' as const,
-      label: 'Resultado',
-      badge: comparison ? comparison.results.length : undefined,
-    },
-  ];
-  const setupTabs = [
-    { id: 'start' as const, label: '1. Começo' },
-    { id: 'scenario' as const, label: '2. Cenário' },
-    {
-      id: 'review' as const,
-      label: '3. Revisão',
-      badge: request.asset_ids?.length ?? 0,
-    },
+  useEffect(() => {
+    if (searchParams.get('visao') === 'resultado') {
+      setWorkspaceTab('results');
+      return;
+    }
+    const step = searchParams.get('etapa');
+    setWorkspaceTab('setup');
+    setSetupTab(step === 'cenario' ? 'scenario' : step === 'revisao' ? 'review' : 'start');
+  }, [searchParams]);
+
+  const setupSteps = [
+    { id: 'start' as const, label: 'Escolher' },
+    { id: 'scenario' as const, label: 'Cenário' },
+    { id: 'review' as const, label: 'Revisar' },
   ];
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900/60">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <div className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-              Navegação interna da análise
-            </div>
-            <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">
-              Vamos experimentar um fluxo menos carregado: primeiro você monta o estudo em etapas,
-              depois abre o resultado em uma aba separada.
-            </p>
-          </div>
-          {comparison ? (
-            <button
-              type="button"
-              onClick={() => setWorkspaceTab('results')}
-              className="rounded-full border border-blue-300 bg-blue-50 px-4 py-2 text-sm font-medium text-blue-800 transition hover:border-blue-400 dark:border-blue-700 dark:bg-blue-950/30 dark:text-blue-200"
-            >
-              Abrir último resultado
-            </button>
-          ) : null}
-        </div>
-        <div className="mt-4">
-          <Tabs
-            tabs={workspaceTabs}
-            activeTab={workspaceTab}
-            onChange={setWorkspaceTab}
-            ariaLabel="Etapas de Investimentos"
-          />
-        </div>
-      </div>
+      <PageHeader
+        eyebrow={workspaceTab === 'results' ? 'Comparação concluída' : 'Comparar'}
+        title={workspaceTab === 'results' ? 'Resultado da comparação' : 'Compare investimentos'}
+        description={
+          workspaceTab === 'results'
+            ? undefined
+            : 'Escolha as alternativas, ajuste o cenário e confirme.'
+        }
+        actions={
+          <>
+            <HelpTrigger topic={workspaceTab === 'results' ? 'results' : 'comparison'} />
+            {workspaceTab === 'results' ? (
+              <Button variant="outline" onClick={() => changeWorkspaceTab('setup')}>
+                Alterar estudo
+              </Button>
+            ) : comparison ? (
+              <Button variant="outline" onClick={() => changeWorkspaceTab('results')}>
+                Ver resultado
+              </Button>
+            ) : null}
+          </>
+        }
+      />
 
       {workspaceTab === 'setup' ? (
         <>
-          <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900/60">
-            <div className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-              Montagem do estudo em etapas
-            </div>
-            <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">
-              Só a etapa ativa fica aberta. Assim a tela fica mais leve enquanto você define como
-              quer começar, ajusta o cenário e revisa a comparação.
-            </p>
-            <div className="mt-4">
-              <Tabs
-                tabs={setupTabs}
-                activeTab={setupTab}
-                onChange={setSetupTab}
-                ariaLabel="Montagem do estudo"
-              />
-            </div>
-          </div>
+          <JourneyStepper
+            steps={setupSteps}
+            activeStep={setupTab}
+            onChange={changeSetupStep}
+            ariaLabel="Etapas da comparação"
+          />
 
           <div className="grid gap-6">
             {setupTab === 'start' ? (
@@ -420,28 +424,7 @@ export default function InvestmentsWorkspace({ onError }: InvestmentsWorkspacePr
           </div>
         </>
       ) : (
-        <div className="space-y-6">
-          <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900/60">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <div className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-                  Resultado em uma aba separada
-                </div>
-                <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">
-                  A leitura do estudo fica isolada aqui para você não precisar olhar formulário,
-                  configuração e análise tudo ao mesmo tempo.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setWorkspaceTab('setup')}
-                className="rounded-full border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:border-gray-400 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300"
-              >
-                Voltar para montagem
-              </button>
-            </div>
-          </div>
-
+        <div>
           <InvestmentResultsPanel
             comparison={comparison}
             catalog={catalog}
@@ -457,7 +440,7 @@ export default function InvestmentsWorkspace({ onError }: InvestmentsWorkspacePr
           activeStep={setupTab}
           assetCount={request.asset_ids?.length ?? 0}
           isBusy={isComparing || isLoadingCatalog}
-          onStepChange={setSetupTab}
+          onStepChange={changeSetupStep}
           onRun={() => void compare()}
         />
       ) : null}

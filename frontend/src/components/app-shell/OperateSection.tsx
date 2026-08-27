@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState, type ComponentProps } from 'react';
+import { lazy, Suspense, type ComponentProps } from 'react';
 import BacktestForm from '../BacktestForm';
 import BacktestJobsPanel from '../BacktestJobsPanel';
 import BacktestResultsWorkspace from '../BacktestResultsWorkspace';
@@ -6,8 +6,9 @@ import DatasetManagerPanel from '../DatasetManagerPanel';
 import InitialWorkspaceState from '../InitialWorkspaceState';
 import LoadingSpinner from '../LoadingSpinner';
 import Tabs, { TabPanel } from '../ui/Tabs';
-import Button from '../ui/Button';
 import ErrorBanner from './ErrorBanner';
+import PageHeader from '../ui/PageHeader';
+import { HelpTrigger } from '../ui/Help';
 
 const StrategyCatalogPanel = lazy(() => import('../StrategyCatalogPanel'));
 
@@ -38,7 +39,6 @@ export default function OperateSection({
   workspaceState,
   error,
 }: OperateSectionProps) {
-  const [configurationStep, setConfigurationStep] = useState<'strategy' | 'parameters'>('strategy');
   const showJobsPanel =
     jobsPanelProps.jobs.some((job) => job.status !== 'completed') ||
     (jobsPanelProps.activeJob !== null && jobsPanelProps.activeJob.status !== 'completed');
@@ -51,14 +51,9 @@ export default function OperateSection({
       }`}
     >
       <div className={`space-y-4 ${hasOutput ? '' : 'mx-auto w-full max-w-4xl'}`}>
-        <div className="card">
-          <div className="mb-4">
-            <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Simular</h2>
-            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-              Primeiro escolha a configuração do estudo. Se precisar, troque a base de
-              dados sem sair do fluxo principal.
-            </p>
-          </div>
+        <div>
+          <PageHeader title="Simular estratégia" actions={<HelpTrigger topic="simulation" />} />
+          <div className="mt-5">
           <Tabs
             id="simulate-tabs"
             tabs={simulateTabs}
@@ -66,39 +61,22 @@ export default function OperateSection({
             onChange={onSimulateTabChange}
             ariaLabel="Seções de simulação"
           />
+          </div>
         </div>
 
         <TabPanel tabsId="simulate-tabs" tabId="configure" activeTab={simulateTab}>
-          <div className="space-y-4 pt-1">
-            <Tabs
-              id="simulation-steps"
-              tabs={[
-                { id: 'strategy', label: '1. Estratégia' },
-                { id: 'parameters', label: '2. Parâmetros' },
-              ]}
-              activeTab={configurationStep}
-              onChange={(tab) => setConfigurationStep(tab as 'strategy' | 'parameters')}
-              ariaLabel="Etapas da configuração do backtest"
-              variant="underline"
-            />
-            <TabPanel tabsId="simulation-steps" tabId="strategy" activeTab={configurationStep}>
-                <Suspense
-                  fallback={
-                    <section className="card text-sm text-gray-500 dark:text-gray-400">
-                      Carregando catálogo de estratégias...
-                    </section>
-                  }
-                >
+          <div className="space-y-4 pt-4">
+            <BacktestForm {...backtestFormProps} />
+            <details className="group rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900/60">
+              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-4 text-sm font-medium text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-gray-200">
+                Explorar estratégias <span className="text-xs font-normal text-gray-500">opcional</span>
+              </summary>
+              <div className="border-t border-gray-200 p-4 dark:border-gray-800">
+                <Suspense fallback={<div className="text-sm text-gray-500">Carregando estratégias...</div>}>
                   <StrategyCatalogPanel />
                 </Suspense>
-                <div className="flex justify-end">
-                  <Button onClick={() => setConfigurationStep('parameters')}>Continuar para parâmetros</Button>
-                </div>
-            </TabPanel>
-            <TabPanel tabsId="simulation-steps" tabId="parameters" activeTab={configurationStep}>
-                <Button variant="ghost" onClick={() => setConfigurationStep('strategy')}>Voltar para estratégias</Button>
-                <BacktestForm {...backtestFormProps} />
-            </TabPanel>
+              </div>
+            </details>
           </div>
         </TabPanel>
         <TabPanel tabsId="simulate-tabs" tabId="datasets" activeTab={simulateTab}>

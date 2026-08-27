@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import ConfigurationStep from './ConfigurationStep';
 
 describe('ConfigurationStep', () => {
-  it('shows strategy help and glossary for the selected preset', async () => {
+  it('keeps strategy help behind the information action', async () => {
     const user = userEvent.setup();
 
     render(
@@ -34,8 +34,6 @@ describe('ConfigurationStep', () => {
 
     await user.click(screen.getByRole('button', { name: 'Info sobre Simple Martingale' }));
     expect(screen.getByText(/Faz compras em camadas nas quedas/i)).toBeTruthy();
-
-    await user.click(screen.getByRole('button', { name: 'Abrir dicionário rápido' }));
-    expect(screen.getByText(/Escolha as estratégias com menos chute/i)).toBeTruthy();
+    expect(screen.queryByText(/Escolha as estratégias com menos chute/i)).toBeNull();
   });
 });

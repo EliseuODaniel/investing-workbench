@@ -97,16 +97,13 @@ export default function InvestmentSetupReviewTab({
 }: InvestmentSetupReviewTabProps) {
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900/60">
-        <div className="flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-gray-100">
-          <BarChart3 className="h-4 w-4 text-blue-600 dark:text-blue-300" />
-          3. Revise quem entra na comparacao
+      <section className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 dark:border-gray-800 dark:bg-gray-900/60">
+        <div>
+          <h3 className="flex items-center gap-2 text-lg font-semibold text-gray-950 dark:text-white">
+            <BarChart3 className="h-4 w-4 text-blue-600 dark:text-blue-300" aria-hidden="true" />
+            Tudo certo para comparar?
+          </h3>
         </div>
-        <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">
-          {entryMode === 'guided'
-            ? 'O estudo pronto já trouxe uma seleção inicial. Aqui você entende o que entrou e decide se quer manter o roteiro ou personalizar.'
-            : 'Como você escolheu montar manualmente, este é o passo em que define exatamente quem será comparado.'}
-        </p>
 
         <InvestmentReviewStatsPanel
           selectedAssetCount={selectedAssets.length}
@@ -116,13 +113,13 @@ export default function InvestmentSetupReviewTab({
         />
 
         {entryMode === 'guided' && selectedPreset ? (
-          <div className="mt-5 rounded-2xl border border-blue-200 bg-blue-50/70 p-4 dark:border-blue-900/50 dark:bg-blue-950/20">
+          <div className="mt-5 rounded-xl border border-blue-200 bg-blue-50/70 p-4 dark:border-blue-900/50 dark:bg-blue-950/20">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <div className="text-sm font-semibold text-blue-900 dark:text-blue-100">
                   Estudo ativo: {selectedPreset.label}
                 </div>
-                <p className="mt-2 text-sm leading-6 text-blue-900/90 dark:text-blue-100/90">
+                <p className="mt-1 text-sm leading-6 text-blue-900/90 dark:text-blue-100/90">
                   {selectedPreset.goal_label}
                 </p>
               </div>
@@ -149,14 +146,10 @@ export default function InvestmentSetupReviewTab({
           </div>
         ) : null}
 
-        <div className="mt-5 rounded-2xl border border-gray-200 bg-gray-50/60 p-4 dark:border-gray-800 dark:bg-gray-950/30">
+        <div className="mt-5">
           <div className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-            O que está entrando agora na comparação
+            Alternativas selecionadas
           </div>
-          <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">
-            Este bloco existe para tirar a ambiguidade: aqui você vê claramente quem está na disputa.
-            Em estudo pronto, isso é uma revisão. Em modo manual, isso é a montagem da seleção.
-          </p>
 
           {selectedAssets.length === 0 ? (
             <div className="mt-4 rounded-xl border border-dashed border-gray-300 px-4 py-6 text-sm text-gray-500 dark:border-gray-700 dark:text-gray-400">
@@ -169,7 +162,7 @@ export default function InvestmentSetupReviewTab({
                 instrument.source_kind === 'model_portfolio' ? (
                   <div
                     key={instrument.instrument_id}
-                    className="rounded-2xl border border-emerald-200 bg-white p-4 dark:border-emerald-900/50 dark:bg-gray-950/40"
+                    className="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 dark:border-emerald-900/50 dark:bg-emerald-950/10"
                   >
                     <div className="flex flex-wrap items-center gap-2">
                       <div className="text-sm font-semibold text-gray-900 dark:text-gray-100">
@@ -184,34 +177,24 @@ export default function InvestmentSetupReviewTab({
                         </span>
                       ) : null}
                     </div>
-                    <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">
-                      {instrument.description}
-                    </p>
-                    {instrument.implementation_note ? (
-                      <div className="mt-3 rounded-xl bg-gray-50 px-3 py-3 text-sm text-gray-700 dark:bg-gray-900/70 dark:text-gray-200">
-                        {instrument.implementation_note}
-                      </div>
-                    ) : null}
-                    <ProductProfileSummary instrument={instrument} />
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {instrument.components.map((component) => {
-                        const componentMeta = instrumentLookup.get(component.component_id);
-                        return (
-                          <span
-                            key={`${instrument.instrument_id}-${component.component_id}`}
-                            className="rounded-full border border-gray-200 bg-gray-50 px-3 py-1 text-xs text-gray-700 dark:border-gray-700 dark:bg-gray-900/60 dark:text-gray-200"
-                          >
-                            {componentMeta?.label ?? component.component_id}:{' '}
-                            {formatPercent(component.weight)}
+                    <details className="mt-3 text-sm text-gray-600 dark:text-gray-300">
+                      <summary className="cursor-pointer font-medium text-primary-700 dark:text-primary-300">Ver composição</summary>
+                      <p className="mt-2">{instrument.description}</p>
+                      {instrument.implementation_note ? <p className="mt-2">{instrument.implementation_note}</p> : null}
+                      <ProductProfileSummary instrument={instrument} />
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {instrument.components.map((component) => (
+                          <span key={`${instrument.instrument_id}-${component.component_id}`} className="rounded-full border border-gray-200 px-3 py-1 text-xs dark:border-gray-700">
+                            {instrumentLookup.get(component.component_id)?.label ?? component.component_id}: {formatPercent(component.weight)}
                           </span>
-                        );
-                      })}
-                    </div>
+                        ))}
+                      </div>
+                    </details>
                   </div>
                 ) : (
                   <div
                     key={instrument.instrument_id}
-                    className="rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-950/40"
+                    className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-950/40"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="text-sm font-semibold text-gray-900 dark:text-gray-100">
@@ -224,10 +207,11 @@ export default function InvestmentSetupReviewTab({
                     <div className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                       {instrument.risk_label} • {instrument.region_label}
                     </div>
-                    <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">
-                      {instrument.description}
-                    </p>
-                    <ProductProfileSummary instrument={instrument} />
+                    <details className="mt-3 text-sm text-gray-600 dark:text-gray-300">
+                      <summary className="cursor-pointer font-medium text-primary-700 dark:text-primary-300">Ver detalhes</summary>
+                      <p className="mt-2">{instrument.description}</p>
+                      <ProductProfileSummary instrument={instrument} />
+                    </details>
                   </div>
                 )
               )}
@@ -240,36 +224,30 @@ export default function InvestmentSetupReviewTab({
                 key={benchmark.benchmark_id}
                 className="rounded-full border border-emerald-300 bg-emerald-50 px-3 py-1 text-xs text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950/20 dark:text-emerald-200"
               >
-                benchmark: {benchmark.label}
+                referência: {benchmark.label}
               </span>
             ))}
           </div>
         </div>
 
         {entryMode === 'guided' ? (
-          <div className="mt-5 rounded-2xl border border-dashed border-gray-300 p-4 dark:border-gray-700">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <div className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-                  Quer manter o roteiro ou personalizar?
-                </div>
-                <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">
-                  Se o estudo já parece certo, você pode seguir direto. Se quiser trocar comparativos,
-                  abra o editor abaixo.
-                </p>
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-gray-300 p-4 dark:border-gray-700">
+            <div>
+              <div className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                Quer manter o roteiro ou personalizar?
               </div>
-              <button
-                type="button"
-                onClick={onToggleAssetEditor}
-                className={`rounded-full border px-4 py-2 text-sm font-medium transition ${
-                  isAssetEditorExpanded
-                    ? 'border-blue-300 bg-blue-50 text-blue-800 dark:border-blue-700 dark:bg-blue-950/30 dark:text-blue-200'
-                    : 'border-gray-300 bg-white text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300'
-                }`}
-              >
-                {isAssetEditorExpanded ? 'Fechar personalização' : 'Quero personalizar os comparativos'}
-              </button>
             </div>
+            <button
+              type="button"
+              onClick={onToggleAssetEditor}
+              className={`rounded-full border px-4 py-2 text-sm font-medium transition ${
+                isAssetEditorExpanded
+                  ? 'border-blue-300 bg-blue-50 text-blue-800 dark:border-blue-700 dark:bg-blue-950/30 dark:text-blue-200'
+                  : 'border-gray-300 bg-white text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300'
+              }`}
+            >
+              {isAssetEditorExpanded ? 'Fechar personalização' : 'Quero personalizar os comparativos'}
+            </button>
           </div>
         ) : null}
 
@@ -321,21 +299,17 @@ export default function InvestmentSetupReviewTab({
             ))}
           </div>
         ) : null}
-      </div>
+      </section>
 
-      <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900/60">
+      <section className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 dark:border-gray-800 dark:bg-gray-900/60">
         <div className="flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-gray-100">
           <Wallet className="h-4 w-4 text-blue-600 dark:text-blue-300" />
-          Benchmarks e carteira pessoal
+          Referências
         </div>
-        <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">
-          Depois de definir quem entra na disputa, você decide quais referências deixam a leitura mais
-          justa e se quer incluir uma carteira própria.
-        </p>
 
         <div className="mt-5">
           <div className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-            Benchmarks sempre visíveis
+            Referências de comparação
           </div>
           <div className="mt-3 flex flex-wrap gap-3">
             {catalog?.benchmark_options.map((benchmark) => {
@@ -358,16 +332,16 @@ export default function InvestmentSetupReviewTab({
           </div>
         </div>
 
-        <div className="mt-6 rounded-2xl border border-dashed border-gray-300 p-4 dark:border-gray-700">
+        <details className="group mt-6 rounded-xl border border-dashed border-gray-300 dark:border-gray-700">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-4 text-sm font-medium text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-gray-200">
+            Comparar uma carteira própria <span className="text-xs font-normal text-gray-500">opcional</span>
+          </summary>
+          <div className="border-t border-gray-200 p-4 dark:border-gray-700">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <div className="text-sm font-semibold text-gray-900 dark:text-gray-100">
                 Carteira pessoal (opcional)
               </div>
-              <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">
-                Use os ativos simples já selecionados para comparar uma alocação sua contra ativos
-                avulsos e carteiras guiadas.
-              </p>
             </div>
                 <button
                   type="button"
@@ -541,7 +515,8 @@ export default function InvestmentSetupReviewTab({
               </div>
             </div>
           ) : null}
-        </div>
+          </div>
+        </details>
 
         {(request.asset_ids ?? []).length === 0 && (
           <div className="mt-6">
@@ -562,18 +537,7 @@ export default function InvestmentSetupReviewTab({
             </>
           )}
         </div>
-      </div>
-
-      <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900/60">
-        <div className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-          Metodologia em linguagem simples
-        </div>
-        <ul className="mt-3 space-y-2 text-sm leading-6 text-gray-600 dark:text-gray-300">
-          {catalog?.notes.map((note) => (
-            <li key={note}>- {note}</li>
-          ))}
-        </ul>
-      </div>
+      </section>
     </div>
   );
 }

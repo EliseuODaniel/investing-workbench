@@ -1,20 +1,13 @@
-import { useMemo } from 'react';
 import { AlertTriangle, ShieldAlert } from 'lucide-react';
-import InteractiveSeriesChart from '../charts/InteractiveSeriesChart';
-import { buildMonteCarloReturnChart } from '../../lib/advancedCharts';
 import { formatCurrency, formatPercent } from '../../lib/utils';
 import { MonteCarloSummaryPanelProps } from './types';
+import MonteCarloIntervalChart from './MonteCarloIntervalChart';
 
 export default function MonteCarloSummaryPanel({
   activeResults,
   selectedManifest,
   isLoadingSelected,
 }: MonteCarloSummaryPanelProps) {
-  const monteCarloChart = useMemo(
-    () => buildMonteCarloReturnChart(activeResults),
-    [activeResults]
-  );
-
   return (
     <div className="rounded-lg border border-gray-200 dark:border-gray-700 p-4">
       <div className="flex items-center mb-3">
@@ -30,19 +23,7 @@ export default function MonteCarloSummaryPanel({
         </p>
       ) : (
         <div className="space-y-4">
-          {monteCarloChart && (
-            <InteractiveSeriesChart
-              title="Leitura visual da robustez"
-              description="Compare o retorno real com a mediana e a faixa pessimista/otimista das simulações. Clique na legenda para destacar uma série."
-              data={monteCarloChart.data}
-              xKey="label"
-              series={monteCarloChart.series}
-              yTickFormatter={(value) => formatPercent(value)}
-              tooltipValueFormatter={(value) => formatPercent(value)}
-              emptyText="Sem dados suficientes para gerar o gráfico Monte Carlo."
-              heightClassName="h-[18rem]"
-            />
-          )}
+          <MonteCarloIntervalChart summaries={activeResults.strategy_summaries} />
 
           <div className="grid grid-cols-2 gap-3 text-sm">
             <div>

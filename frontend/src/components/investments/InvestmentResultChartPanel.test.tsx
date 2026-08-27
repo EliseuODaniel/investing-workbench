@@ -21,6 +21,14 @@ vi.mock('../charts/InteractiveSeriesChart', () => ({
   ),
 }));
 
+vi.mock('./InvestmentRiskReturnChart', () => ({
+  default: () => <div>Gráfico de risco testado</div>,
+}));
+
+vi.mock('./InvestmentDrawdownChart', () => ({
+  default: () => <div>Gráfico de quedas testado</div>,
+}));
+
 const nominalChart = {
   series: [{ id: 'WEGE3', label: 'WEGE3', color: '#2563eb' }],
   points: [{ date: '2024-01-01', WEGE3: 12000 }],
@@ -43,6 +51,7 @@ describe('InvestmentResultChartPanel', () => {
       <InvestmentResultChartPanel
         chart={nominalChart}
         realChart={realChart}
+        results={[]}
         chartMode="real"
         onChartModeChange={onChartModeChange}
       />
@@ -54,5 +63,11 @@ describe('InvestmentResultChartPanel', () => {
     await user.click(screen.getByRole('button', { name: 'Visao nominal' }));
 
     expect(onChartModeChange).toHaveBeenCalledWith('nominal');
+
+    await user.click(screen.getByRole('tab', { name: 'Risco × retorno' }));
+    expect(screen.getByText('Gráfico de risco testado')).toBeTruthy();
+
+    await user.click(screen.getByRole('tab', { name: 'Quedas' }));
+    expect(screen.getByText('Gráfico de quedas testado')).toBeTruthy();
   });
 });

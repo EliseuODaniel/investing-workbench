@@ -475,8 +475,9 @@ export default function AllocationWorkspace({ onError }: AllocationWorkspaceProp
                           onClick={() => removeRow(row.id)}
                           className="inline-flex items-center rounded-md border border-gray-200 px-3 py-2 text-sm text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
                           disabled={rows.length === 1}
+                          aria-label={`Remover ${row.asset || 'ativo'}`}
                         >
-                          <Trash2 className="h-4 w-4" />
+                          <Trash2 className="h-4 w-4" aria-hidden="true" />
                         </button>
                       </td>
                     </tr>

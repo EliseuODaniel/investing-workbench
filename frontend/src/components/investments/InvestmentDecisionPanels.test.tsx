@@ -75,7 +75,7 @@ describe('investment decision panels', () => {
 
     expect(screen.getByText('Como decidir em renda fixa')).toBeTruthy();
     expect(screen.getByText('IDkA IPCA 2A')).toBeTruthy();
-    expect(screen.getByText(/6\.10%/)).toBeTruthy();
+    expect(screen.getByText(/6,10%/)).toBeTruthy();
   });
 
   it('shows product realism dimensions and methodology queue', () => {
@@ -330,7 +330,7 @@ describe('investment decision panels', () => {
 
     expect(screen.getByText('Equivalencia liquida em renda fixa de varejo')).toBeTruthy();
     expect(screen.getByText('CDB equivalente')).toBeTruthy();
-    expect(screen.getByText(/108\.00% do CDI/)).toBeTruthy();
+    expect(screen.getByText(/108,00% do CDI/)).toBeTruthy();
     expect(screen.getByText('Próximas comparações')).toBeTruthy();
   });
 
@@ -903,7 +903,7 @@ describe('investment decision panels', () => {
       />
     );
 
-    expect(screen.getByText('Resultado didático')).toBeTruthy();
+    expect(screen.queryByText('Resultado didático')).toBeNull();
     expect(screen.getByText('Escolha um objetivo, confirme os ativos e rode a comparação.')).toBeTruthy();
   });
 

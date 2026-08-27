@@ -7,6 +7,6 @@ describe('utils', () => {
   });
 
   it('formats percentages with two decimals by default', () => {
-    expect(formatPercent(0.1234)).toBe('12.34%');
+    expect(formatPercent(0.1234)).toBe('12,34%');
   });
 });

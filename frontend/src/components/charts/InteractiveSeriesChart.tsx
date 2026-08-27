@@ -18,6 +18,8 @@ import {
   pickNearestTooltipPayload,
   type ChartTooltipEntry,
 } from '../../lib/chartTooltip';
+import ChartFrame from './ChartFrame';
+import type { HelpTopicKey } from '../../content/helpTopics';
 
 export interface InteractiveSeriesDefinition {
   id: string;
@@ -77,6 +79,7 @@ interface InteractiveSeriesChartProps {
   heightClassName?: string;
   enableDateFilter?: boolean;
   rebaseOnDateFilter?: boolean;
+  helpTopic?: HelpTopicKey;
 }
 
 function toNumber(value: unknown): number | null {
@@ -103,7 +106,7 @@ export function InteractiveSeriesTooltipContent({
         : String(label);
 
   return (
-    <div className="rounded-xl border border-slate-700/40 bg-slate-950/95 px-4 py-3 shadow-xl">
+    <div role="status" aria-live="polite" className="rounded-xl border border-slate-700/40 bg-slate-950/95 px-4 py-3 shadow-xl">
       <div className="text-sm font-medium text-slate-300">{renderedLabel}</div>
       <div className="mt-3 space-y-2">
         {payload.map((entry) => {
@@ -158,6 +161,7 @@ export default function InteractiveSeriesChart({
   heightClassName = 'h-[24rem]',
   enableDateFilter = false,
   rebaseOnDateFilter = false,
+  helpTopic,
 }: InteractiveSeriesChartProps) {
   const dateRange = useChartDateRange(data, xKey);
   const filteredChartData = enableDateFilter ? dateRange.filteredData : data;
@@ -203,15 +207,59 @@ export default function InteractiveSeriesChart({
   }
 
   return (
-    <div className="rounded-2xl border border-gray-200 px-4 py-4 dark:border-gray-800">
-      <div className="flex flex-col gap-2">
-        <h4 className="text-sm font-semibold text-gray-900 dark:text-gray-100">{title}</h4>
-        <p className="text-sm text-gray-500 dark:text-gray-400">{description}</p>
-      </div>
-
-      <div className={`mt-4 ${heightClassName}`}>
+    <ChartFrame
+      title={title}
+      subtitle={description}
+      topic={helpTopic}
+      dataTable={
+        <table className="min-w-full text-left text-xs">
+          <thead>
+            <tr className="border-b border-gray-200 dark:border-gray-700">
+              <th scope="col" className="px-2 py-2 font-semibold">Data</th>
+              {availableSeries.map((item) => <th key={item.id} scope="col" className="px-2 py-2 font-semibold">{item.label}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {chartData.slice(-60).map((row, index) => (
+              <tr key={`${String(row[xKey])}-${index}`} className="border-b border-gray-100 dark:border-gray-800">
+                <th scope="row" className="whitespace-nowrap px-2 py-2 font-medium">{tooltipLabelFormatter ? tooltipLabelFormatter(row[xKey] as string | number) : String(row[xKey])}</th>
+                {availableSeries.map((item) => {
+                  const value = toNumber(row[item.id]);
+                  return <td key={item.id} className="whitespace-nowrap px-2 py-2">{value === null ? '—' : tooltipValueFormatter ? tooltipValueFormatter(value, item) : value}</td>;
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      }
+      footer={
+        <>
+          {enableDateFilter && dateRange.hasDateRange ? (
+            <ChartDateRangeControls
+              startDate={dateRange.startDate}
+              endDate={dateRange.endDate}
+              minDate={dateRange.minDate ?? dateRange.startDate}
+              maxDate={dateRange.maxDate ?? dateRange.endDate}
+              startIndex={dateRange.startIndex}
+              endIndex={dateRange.endIndex}
+              maxIndex={dateRange.maxIndex}
+              onStartIndexChange={dateRange.setStartIndex}
+              onEndIndexChange={dateRange.setEndIndex}
+              onReset={dateRange.resetRange}
+            />
+          ) : null}
+          <SeriesLegendButtons
+            items={availableSeries.map((item) => ({ id: item.id, label: item.label, color: item.color }))}
+            activeSeriesId={activeSeriesId}
+            hiddenSeriesIds={hiddenSeriesIds}
+            onToggle={toggleSeries}
+          />
+        </>
+      }
+    >
+      <div className={heightClassName}>
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={chartData}>
+          <LineChart data={chartData} title={title} desc={description}>
             <CartesianGrid strokeDasharray="3 3" stroke="#334155" opacity={0.2} />
             <XAxis
               dataKey={xKey}
@@ -276,32 +324,6 @@ export default function InteractiveSeriesChart({
           Todas as curvas foram ocultadas. Clique na legenda para trazer alguma de volta ao gráfico.
         </div>
       ) : null}
-
-      {enableDateFilter && dateRange.hasDateRange ? (
-        <ChartDateRangeControls
-          startDate={dateRange.startDate}
-          endDate={dateRange.endDate}
-          minDate={dateRange.minDate ?? dateRange.startDate}
-          maxDate={dateRange.maxDate ?? dateRange.endDate}
-          startIndex={dateRange.startIndex}
-          endIndex={dateRange.endIndex}
-          maxIndex={dateRange.maxIndex}
-          onStartIndexChange={dateRange.setStartIndex}
-          onEndIndexChange={dateRange.setEndIndex}
-          onReset={dateRange.resetRange}
-        />
-      ) : null}
-
-      <SeriesLegendButtons
-        items={availableSeries.map((item) => ({
-          id: item.id,
-          label: item.label,
-          color: item.color,
-        }))}
-        activeSeriesId={activeSeriesId}
-        hiddenSeriesIds={hiddenSeriesIds}
-        onToggle={toggleSeries}
-      />
-    </div>
+    </ChartFrame>
   );
 }

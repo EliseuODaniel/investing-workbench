@@ -37,9 +37,6 @@ export default function AppHeader() {
             <h1 className="truncate text-xl font-semibold tracking-tight text-gray-950 dark:text-white sm:text-2xl">
               Investing Workbench
             </h1>
-            <p className="hidden truncate text-sm text-gray-500 dark:text-gray-400 sm:block">
-              Compare, simule e valide decisões com premissas explícitas.
-            </p>
           </div>
         </div>
       </div>

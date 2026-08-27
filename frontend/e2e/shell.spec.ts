@@ -47,7 +47,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('offers stable, shareable routes for every primary task', async ({ page }) => {
-  await expect(page.getByRole('heading', { name: 'O que você quer analisar agora?' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'O que você quer fazer?' })).toBeVisible();
 
   const routes = [
     ['Comparar', '/comparar'],
@@ -67,10 +67,15 @@ test('serves a primary deep link directly from the production build', async ({ p
   await page.goto('/resultados');
 
   await expect(page).toHaveURL(/\/resultados$/);
-  await expect(page.getByRole('heading', { name: 'Resultados e historico' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Resultados', exact: true })).toBeVisible();
 });
 
-test('home shell has no automatically detectable WCAG A/AA violations', async ({ page }) => {
-  const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
-  expect(results.violations).toEqual([]);
+test('primary routes have no automatically detectable WCAG A/AA violations', async ({ page }) => {
+  for (const path of ['/', '/comparar', '/simular', '/resultados', '/laboratorio']) {
+    await page.goto(path);
+    const results = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .analyze();
+    expect(results.violations, `violações em ${path}`).toEqual([]);
+  }
 });

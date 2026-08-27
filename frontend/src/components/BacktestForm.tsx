@@ -64,11 +64,8 @@ export default function BacktestForm({
       <div className="mb-6">
         <h2 className="text-xl font-semibold flex items-center">
           <Settings className="h-5 w-5 mr-2" />
-          Configurar Backtest
+          Configurar simulação
         </h2>
-        <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-          Configure em 3 passos simples a sua simulação de estratégias
-        </p>
       </div>
 
       <BacktestFormStepIndicator currentStep={currentStep} />

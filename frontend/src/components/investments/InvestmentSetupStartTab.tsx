@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import {
   ChevronDown,
   Coins,
@@ -10,7 +9,6 @@ import {
   SlidersHorizontal,
   Wallet,
 } from 'lucide-react';
-import { pathForAdvancedTool } from '../../app/navigation';
 import type { InvestmentPresetPayload, InvestmentCatalogPayload } from '../../types/api';
 import { formatDate } from '../../lib/utils';
 import InvestmentMarketExplorerPanel from './InvestmentMarketExplorerPanel';
@@ -62,7 +60,6 @@ export default function InvestmentSetupStartTab({
   onClearManualSelection,
   onReturnToGuided,
 }: InvestmentSetupStartTabProps) {
-  const navigate = useNavigate();
   const [showAllPresets, setShowAllPresets] = useState(false);
   const [presetQuery, setPresetQuery] = useState('');
   const allPresets = useMemo(
@@ -79,57 +76,26 @@ export default function InvestmentSetupStartTab({
         )
       : allPresets;
     if (showAllPresets || normalizedQuery) return filtered;
-    const recommended = filtered.slice(0, 4);
+    const recommended = filtered.slice(0, 3);
     const selected = filtered.find((preset) => preset.preset_id === selectedPresetId);
     return selected && !recommended.includes(selected) ? [...recommended, selected] : recommended;
   }, [allPresets, presetQuery, selectedPresetId, showAllPresets]);
 
   return (
-    <div className="space-y-6">
-      <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/20 dark:text-amber-100">
-        <span>
-          Ferramentas pessoais (metas, carteira, calculadoras) foram movidas para{' '}
-        </span>
-        <button
-          type="button"
-          className="font-semibold underline underline-offset-2 hover:text-amber-700 dark:hover:text-amber-200"
-          onClick={() => navigate(pathForAdvancedTool('organizer'))}
-        >
-          Avançado → Organizador pessoal
-        </button>
-        <span>.</span>
-      </div>
-
-      <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900/60">
-        <div className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-600 dark:text-blue-300">
-          Novo fluxo principal
+    <div className="space-y-5">
+      <section className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 dark:border-gray-800 dark:bg-gray-900/60">
+        <div>
+          <h3 className="flex items-center gap-2 text-lg font-semibold text-gray-950 dark:text-white">
+            <Landmark className="h-4 w-4 text-blue-600 dark:text-blue-300" aria-hidden="true" />
+            Como quer começar?
+          </h3>
         </div>
-        <h3 className="mt-2 text-2xl font-semibold text-gray-900 dark:text-gray-100">
-          Compare investimentos usando a mesma régua.
-        </h3>
-        <p className="mt-3 text-sm leading-7 text-gray-600 dark:text-gray-300">
-          Comece pela pergunta que importa:{' '}
-          <strong>“se eu tivesse colocado meu dinheiro aqui, quanto ele teria virado?”</strong>. A
-          comparação usa o mesmo capital, período e aportes para todas as alternativas.
-        </p>
-      </div>
-
-      <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900/60">
-        <div className="flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-gray-100">
-          <Landmark className="h-4 w-4 text-blue-600 dark:text-blue-300" />
-          1. Escolha como quer começar
-        </div>
-        <p className="mt-2 text-sm leading-6 text-gray-600 dark:text-gray-300">
-          A principal diferença desta aba é esta: você pode começar por um <strong>estudo pronto</strong>
-          , que já traz uma pergunta e uma seleção inicial de comparativos, ou pode{' '}
-          <strong>montar do seu jeito</strong>.
-        </p>
 
         <div className="mt-4 grid gap-3 md:grid-cols-2">
           <button
             type="button"
             onClick={onChooseGuided}
-            className={`rounded-2xl border p-4 text-left transition ${
+            className={`min-h-16 rounded-xl border p-4 text-left transition ${
               entryMode === 'guided'
                 ? 'border-blue-300 bg-blue-50 dark:border-blue-700 dark:bg-blue-950/30'
                 : 'border-gray-200 bg-gray-50 hover:border-gray-300 dark:border-gray-800 dark:bg-gray-950/40 dark:hover:border-gray-700'
@@ -137,18 +103,15 @@ export default function InvestmentSetupStartTab({
           >
             <div className="flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-gray-100">
               <ListChecks className="h-4 w-4 text-blue-600 dark:text-blue-300" />
-              Quero um estudo pronto
+              Usar estudo pronto
             </div>
-            <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">
-              Melhor para começar rápido. O sistema já sugere quem comparar, qual período faz sentido e,
-              em alguns casos, quais benchmarks usar.
-            </p>
+            <div className="mt-1 text-xs text-gray-600 dark:text-gray-400">Mais simples</div>
           </button>
 
           <button
             type="button"
             onClick={onChooseManual}
-            className={`rounded-2xl border p-4 text-left transition ${
+            className={`min-h-16 rounded-xl border p-4 text-left transition ${
               entryMode === 'manual'
                 ? 'border-blue-300 bg-blue-50 dark:border-blue-700 dark:bg-blue-950/30'
                 : 'border-gray-200 bg-gray-50 hover:border-gray-300 dark:border-gray-800 dark:bg-gray-950/40 dark:hover:border-gray-700'
@@ -156,12 +119,9 @@ export default function InvestmentSetupStartTab({
           >
             <div className="flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-gray-100">
               <SlidersHorizontal className="h-4 w-4 text-blue-600 dark:text-blue-300" />
-              Quero montar manualmente
+              Montar manualmente
             </div>
-            <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">
-              Melhor para quem já sabe os ativos que quer colocar lado a lado ou quer sair do roteiro
-              sugerido e construir a comparação do zero.
-            </p>
+            <div className="mt-1 text-xs text-gray-500 dark:text-gray-400">Escolha livre</div>
           </button>
         </div>
 
@@ -170,11 +130,8 @@ export default function InvestmentSetupStartTab({
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <div className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-                  Estudos recomendados
+                  Escolha um estudo
                 </div>
-                <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                  Escolha uma pergunta pronta; você poderá ajustar os ativos depois.
-                </p>
               </div>
               {(showAllPresets || presetQuery) && (
                 <label className="relative block sm:w-72">
@@ -199,7 +156,7 @@ export default function InvestmentSetupStartTab({
                         key={preset.preset_id}
                         type="button"
                         onClick={() => onApplyPreset(preset.preset_id)}
-                        className={`rounded-2xl border p-4 text-left transition ${
+                        className={`rounded-xl border p-4 text-left transition ${
                           active
                             ? 'border-blue-300 bg-blue-50 dark:border-blue-700 dark:bg-blue-950/30'
                             : 'border-gray-200 bg-gray-50 hover:border-gray-300 dark:border-gray-800 dark:bg-gray-950/40 dark:hover:border-gray-700'
@@ -209,13 +166,10 @@ export default function InvestmentSetupStartTab({
                           {objectiveIcon(preset.preset_id)}
                           {preset.label}
                         </div>
-                        <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">
-                          {preset.description}
-                        </p>
-                        <div className="mt-3 text-xs text-gray-500 dark:text-gray-400">
+                        <div className="mt-2 text-sm leading-5 text-gray-600 dark:text-gray-300">
                           {preset.goal_label}
                         </div>
-                        <div className="mt-3 flex flex-wrap gap-2 text-xs text-gray-500 dark:text-gray-400">
+                        <div className="mt-3 flex flex-wrap gap-2 text-xs text-gray-500 dark:text-gray-400" aria-label="Resumo do estudo">
                           <span className="rounded-full border border-gray-300 px-2 py-1 dark:border-gray-700">
                             {preset.asset_ids.length} comparativos
                           </span>
@@ -226,7 +180,8 @@ export default function InvestmentSetupStartTab({
                           ) : null}
                           {preset.default_benchmark_ids?.length ? (
                             <span className="rounded-full border border-gray-300 px-2 py-1 dark:border-gray-700">
-                              {preset.default_benchmark_ids.length} benchmark(s)
+                              {preset.default_benchmark_ids.length}{' '}
+                              {preset.default_benchmark_ids.length === 1 ? 'referência' : 'referências'}
                             </span>
                           ) : null}
                         </div>
@@ -241,7 +196,7 @@ export default function InvestmentSetupStartTab({
               </p>
             ) : null}
 
-            {allPresets.length > 4 && !presetQuery ? (
+            {allPresets.length > 3 && !presetQuery ? (
               <button
                 type="button"
                 onClick={() => setShowAllPresets((current) => !current)}
@@ -259,12 +214,8 @@ export default function InvestmentSetupStartTab({
         ) : (
           <div className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 dark:border-emerald-900/50 dark:bg-emerald-950/20">
             <div className="text-sm font-semibold text-emerald-900 dark:text-emerald-100">
-              Você está montando a comparação manualmente
+              Modo manual
             </div>
-            <p className="mt-2 text-sm leading-6 text-emerald-900/90 dark:text-emerald-100/90">
-              Agora o fluxo fica assim: primeiro você define o dinheiro e o período. Depois, à direita,
-              escolhe exatamente quem entra na comparação.
-            </p>
             <div className="mt-4 flex flex-wrap gap-3">
               <button
                 type="button"
@@ -278,12 +229,12 @@ export default function InvestmentSetupStartTab({
                 onClick={onReturnToGuided}
                 className="rounded-full border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:border-gray-400 dark:border-gray-700 dark:bg-gray-950 dark:text-gray-200"
               >
-                Voltar para estudos prontos
+                Usar estudo pronto
               </button>
             </div>
           </div>
         )}
-      </div>
+      </section>
 
       {marketExplorer ? (
         <details className="group rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900/60">

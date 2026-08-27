@@ -83,8 +83,8 @@ export function useAppShellState({
   );
 
   const simulateTabs = [
-    { id: 'configure' as const, label: 'Backtest guiado' },
-    { id: 'datasets' as const, label: 'Bases de dados' },
+    { id: 'configure' as const, label: 'Simulação' },
+    { id: 'datasets' as const, label: 'Dados' },
   ];
 
   const resultsTabs = [

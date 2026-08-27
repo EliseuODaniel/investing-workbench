@@ -25,12 +25,10 @@ import type { ReactNode } from 'react';
 
 function ResultGroup({
   title,
-  description,
   children,
   open = false,
 }: {
   title: string;
-  description: string;
   children: ReactNode;
   open?: boolean;
 }) {
@@ -43,7 +41,6 @@ function ResultGroup({
         <div className="flex items-center justify-between gap-4">
           <div>
             <h3 className="text-sm font-semibold text-gray-950 dark:text-gray-100">{title}</h3>
-            <p className="mt-1 text-xs leading-5 text-gray-600 dark:text-gray-300">{description}</p>
           </div>
           <span aria-hidden="true" className="text-gray-500 transition group-open:rotate-180">⌄</span>
         </div>
@@ -72,15 +69,7 @@ export default function InvestmentResultsPanel({
     comparison?.results.filter((row) => row.component_breakdown.length > 0) ?? [];
 
   return (
-    <section className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900/60">
-      <div className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-        Resultado didático
-      </div>
-      <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">
-        O objetivo aqui não é adivinhar o futuro. É mostrar, com um fluxo de aportes consistente,
-        qual alternativa teria rendido mais, sofrido menos e preservado melhor o poder de compra.
-      </p>
-
+    <section>
       {!comparison ? (
         <div className="mt-5 rounded-2xl border border-dashed border-gray-300 px-4 py-10 text-sm text-gray-500 dark:border-gray-700 dark:text-gray-400">
           {isLoadingCatalog
@@ -88,33 +77,34 @@ export default function InvestmentResultsPanel({
             : 'Escolha um objetivo, confirme os ativos e rode a comparação.'}
         </div>
       ) : (
-        <div className="mt-6 space-y-6">
+        <div className="space-y-4">
           <ResultGroup
             open
-            title="Resumo e decisão"
-            description="Principais conclusões, qualidade do estudo e impacto na carteira."
+            title="Resumo"
           >
             <InvestmentHighlightsPanel highlights={comparison.highlights} resultCount={comparison.results.length} />
-            <InvestmentStudyQualityPanel quality={comparison.study_quality} />
-            <InvestmentResultStoriesPanel stories={comparison.result_stories} />
-            <PortfolioObjectiveSummaryPanel summary={comparison.portfolio_objective_summary} />
             <InvestmentComparisonSummaryPanel comparison={comparison} />
-            <InvestmentPortfolioContributionPanel portfolioResults={portfolioResults} />
           </ResultGroup>
 
           <ResultGroup
-            title="Mercado e gráficos"
-            description="Rankings, filtros e evolução histórica das alternativas."
+            open
+            title="Gráficos"
           >
+            <InvestmentResultChartPanel chart={comparison.chart} realChart={comparison.real_chart} results={comparison.results} chartMode={chartMode} onChartModeChange={onChartModeChange} />
+          </ResultGroup>
+
+          <ResultGroup
+            title="Entender o resultado"
+          >
+            <InvestmentResultStoriesPanel stories={comparison.result_stories} />
+            <InvestmentStudyQualityPanel quality={comparison.study_quality} />
+            <PortfolioObjectiveSummaryPanel summary={comparison.portfolio_objective_summary} />
+            <InvestmentPortfolioContributionPanel portfolioResults={portfolioResults} />
             <InvestmentMarketRankingsPanel rankings={comparison.market_rankings} />
             <InvestmentMarketScreenersPanel screeners={comparison.market_screeners} />
-            <InvestmentResultChartPanel chart={comparison.chart} realChart={comparison.real_chart} chartMode={chartMode} onChartModeChange={onChartModeChange} />
           </ResultGroup>
 
-          <ResultGroup
-            title="Planejamento e renda fixa"
-            description="Equivalências, ciclo da carteira e guias para decisões de renda fixa."
-          >
+          <ResultGroup title="Planejamento e renda fixa">
             <RetailFixedIncomeEquivalencePanel equivalence={comparison.retail_fixed_income_equivalence} />
             <InvestmentPortfolioLifecyclePanel lifecycle={comparison.portfolio_lifecycle} />
             <FixedIncomeDecisionGuidePanel guide={comparison.fixed_income_decision_guide} />
@@ -123,7 +113,6 @@ export default function InvestmentResultsPanel({
 
           <ResultGroup
             title="Metodologia e fontes"
-            description="Premissas, realismo dos produtos, estado do cache e notas técnicas."
           >
             <InvestmentMethodologyPanel guide={comparison.methodology_guide} />
             <InvestmentProductRealismPanel realism={comparison.product_realism} />
