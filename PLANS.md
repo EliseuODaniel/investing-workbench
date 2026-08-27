@@ -1,6 +1,6 @@
 # Active Plans
 
-Last updated: `2026-08-27T09:30:00-03:00`
+Last updated: `2026-08-27T09:53:45-03:00`
 
 ## Current Cycle: SOTA Product Simplification
 
@@ -21,10 +21,11 @@ Last updated: `2026-08-27T09:30:00-03:00`
 
 ## Highest-Value Next Work
 
-1. Migrate remaining server-backed feature hooks to the shared TanStack Query cache as those features are edited.
+1. Migrate the next stateful server hooks (`useRunComparison`, async jobs and feature catalogs) when those flows are edited, preserving their ordering and polling contracts.
 2. Move remaining raw controls to the shared UI/form contracts and keep schema validation at user/API boundaries.
-3. Expand deterministic Playwright journeys from the shell to comparison and backtest completion using controlled fixtures.
-4. Preserve the validation baseline: lint, complete Vitest suite, TypeScript production build, Playwright desktop/mobile and WCAG audit.
+3. Add visual-regression baselines only for stable flagship screens; keep behavior assertions as the primary browser gate.
+4. Document and test the unknown-route rewrite in the chosen production host when an external deployment target is selected.
+5. Preserve the validation baseline: lint, complete Vitest suite, TypeScript production build, Playwright desktop/mobile and WCAG audit.
 
 ## Implemented In The 2026-08-27 SOTA Slice
 
@@ -39,6 +40,9 @@ Last updated: `2026-08-27T09:30:00-03:00`
 - Laboratory selector replacing ten competing launcher cards while retaining direct tool URLs.
 - ARIA-linked tabs/panels, 44 px actions, reduced-motion support and explicit core-form labels.
 - Playwright coverage for routes on desktop/mobile plus automated WCAG A/AA checks with axe.
+- Deterministic Playwright journeys for comparison through result, backtest submission and two-run result comparison.
+- Production-build deep-link verification through `vite preview`, with Chromium E2E promoted to a required CI job and failure artifacts retained.
+- Cancellation-aware TanStack Query ownership for configs and research workspaces, replacing manual fetch effects and refresh-token state.
 - Full delivery detail and architectural boundaries: `docs/SOTA_PRODUCT_REFACTOR_PLAN.md`.
 
 ## Recently Implemented In This Cycle

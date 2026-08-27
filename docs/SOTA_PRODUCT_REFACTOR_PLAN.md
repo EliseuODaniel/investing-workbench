@@ -47,7 +47,7 @@ validation or browser accessibility tests.
 | Result history | repeated tall cards | TanStack Table desktop view plus mobile action cards |
 | Laboratory | ten equal launcher cards | one labeled tool selector and stable tool routes |
 | Accessibility | partial tab semantics | linked tab/panel IDs, skip link, labels, target size and reduced motion |
-| Browser validation | DOM-level tests only | Playwright desktop/mobile journeys and axe WCAG audit |
+| Browser validation | DOM-level tests only | Playwright desktop/mobile journeys, production deep links and axe WCAG audit in CI |
 
 ## Delivered Product Flow
 
@@ -65,7 +65,8 @@ the laboratory instead of occupying the first viewport.
 
 ## State And Failure Model
 
-- Query keys are stable (`system-status`, `runs`) and stale data is retained
+- Query keys are stable (`system-status`, `runs`, `configs`,
+  `research-workspaces`) and stale data is retained
   when a background status refresh fails.
 - Requests receive the browser abort signal where migrated, preventing stale
   responses after unmount/navigation.
@@ -87,8 +88,11 @@ npm run e2e
 ```
 
 `validate` runs ESLint, the complete sequential Vitest suite, TypeScript and a
-production Vite build. `e2e` covers desktop and mobile Chromium, stable primary
-routes and WCAG A/AA rules on the application shell.
+production Vite build. `e2e` serves that production build and covers desktop
+and mobile Chromium, direct deep links, the complete comparison setup, backtest
+submission, two-run result comparison and WCAG A/AA rules on the application
+shell. GitHub Actions installs only Chromium, uses one CI worker and retains the
+HTML report plus failure diagnostics.
 
 ## Incremental Adoption Boundary
 
@@ -99,7 +103,9 @@ raw controls should move to the shared form/UI family. This keeps quantitative
 behavior reviewable and avoids a high-risk big-bang rewrite of roughly 39k
 frontend lines.
 
-Future work should expand deterministic browser fixtures through a complete
-comparison and backtest, then add visual-regression baselines only for stable
-screens. New plugins, desktop packaging and a React major upgrade remain out
-of scope until a concrete product need justifies them.
+Future work should migrate the next server-backed hooks only when their feature
+is edited, then add visual-regression baselines only for stable screens. The
+chosen production host must eventually receive an explicit SPA fallback rule;
+the current gate proves unknown-route fallback in the built Vite preview. New
+plugins, desktop packaging and a React major upgrade remain out of scope until
+a concrete product need justifies them.

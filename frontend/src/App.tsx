@@ -29,7 +29,6 @@ function sectionFallback(message: string) {
 
 function App() {
   const [error, setError] = useState<string | null>(null);
-  const [researchWorkspaceRefreshToken, setResearchWorkspaceRefreshToken] = useState(0);
   const {
     configs,
     selectedConfig,
@@ -50,7 +49,7 @@ function App() {
     workspaces: savedResearchWorkspaces,
     isLoading: isLoadingResearchWorkspaces,
     refresh: refreshResearchWorkspaces,
-  } = useResearchWorkspaces(setError, researchWorkspaceRefreshToken);
+  } = useResearchWorkspaces(setError);
   const appShell = useAppShellState({
     runsCount: runs.length,
     selectedRunCount: selectedRunIds.length,
@@ -258,9 +257,7 @@ function App() {
               onLoadRun={handleLoadRunAndNavigate}
               workspaceToOpen={appShell.workspaceToOpen}
               onWorkspaceOpened={appShell.clearWorkspaceToOpen}
-              onWorkspaceSaved={() =>
-                setResearchWorkspaceRefreshToken((current) => current + 1)
-              }
+              onWorkspaceSaved={() => void refreshResearchWorkspaces()}
             />
           </Suspense>
         )}

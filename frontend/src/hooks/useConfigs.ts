@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useEffect, useRef, useState } from 'react';
 import { apiClient } from '../lib/api';
 import { BacktestRequest, ConfigInfo } from '../types/api';
 
@@ -10,34 +11,61 @@ function getToday(): string {
 }
 
 export function useConfigs(onError?: (message: string) => void) {
-  const [configs, setConfigs] = useState<ConfigInfo[]>([]);
   const [selectedConfig, setSelectedConfig] = useState<ConfigInfo | null>(null);
   const [backtestRequest, setBacktestRequest] = useState<BacktestRequest>({});
+  const initializedRef = useRef(false);
+  const configsQuery = useQuery({
+    queryKey: ['configs'],
+    queryFn: ({ signal }) => apiClient.getConfigs(signal),
+    staleTime: 5 * 60_000,
+  });
 
   useEffect(() => {
-    async function loadConfigs() {
-      try {
-        const configsData = await apiClient.getConfigs();
-        setConfigs(configsData);
+    if (configsQuery.isError) {
+      console.error('Failed to load configs:', configsQuery.error);
+      onError?.('Não foi possível carregar os arquivos de configuração.');
+    }
+  }, [configsQuery.error, configsQuery.isError, onError]);
 
-        if (configsData.length > 0) {
-          const defaultConfig = configsData[0];
-          setSelectedConfig(defaultConfig);
-          setBacktestRequest({
-            config_path: defaultConfig.path,
-            start_date: DEFAULT_START_DATE,
-            end_date: getToday(),
-            initial_capital: DEFAULT_INITIAL_CAPITAL,
-          });
-        }
-      } catch (error) {
-        console.error('Failed to load configs:', error);
-        onError?.('Não foi possível carregar os arquivos de configuração.');
+  useEffect(() => {
+    const configsData = configsQuery.data;
+    if (!configsData) return;
+    if (configsData.length === 0) {
+      if (selectedConfig !== null) {
+        setSelectedConfig(null);
+        setBacktestRequest((current) => ({
+          ...current,
+          config_path: undefined,
+          strategies: [],
+        }));
       }
+      return;
     }
 
-    loadConfigs();
-  }, [onError]);
+    const defaultConfig = configsData[0];
+    if (!initializedRef.current) {
+      initializedRef.current = true;
+      setSelectedConfig(defaultConfig);
+      setBacktestRequest({
+        config_path: defaultConfig.path,
+        start_date: DEFAULT_START_DATE,
+        end_date: getToday(),
+        initial_capital: DEFAULT_INITIAL_CAPITAL,
+      });
+      return;
+    }
+
+    const nextConfig =
+      configsData.find((config) => config.name === selectedConfig?.name) ?? defaultConfig;
+    setSelectedConfig(nextConfig);
+    if (nextConfig.name !== selectedConfig?.name) {
+      setBacktestRequest((current) => ({
+        ...current,
+        config_path: nextConfig.path,
+        strategies: [],
+      }));
+    }
+  }, [configsQuery.data, selectedConfig]);
 
   const handleConfigChange = (config: ConfigInfo) => {
     setSelectedConfig(config);
@@ -56,7 +84,7 @@ export function useConfigs(onError?: (message: string) => void) {
   };
 
   return {
-    configs,
+    configs: configsQuery.data ?? [],
     selectedConfig,
     backtestRequest,
     handleConfigChange,

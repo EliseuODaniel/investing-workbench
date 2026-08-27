@@ -214,6 +214,7 @@ cd frontend && npm run build
 - The frontend dependency stack is hardened, the production build is clean, and `npm audit` is currently at `0 vulnerabilities`.
 - Frontend scripts now pin the supported runtime to Node 22.x through `frontend/.nvmrc`, `frontend/.node-version`, and `package.json` engines.
 - The frontend CI job now uses the same pinned Node 22.x runtime as the local developer workflow, so `npm run validate` matches GitHub Actions behavior.
+- CI also serves the built frontend and runs Playwright in desktop/mobile Chromium against deterministic Compare, Simulate and Results journeys; the HTML report and failure diagnostics are retained as workflow artifacts.
 - The CLI now includes `python -m src runs-list`, `python -m src runs-show --run-id <id>`, `python -m src runs-config --run-id <id>`, and `python -m src runs-export-csv --run-id <id> --strategy "<name>"`.
 - The CLI now includes `python -m src backtest-jobs-list`, `python -m src backtest-jobs-show --job-id <id>`, and `python -m src backtest-jobs-worker --once|--poll-interval <seconds>`.
 - Optimization planning is available with `python -m src optimize-plan --config configs/test.yaml --strategies "Simple Martingale" --space-file configs/optimization_simple_martingale.yaml`.

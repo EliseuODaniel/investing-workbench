@@ -63,6 +63,13 @@ test('offers stable, shareable routes for every primary task', async ({ page }) 
   }
 });
 
+test('serves a primary deep link directly from the production build', async ({ page }) => {
+  await page.goto('/resultados');
+
+  await expect(page).toHaveURL(/\/resultados$/);
+  await expect(page.getByRole('heading', { name: 'Resultados e historico' })).toBeVisible();
+});
+
 test('home shell has no automatically detectable WCAG A/AA violations', async ({ page }) => {
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(results.violations).toEqual([]);

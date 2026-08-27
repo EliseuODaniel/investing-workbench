@@ -1,6 +1,6 @@
 # Codex Handoff
 
-Last updated: `2026-08-27T09:30:00-03:00`
+Last updated: `2026-08-27T09:53:45-03:00`
 
 ## Read This First
 
@@ -36,15 +36,20 @@ If a future Codex session needs to continue from where this session stopped, rea
 
 - Primary navigation now uses stable routes (`/comparar`, `/simular`,
   `/resultados`, `/laboratorio/...`) instead of component-local shell state.
-- `AppProviders` owns BrowserRouter and TanStack Query; system status and run
-  history use cancellation-aware cached queries.
+- `AppProviders` owns BrowserRouter and TanStack Query; system status, run
+  history, configs and research workspaces use cancellation-aware cached queries.
 - The browser has one `/api` contract, with Vite proxying the local backend.
 - Home, header, comparison presets, simulation layout, run history and the
   laboratory launcher were simplified around one task/action at a time.
 - Tabs expose linked ARIA tabpanels, the shell has skip navigation and reduced
   motion, and core backtest fields have explicit label relationships.
-- Playwright now verifies shareable routes in desktop/mobile Chromium and runs
-  axe WCAG A/AA checks. See `docs/SOTA_PRODUCT_REFACTOR_PLAN.md`.
+- Playwright now serves the production build and verifies shareable/deep routes,
+  the Compare-to-result flow, backtest submission and persisted-run comparison
+  in desktop/mobile Chromium; axe checks the shell against WCAG A/AA.
+- GitHub Actions runs Playwright as a separate one-worker Chromium gate and
+  uploads its HTML report and failure diagnostics. External production hosting
+  still needs an explicit unknown-route-to-`index.html` rewrite once selected.
+  See `docs/SOTA_PRODUCT_REFACTOR_PLAN.md`.
 
 ### Six-Phase Frontend Refactor
 

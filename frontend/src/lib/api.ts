@@ -89,8 +89,8 @@ const api = axios.create({
 });
 
 export const apiClient = {
-  getConfigs: async (): Promise<ConfigInfo[]> => {
-    const response = await api.get('/configs');
+  getConfigs: async (signal?: AbortSignal): Promise<ConfigInfo[]> => {
+    const response = await api.get('/configs', { signal });
     return response.data;
   },
 
@@ -370,8 +370,8 @@ export const apiClient = {
     return response.data;
   },
 
-  listResearchWorkspaces: async (): Promise<ResearchWorkspacePayload[]> => {
-    const response = await api.get('/research-workspaces');
+  listResearchWorkspaces: async (signal?: AbortSignal): Promise<ResearchWorkspacePayload[]> => {
+    const response = await api.get('/research-workspaces', { signal });
     return response.data;
   },
 

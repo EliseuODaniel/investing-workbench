@@ -1,34 +1,25 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useEffect } from 'react';
 import { apiClient } from '../lib/api';
-import { ResearchWorkspacePayload } from '../types/api';
 
-export function useResearchWorkspaces(
-  onError: (message: string | null) => void,
-  refreshToken: number = 0
-) {
-  const [workspaces, setWorkspaces] = useState<ResearchWorkspacePayload[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
-
-  const refresh = useCallback(async () => {
-    setIsLoading(true);
-    try {
-      const response = await apiClient.listResearchWorkspaces();
-      setWorkspaces(response);
-      onError(null);
-    } catch {
-      onError('Não foi possível carregar os estudos de pesquisa.');
-    } finally {
-      setIsLoading(false);
-    }
-  }, [onError]);
+export function useResearchWorkspaces(onError: (message: string | null) => void) {
+  const workspacesQuery = useQuery({
+    queryKey: ['research-workspaces'],
+    queryFn: ({ signal }) => apiClient.listResearchWorkspaces(signal),
+    staleTime: 30_000,
+  });
 
   useEffect(() => {
-    refresh();
-  }, [refresh, refreshToken]);
+    if (workspacesQuery.isSuccess) {
+      onError(null);
+    } else if (workspacesQuery.isError) {
+      onError('Não foi possível carregar os estudos de pesquisa.');
+    }
+  }, [onError, workspacesQuery.isError, workspacesQuery.isSuccess]);
 
   return {
-    workspaces,
-    isLoading,
-    refresh,
+    workspaces: workspacesQuery.data ?? [],
+    isLoading: workspacesQuery.isFetching,
+    refresh: workspacesQuery.refetch,
   };
 }
