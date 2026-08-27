@@ -131,6 +131,8 @@ class RunBacktestService:
             "run_id": run_id,
             "artifact_dir": str(self.runs_repository.base_dir / run_id),
             "data_fingerprint": data_profile["data_fingerprint"],
+            "methodology_version": "causal-execution-v2",
+            "execution_policy": "next_open_for_close_signals_and_gap_aware_limits",
         }
         self._emit_progress(
             progress_callback,

@@ -77,6 +77,28 @@ class OptimizationExecutionService:
                     )
                 )
 
+        completed = [result for result in trial_results if result.status == "completed"]
+        trial_count = len(completed)
+        for result in completed:
+            raw_confidence = float(result.metrics.get("probabilistic_sharpe_ratio", 0.5))
+            raw_pvalue = max(0.0, min(1.0, 1.0 - raw_confidence))
+            result.metrics["optimization_trial_count"] = trial_count
+            result.metrics["multiple_testing_adjusted_sharpe_confidence"] = 1.0 - min(
+                1.0, raw_pvalue * max(trial_count, 1)
+            )
+
+        warnings = list(plan.warnings)
+        if trial_count > 1:
+            best_adjusted_confidence = max(
+                float(result.metrics.get("multiple_testing_adjusted_sharpe_confidence", 0.0))
+                for result in completed
+            )
+            if best_adjusted_confidence < 0.95:
+                warnings.append(
+                    "No trial reached 95% Sharpe confidence after Bonferroni multiple-testing "
+                    "adjustment; treat the ranking as exploratory."
+                )
+
         execution_result = OptimizationExecutionResult(
             optimization_id=optimization_id,
             created_at=datetime.now(UTC),
@@ -88,7 +110,7 @@ class OptimizationExecutionService:
             strategy_names=plan.strategy_names,
             trial_count=plan.trial_count,
             truncated=plan.truncated,
-            warnings=plan.warnings,
+            warnings=warnings,
             results=trial_results,
         )
         self.repository.persist_execution(execution_result)

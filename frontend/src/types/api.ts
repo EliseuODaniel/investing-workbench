@@ -1126,6 +1126,9 @@ export interface InvestmentStudyQualityPayload {
   title: string;
   status: string;
   status_label: string;
+  validation_scope?: string;
+  decision_grade?: boolean;
+  validation_caveat?: string;
   readiness_score: number;
   completed_checks: number;
   total_checks: number;
@@ -1989,6 +1992,10 @@ export interface StrategyMetrics {
   total_interest_earned: number;
   total_fees_paid?: number;
   total_dividends_received?: number;
+  return_observations?: number;
+  return_skewness?: number;
+  return_kurtosis?: number;
+  probabilistic_sharpe_ratio?: number;
   selic_rates_used?: SelicRateUsage[];
 }
 
@@ -2607,6 +2614,7 @@ export interface WalkForwardStrategySummary {
   avg_test_total_return: number;
   avg_test_sharpe_ratio: number;
   worst_test_drawdown: number;
+  selected_window_count?: number;
 }
 
 export interface WalkForwardWindowResult {
@@ -2618,6 +2626,7 @@ export interface WalkForwardWindowResult {
   test_end: string;
   train_metrics: Record<string, number>;
   test_metrics: Record<string, number>;
+  selected_on_train?: boolean;
 }
 
 export interface WalkForwardManifest {
@@ -2629,6 +2638,10 @@ export interface WalkForwardManifest {
   test_window_days: number;
   step_days: number;
   window_count: number;
+  validation_kind?: string;
+  selection_metric?: string;
+  warnings?: string[];
+  selected_strategy_summary?: Record<string, unknown>;
   strategy_summaries: WalkForwardStrategySummary[];
 }
 
@@ -2640,11 +2653,15 @@ export interface WalkForwardResultsPayload {
   test_window_days: number;
   step_days: number;
   window_count: number;
+  validation_kind?: string;
+  selection_metric?: string;
+  warnings?: string[];
+  selected_strategy_summary?: Record<string, unknown>;
   strategy_summaries: WalkForwardStrategySummary[];
   results: WalkForwardWindowResult[];
 }
 
-export type MonteCarloMethod = 'bootstrap' | 'shuffle';
+export type MonteCarloMethod = 'moving_block_bootstrap' | 'bootstrap' | 'shuffle';
 
 export interface MonteCarloRequestPayload {
   config_path?: string;
@@ -2653,6 +2670,7 @@ export interface MonteCarloRequestPayload {
   simulation_count: number;
   random_seed: number;
   method: MonteCarloMethod;
+  block_size?: number;
   ruin_threshold_pct: number;
 }
 
@@ -2661,6 +2679,7 @@ export interface MonteCarloStrategySummary {
   trade_count: number;
   simulation_count: number;
   method: MonteCarloMethod;
+  block_size?: number | null;
   actual_final_equity: number;
   actual_total_return: number;
   actual_max_drawdown: number;
@@ -2701,6 +2720,7 @@ export interface MonteCarloManifest {
   simulation_count: number;
   random_seed: number;
   method: MonteCarloMethod;
+  block_size?: number | null;
   ruin_threshold_pct: number;
   warnings: string[];
   strategy_summaries: MonteCarloStrategySummary[];
@@ -2714,6 +2734,7 @@ export interface MonteCarloResultsPayload {
   simulation_count: number;
   random_seed: number;
   method: MonteCarloMethod;
+  block_size?: number | null;
   ruin_threshold_pct: number;
   warnings: string[];
   strategy_summaries: MonteCarloStrategySummary[];

@@ -6,8 +6,12 @@ import pandas as pd
 import pytest
 
 from src.engine import BacktestEngine, Layer, State
+from src.strategies.breakout import BreakoutStrategy
 from src.strategies.dca_hybrid import DCAHybridStrategy
+from src.strategies.martingale_atr import MartingaleATRStrategy
 from src.strategies.martingale_fixed import MartingaleFixedStrategy
+from src.strategies.martingale_risk_cap import MartingaleRiskCapStrategy
+from src.strategies.martingale_trailing_tp import MartingaleTrailingTPStrategy
 
 
 def create_mock_engine(cash=30000.0):
@@ -16,6 +20,9 @@ def create_mock_engine(cash=30000.0):
     engine.state = State(cash=cash, max_equity=cash)
     engine.buy = Mock(return_value=True)
     engine.sell = Mock(return_value=True)
+    engine.quantity_for_buy_budget = Mock(side_effect=lambda price, budget: budget / price)
+    engine.buy_slippage = 0.0
+    engine.sell_slippage = 0.0
     return engine
 
 
@@ -236,6 +243,151 @@ class TestStrategyIntegration:
         # Should have both buy and sell trades (at least buys)
         total_calls = engine.buy.call_count + engine.sell.call_count
         assert total_calls > 0
+
+
+def test_breakout_uses_prior_bars_and_fills_at_next_open() -> None:
+    strategy = BreakoutStrategy(
+        lookback_period=3,
+        breakout_threshold=0.01,
+        position_size_pct=0.5,
+        min_cash_reserve=0.0,
+        slippage=0.0,
+    )
+    engine = BacktestEngine(initial_cash=10_000.0, close_positions_at_end=False)
+    index = pd.date_range("2024-01-01", periods=5, freq="D")
+    data = pd.DataFrame(
+        [
+            {"Open": 100.0, "High": 101.0, "Low": 99.0, "Close": 100.0, "Volume": 1000},
+            {"Open": 101.0, "High": 102.0, "Low": 100.0, "Close": 101.0, "Volume": 1000},
+            {"Open": 102.0, "High": 103.0, "Low": 101.0, "Close": 102.0, "Volume": 1000},
+            {"Open": 103.0, "High": 111.0, "Low": 102.0, "Close": 110.0, "Volume": 1000},
+            {"Open": 120.0, "High": 121.0, "Low": 119.0, "Close": 120.0, "Volume": 1000},
+        ],
+        index=index,
+    )
+
+    result = engine.run(data, strategy)
+
+    buys = result["trades"][result["trades"]["action"] == "BUY"]
+    assert len(buys) == 1
+    assert buys.iloc[0]["timestamp"] == index[4]
+    assert buys.iloc[0]["price"] == pytest.approx(120.0)
+
+
+def test_martingale_uses_conservative_single_event_when_both_limits_touch() -> None:
+    strategy = MartingaleFixedStrategy(
+        base_bet=100.0,
+        multiplier=1.0,
+        drop_step=0.10,
+        take_profit=0.15,
+        slippage=0.0,
+    )
+    engine = BacktestEngine(initial_cash=1_000.0, close_positions_at_end=False)
+    assert engine.buy(pd.Timestamp("2024-01-01"), 100.0, 1.0, layer_id=0)
+    row = pd.Series(
+        {"Open": 100.0, "High": 120.0, "Low": 80.0, "Close": 110.0, "Volume": 1000.0},
+        name=pd.Timestamp("2024-01-02"),
+    )
+
+    strategy.on_bar(row, engine)
+
+    assert [trade.action for trade in engine.state.trades] == ["BUY", "BUY"]
+    assert engine.state.trades[-1].price == pytest.approx(90.0)
+
+
+def test_atr_target_uses_prior_close_reference() -> None:
+    strategy = MartingaleATRStrategy(
+        base_bet=100.0,
+        atr_period=2,
+        atr_multiplier=2.0,
+        min_drop_step=0.0,
+        max_drop_step=0.5,
+        slippage=0.0,
+    )
+    strategy.current_atr = 10.0
+    strategy.price_history = [100.0]
+    engine = create_mock_engine(1_000.0)
+    engine.state.layers.append(
+        Layer(
+            entry_price=100.0,
+            quantity=1.0,
+            cost=100.0,
+            timestamp=pd.Timestamp("2024-01-01"),
+            layer_id=0,
+        )
+    )
+    row = pd.Series(
+        {"Open": 100.0, "High": 100.0, "Low": 85.0, "Close": 200.0, "Volume": 1_000.0},
+        name=pd.Timestamp("2024-01-02"),
+    )
+
+    strategy.on_bar(row, engine)
+
+    engine.buy.assert_not_called()
+
+
+def test_trailing_take_profit_activates_only_after_target_was_observed() -> None:
+    strategy = MartingaleTrailingTPStrategy(
+        base_bet=100.0,
+        multiplier=1.0,
+        drop_step=0.5,
+        take_profit=0.10,
+        trailing_percent=0.05,
+        slippage=0.0,
+    )
+    engine = BacktestEngine(initial_cash=1_000.0, close_positions_at_end=False)
+    data = pd.DataFrame(
+        [
+            {"Open": 100.0, "High": 102.0, "Low": 99.0, "Close": 101.0, "Volume": 1_000},
+            {"Open": 101.0, "High": 105.0, "Low": 90.0, "Close": 100.0, "Volume": 1_000},
+            {"Open": 105.0, "High": 112.0, "Low": 99.0, "Close": 111.0, "Volume": 1_000},
+            {"Open": 108.0, "High": 109.0, "Low": 106.0, "Close": 107.0, "Volume": 1_000},
+        ],
+        index=pd.date_range("2024-01-01", periods=4, freq="D"),
+    )
+
+    result = engine.run(data, strategy)
+
+    sells = result["trades"][result["trades"]["action"] == "SELL"]
+    assert len(sells) == 1
+    assert sells.iloc[0]["timestamp"] == data.index[3]
+    assert sells.iloc[0]["price"] == pytest.approx(108.0)
+
+
+def test_risk_cap_close_stop_waits_for_next_open() -> None:
+    strategy = MartingaleRiskCapStrategy(
+        base_bet=100.0,
+        multiplier=1.0,
+        drop_step=0.10,
+        stop_loss_pct=0.30,
+        slippage=0.0,
+    )
+    engine = create_mock_engine(1_000.0)
+    engine.state.layers.append(
+        Layer(
+            entry_price=100.0,
+            quantity=1.0,
+            cost=100.0,
+            timestamp=pd.Timestamp("2024-01-01"),
+            layer_id=0,
+        )
+    )
+    signal_bar = pd.Series(
+        {"Open": 100.0, "High": 100.0, "Low": 50.0, "Close": 50.0, "Volume": 1_000.0},
+        name=pd.Timestamp("2024-01-02"),
+    )
+    next_bar = pd.Series(
+        {"Open": 40.0, "High": 45.0, "Low": 35.0, "Close": 42.0, "Volume": 1_000.0},
+        name=pd.Timestamp("2024-01-03"),
+    )
+
+    strategy.on_bar(signal_bar, engine)
+    engine.sell.assert_not_called()
+    assert strategy.pending_emergency_stop is True
+
+    strategy.on_bar(next_bar, engine)
+    engine.sell.assert_called_once()
+    assert engine.sell.call_args.args[1] == pytest.approx(40.0)
 
 
 if __name__ == "__main__":

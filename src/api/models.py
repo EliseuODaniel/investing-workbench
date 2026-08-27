@@ -107,6 +107,10 @@ class StrategyMetrics(BaseModel):
     total_interest_earned: float = 0.0
     total_fees_paid: float = 0.0
     total_dividends_received: float = 0.0
+    return_observations: int = 0
+    return_skewness: float = 0.0
+    return_kurtosis: float = 3.0
+    probabilistic_sharpe_ratio: float = 0.5
     selic_rates_used: Optional[List[Dict[str, Any]]] = Field(
         None,
         description="SELIC rates used when real SELIC is enabled",
@@ -1096,8 +1100,13 @@ class MonteCarloRequestModel(BaseModel):
     simulation_count: int = Field(default=500, description="Number of Monte Carlo simulations")
     random_seed: int = Field(default=42, description="Random seed for deterministic sampling")
     method: str = Field(
-        default="bootstrap",
-        description="Monte Carlo sampling method: bootstrap or shuffle",
+        default="moving_block_bootstrap",
+        description=("Monte Carlo sampling method: moving_block_bootstrap, bootstrap or shuffle"),
+    )
+    block_size: Optional[int] = Field(
+        None,
+        gt=0,
+        description="Optional moving-block length; defaults to sqrt(closed trade count)",
     )
     ruin_threshold_pct: float = Field(
         default=0.30,

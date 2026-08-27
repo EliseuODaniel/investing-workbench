@@ -602,6 +602,21 @@ class BacktestCoreEngine:
             warnings.append(
                 "One or more sell orders were rejected because liquidity was insufficient."
             )
+        if (
+            self.fee_rate == 0
+            and self.fixed_fee == 0
+            and self.buy_slippage == 0
+            and self.sell_slippage == 0
+        ):
+            warnings.append(
+                "Central fees and slippage are zero; results may be optimistic unless the "
+                "strategy defines its own explicit execution costs."
+            )
+        if self.max_volume_participation is None:
+            warnings.append(
+                "No market-volume participation cap is configured; fills assume unlimited "
+                "liquidity at the modeled price."
+            )
         return warnings
 
     def _close_all_positions(self, timestamp: pd.Timestamp, price: float) -> None:

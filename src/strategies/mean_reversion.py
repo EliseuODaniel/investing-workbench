@@ -1,8 +1,9 @@
 """Mean Reversion Strategy - Trade based on price returning to mean/bands."""
 
+from typing import Any, Dict, Optional
+
 import pandas as pd
-import numpy as np
-from typing import Dict, Any, Optional
+
 from .base import BaseStrategy
 
 
@@ -25,7 +26,7 @@ class MeanReversionStrategy(BaseStrategy):
         position_size_pct: float = 0.3,  # Use 30% of available cash
         min_cash_reserve: float = 1000.0,
         max_positions: int = 3,  # Max concurrent reversion positions
-        slippage: float = 0.0005
+        slippage: float = 0.0005,
     ):
         """Initialize Mean Reversion strategy.
 
@@ -40,7 +41,9 @@ class MeanReversionStrategy(BaseStrategy):
             min_cash_reserve: Minimum cash to keep in reserve
             max_positions: Maximum concurrent positions
         """
-        super().__init__(f"Mean Reversion ({ma_period}d {'BB' if use_bollinger else 'MA'})", initial_capital)
+        super().__init__(
+            f"Mean Reversion ({ma_period}d {'BB' if use_bollinger else 'MA'})", initial_capital
+        )
         self.ma_period = ma_period
         self.use_bollinger = use_bollinger
         self.bb_std_dev = bb_std_dev
@@ -56,6 +59,8 @@ class MeanReversionStrategy(BaseStrategy):
         self.positions = []  # Track multiple reversion positions
         self.trade_count = 0
         self.indicators_history = []
+        self.pending_entry: Optional[Dict[str, Any]] = None
+        self.pending_exit_layers: set[int] = set()
 
     def on_bar(self, row: pd.Series, engine) -> None:
         """Process each bar for mean reversion logic.
@@ -65,7 +70,9 @@ class MeanReversionStrategy(BaseStrategy):
             engine: Backtest engine instance
         """
         current_date = row.name
+        current_open = float(row["Open"])
         current_price = float(row["Close"])
+        self._execute_pending_orders(current_date, current_open, engine)
 
         # Store price data
         self.price_history.append(current_price)
@@ -83,32 +90,32 @@ class MeanReversionStrategy(BaseStrategy):
             upper_band = sma + (self.bb_std_dev * std_dev)
             lower_band = sma - (self.bb_std_dev * std_dev)
             mean_level = lower_band  # Entry when below lower band
-            exit_level = sma  # Exit when returning to mean
         else:
             upper_band = sma * (1 + self.profit_target)  # Simple profit target
             lower_band = sma * (1 - self.entry_threshold)  # Entry threshold
             mean_level = sma
-            exit_level = upper_band
 
         # Store indicators for analysis
-        self.indicators_history.append({
-            "timestamp": current_date,
-            "price": current_price,
-            "sma": sma,
-            "std_dev": std_dev,
-            "upper_band": upper_band,
-            "lower_band": lower_band if self.use_bollinger else None
-        })
+        self.indicators_history.append(
+            {
+                "timestamp": current_date,
+                "price": current_price,
+                "sma": sma,
+                "std_dev": std_dev,
+                "upper_band": upper_band,
+                "lower_band": lower_band if self.use_bollinger else None,
+            }
+        )
 
         # Manage existing positions
-        self._check_exits(current_date, current_price, exit_level, engine)
+        self._check_exits(current_date, current_price, engine)
 
         # Check for new entry opportunities
         self._check_entries(current_date, current_price, lower_band, mean_level, engine)
 
     def _check_entries(self, timestamp, price, entry_level, mean_level, engine):
         """Check for new mean reversion entry opportunities."""
-        if len(self.positions) >= self.max_positions:
+        if self.pending_entry is not None or len(self.positions) >= self.max_positions:
             return
 
         # Check if we have enough cash
@@ -120,85 +127,111 @@ class MeanReversionStrategy(BaseStrategy):
         if price < entry_level:
             # Calculate how far below entry (stronger signal = bigger position)
             deviation_pct = (entry_level - price) / entry_level
-            position_boost = min(1.5, 1 + deviation_pct)  # Boost position size for strong deviations
+            position_boost = min(
+                1.5, 1 + deviation_pct
+            )  # Boost position size for strong deviations
 
-            cash_to_use = available_cash * self.position_size_pct * position_boost
-            exec_price = price * (1 + self.slippage)
-            quantity = cash_to_use / exec_price
+            self.pending_entry = {
+                "signal_date": timestamp,
+                "signal_price": price,
+                "entry_level": entry_level,
+                "mean_level": mean_level,
+                "position_boost": position_boost,
+                "deviation_pct": deviation_pct,
+            }
 
-            if quantity > 0:
-                # Execute buy
-                engine.buy(timestamp=timestamp, price=exec_price, quantity=quantity, layer_id=len(self.positions) + 1)
-
-                # Set profit target
-                if self.use_bollinger:
-                    profit_target_price = mean_level  # Exit at mean
-                else:
-                    profit_target_price = mean_level * (1 + self.profit_target)
-
-                # Track position
-                position = {
-                    "entry_price": exec_price,
-                    "quantity": quantity,
-                    "entry_date": timestamp,
-                    "profit_target": profit_target_price,
-                    "entry_level": entry_level,
-                    "mean_level": mean_level,
-                    "layer": len(self.positions) + 1
-                }
-                self.positions.append(position)
-                self.trade_count += 1
-
-                strategy_type = "Bollinger Bands" if self.use_bollinger else "Simple MA"
-                self.trades.append({
-                    "timestamp": timestamp,
-                    "action": "BUY",
-                    "price": exec_price,
-                    "quantity": quantity,
-                    "layer": position["layer"],
-                    "signal": "MEAN_REVERSION_BUY",
-                    "reason": f"{strategy_type} - Price {price:.2f} below entry {entry_level:.2f} (deviation: {deviation_pct:.2%}), Target: {profit_target_price:.2f}"
-                })
-
-    def _check_exits(self, timestamp, price, exit_level, engine):
+    def _check_exits(self, timestamp, price, engine):
         """Check for mean reversion exits."""
-        positions_to_remove = []
-
-        for i, position in enumerate(self.positions):
+        for position in self.positions:
             # Exit when price reaches mean or profit target
-            if price >= exit_level:
-                # Execute sell
-                exec_price = price * (1 - self.slippage)
-                engine.sell(
+            if price >= float(position["profit_target"]):
+                self.pending_exit_layers.add(int(position["layer"]))
+
+    def _execute_pending_orders(self, timestamp, open_price: float, engine) -> None:
+        """Fill completed-bar mean-reversion signals at the next open."""
+        if self.pending_exit_layers:
+            remaining_positions = []
+            for position in self.positions:
+                layer_id = int(position["layer"])
+                if layer_id not in self.pending_exit_layers:
+                    remaining_positions.append(position)
+                    continue
+                exec_price = self.execution_price(open_price, "sell", engine)
+                if not engine.sell(
                     timestamp=timestamp,
                     price=exec_price,
                     quantity=position["quantity"],
-                    layer_id=position["layer"]
-                )
-
-                # Calculate P&L
+                    layer_id=layer_id,
+                ):
+                    remaining_positions.append(position)
+                    continue
                 pnl = (exec_price - position["entry_price"]) * position["quantity"]
                 holding_days = (timestamp - position["entry_date"]).days
+                self.trades.append(
+                    {
+                        "timestamp": timestamp,
+                        "action": "SELL",
+                        "price": exec_price,
+                        "quantity": position["quantity"],
+                        "layer": layer_id,
+                        "pnl": pnl,
+                        "signal": "MEAN_REVERSION_SELL",
+                        "reason": (
+                            "Mean-reversion exit confirmed on the prior close and filled "
+                            f"at the next open after {holding_days} days"
+                        ),
+                    }
+                )
+            self.positions = remaining_positions
+            self.pending_exit_layers.clear()
 
-                # Calculate return to mean
-                return_to_mean_pct = (price - position["entry_level"]) / position["entry_level"]
-
-                self.trades.append({
-                    "timestamp": timestamp,
-                    "action": "SELL",
-                    "price": price,
-                    "quantity": position["quantity"],
-                    "layer": position["layer"],
-                    "pnl": pnl,
-                    "signal": "MEAN_REVERSION_SELL",
-                    "reason": f"Mean reversion exit: {price:.2f} (target: {position['profit_target']:.2f}), P&L: {pnl:.2f} after {holding_days} days, Return to mean: {return_to_mean_pct:.2%}"
-                })
-
-                positions_to_remove.append(i)
-
-        # Remove closed positions
-        for i in reversed(positions_to_remove):
-            self.positions.pop(i)
+        signal = self.pending_entry
+        self.pending_entry = None
+        if signal is None or len(self.positions) >= self.max_positions:
+            return
+        available_cash = max(engine.state.cash - self.min_cash_reserve, 0.0)
+        cash_to_use = available_cash * self.position_size_pct * signal["position_boost"]
+        exec_price = self.execution_price(open_price, "buy", engine)
+        quantity = engine.quantity_for_buy_budget(exec_price, cash_to_use)
+        layer_id = max((int(item["layer"]) for item in self.positions), default=0) + 1
+        if quantity <= 0 or not engine.buy(
+            timestamp=timestamp,
+            price=exec_price,
+            quantity=quantity,
+            layer_id=layer_id,
+        ):
+            return
+        profit_target_price = (
+            signal["mean_level"]
+            if self.use_bollinger
+            else signal["mean_level"] * (1 + self.profit_target)
+        )
+        position = {
+            "entry_price": exec_price,
+            "quantity": quantity,
+            "entry_date": timestamp,
+            "profit_target": profit_target_price,
+            "entry_level": signal["entry_level"],
+            "mean_level": signal["mean_level"],
+            "layer": layer_id,
+        }
+        self.positions.append(position)
+        self.trade_count += 1
+        strategy_type = "Bollinger Bands" if self.use_bollinger else "Simple MA"
+        self.trades.append(
+            {
+                "timestamp": timestamp,
+                "action": "BUY",
+                "price": exec_price,
+                "quantity": quantity,
+                "layer": layer_id,
+                "signal": "MEAN_REVERSION_BUY",
+                "reason": (
+                    f"{strategy_type} signal at {signal['signal_price']:.2f}; "
+                    "filled at the next open"
+                ),
+            }
+        )
 
     def get_signals(self, data: pd.DataFrame) -> Dict[str, Any]:
         """Get strategy signals for analysis.
@@ -210,14 +243,16 @@ class MeanReversionStrategy(BaseStrategy):
             Dictionary with analysis results
         """
         signals = {
-            "strategy_name": f"Mean Reversion ({self.ma_period}d {'BB' if self.use_bollinger else 'MA'})",
+            "strategy_name": (
+                f"Mean Reversion ({self.ma_period}d " f"{'BB' if self.use_bollinger else 'MA'})"
+            ),
             "signals": [],
             "active_positions": len(self.positions),
             "total_trades": self.trade_count,
             "current_sma": 0.0,
             "current_upper_band": 0.0,
             "current_lower_band": 0.0,
-            "price_history_length": len(self.price_history)
+            "price_history_length": len(self.price_history),
         }
 
         if len(self.indicators_history) > 0:
@@ -235,3 +270,5 @@ class MeanReversionStrategy(BaseStrategy):
         self.positions = []
         self.trade_count = 0
         self.indicators_history = []
+        self.pending_entry = None
+        self.pending_exit_layers = set()

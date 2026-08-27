@@ -87,6 +87,7 @@ class MonteCarloSimulationService:
             simulation_count=request.simulation_count,
             random_seed=request.random_seed,
             method=request.method,
+            block_size=request.block_size,
             ruin_threshold_pct=request.ruin_threshold_pct,
             results=strategy_results,
             warnings=warnings,
@@ -165,12 +166,14 @@ class MonteCarloSimulationService:
         rng = random.Random(request.random_seed + seed_offset)
         actual_stats = self._compute_path_stats(initial_capital, trade_pnls)
         simulations: list[MonteCarloSimulationSummary] = []
+        block_size = self._resolve_block_size(request.block_size, len(trade_pnls))
 
         for simulation_number in range(1, request.simulation_count + 1):
             sampled_trade_pnls = self._sample_trade_pnls(
                 trade_pnls=trade_pnls,
                 rng=rng,
                 method=request.method,
+                block_size=block_size,
             )
             stats = self._compute_path_stats(initial_capital, sampled_trade_pnls)
             simulations.append(
@@ -206,12 +209,20 @@ class MonteCarloSimulationService:
             ruin_probability=float(np.mean(min_equities <= ruin_floor)),
             worst_drawdown=float(np.min(max_drawdowns)),
         )
+        if len(trade_pnls) < 30:
+            warnings.append(
+                "Fewer than 30 closed trades are available; percentile and probability "
+                "estimates are statistically fragile."
+            )
 
         return MonteCarloStrategyResult(
             strategy_name=strategy_name,
             trade_count=len(trade_pnls),
             simulation_count=request.simulation_count,
             method=request.method,
+            block_size=(
+                block_size if request.method == MonteCarloMethod.MOVING_BLOCK_BOOTSTRAP else None
+            ),
             actual_final_equity=actual_stats["final_equity"],
             actual_total_return=actual_stats["total_return"],
             actual_max_drawdown=actual_stats["max_drawdown"],
@@ -238,13 +249,32 @@ class MonteCarloSimulationService:
         trade_pnls: list[float],
         rng: random.Random,
         method: MonteCarloMethod,
+        block_size: int,
     ) -> list[float]:
         if method == MonteCarloMethod.SHUFFLE:
             sampled = trade_pnls.copy()
             rng.shuffle(sampled)
             return sampled
 
+        if method == MonteCarloMethod.MOVING_BLOCK_BOOTSTRAP:
+            block_sampled: list[float] = []
+            observation_count = len(trade_pnls)
+            while len(block_sampled) < observation_count:
+                start = rng.randrange(observation_count)
+                block_sampled.extend(
+                    trade_pnls[(start + offset) % observation_count] for offset in range(block_size)
+                )
+            return block_sampled[:observation_count]
+
         return [trade_pnls[rng.randrange(len(trade_pnls))] for _ in trade_pnls]
+
+    def _resolve_block_size(self, requested: int | None, observation_count: int) -> int:
+        """Resolve a bounded block size for serial-dependence preservation."""
+        if observation_count <= 1:
+            return 1
+        if requested is not None:
+            return min(requested, observation_count)
+        return min(observation_count, max(2, int(round(observation_count**0.5))))
 
     def _compute_path_stats(
         self,

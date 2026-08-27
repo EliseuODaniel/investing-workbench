@@ -898,8 +898,13 @@ def _add_research_commands(subparsers: _ParserRegistry) -> None:
     montecarlo_run_parser.add_argument(
         "--method",
         choices=[method.value for method in MonteCarloMethod],
-        default=MonteCarloMethod.BOOTSTRAP.value,
-        help="Sampling method: bootstrap or shuffle",
+        default=MonteCarloMethod.MOVING_BLOCK_BOOTSTRAP.value,
+        help="Sampling method: moving_block_bootstrap, bootstrap or shuffle",
+    )
+    montecarlo_run_parser.add_argument(
+        "--block-size",
+        type=int,
+        help="Moving-block length (default: square root of closed trade count)",
     )
     montecarlo_run_parser.add_argument(
         "--ruin-threshold-pct",

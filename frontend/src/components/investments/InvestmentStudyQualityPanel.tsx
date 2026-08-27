@@ -28,6 +28,12 @@ export default function InvestmentStudyQualityPanel({
         </div>
       </div>
 
+      {quality.validation_caveat ? (
+        <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/20 dark:text-amber-100">
+          {quality.validation_caveat}
+        </p>
+      ) : null}
+
       <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
         {quality.checks.map((check) => (
           <article

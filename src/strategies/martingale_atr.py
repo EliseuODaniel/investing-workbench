@@ -1,8 +1,9 @@
 """ATR-based Martingale Strategy - Dynamic step sizing based on volatility."""
 
-import pandas as pd
-import numpy as np
 from typing import Optional
+
+import pandas as pd
+
 from .base import MartingaleStrategy
 
 
@@ -27,7 +28,7 @@ class MartingaleATRStrategy(MartingaleStrategy):
         atr_multiplier: float = 2.0,  # Multiplier for ATR-based drops
         min_drop_step: float = 0.05,  # Minimum drop step (5%)
         max_drop_step: float = 0.25,  # Maximum drop step (25%)
-        **kwargs
+        **kwargs,
     ):
         """Initialize ATR-based Martingale strategy.
 
@@ -43,7 +44,9 @@ class MartingaleATRStrategy(MartingaleStrategy):
             max_drop_step: Maximum allowed drop step
             **kwargs: Additional parameters
         """
-        super().__init__("ATR Martingale", base_bet, multiplier, drop_step, take_profit, max_layers, **kwargs)
+        super().__init__(
+            "ATR Martingale", base_bet, multiplier, drop_step, take_profit, max_layers, **kwargs
+        )
         self.atr_period = atr_period
         self.atr_multiplier = atr_multiplier
         self.min_drop_step = min_drop_step
@@ -53,8 +56,13 @@ class MartingaleATRStrategy(MartingaleStrategy):
         self.atr_history = []
         self.current_atr = 0.0
         self.last_buy_price: Optional[float] = None
+        self.price_history: list[float] = []
+        self.high_history: list[float] = []
+        self.low_history: list[float] = []
 
-    def calculate_atr(self, high_prices: pd.Series, low_prices: pd.Series, close_prices: pd.Series) -> float:
+    def calculate_atr(
+        self, high_prices: pd.Series, low_prices: pd.Series, close_prices: pd.Series
+    ) -> float:
         """Calculate Average True Range.
 
         Args:
@@ -128,59 +136,64 @@ class MartingaleATRStrategy(MartingaleStrategy):
             row: Current OHLCV bar
             engine: Backtest engine instance
         """
-        close_price = float(row["Close"])
+        open_price = float(row["Open"])
         high_price = float(row["High"])
         low_price = float(row["Low"])
         timestamp = row.name
 
-        # Store price history for ATR calculation
-        if not hasattr(self, 'price_history'):
-            self.price_history = []
-        if not hasattr(self, 'high_history'):
-            self.high_history = []
-        if not hasattr(self, 'low_history'):
-            self.low_history = []
+        try:
+            if not engine.state.layers:
+                self._execute_initial_buy(timestamp, open_price, engine)
+                return
 
+            last_layer = engine.state.layers[-1] if engine.state.layers else None
+            if last_layer is None:
+                return
+
+            # The ATR was calculated after the prior candle, so today's
+            # threshold is known before today's high/low can touch it.
+            if self.can_add_layer(engine):
+                reference_price = (
+                    self.price_history[-1] if self.price_history else last_layer.entry_price
+                )
+                target_buy_price = self.get_next_buy_price(last_layer.entry_price, reference_price)
+                if low_price <= target_buy_price:
+                    fill_price = self.limit_fill_price(
+                        side="buy", limit_price=target_buy_price, open_price=open_price
+                    )
+                    self._execute_layer_buy(timestamp, fill_price, engine)
+                    return
+
+            target_sell_price = self.get_target_sell_price(last_layer.entry_price)
+            if high_price >= target_sell_price:
+                fill_price = self.limit_fill_price(
+                    side="sell", limit_price=target_sell_price, open_price=open_price
+                )
+                self._execute_layer_sell(timestamp, fill_price, last_layer, engine)
+        finally:
+            self._update_atr(row)
+
+    def _update_atr(self, row: pd.Series) -> None:
+        """Incorporate one completed candle for the next bar's thresholds."""
+        close_price = float(row["Close"])
         self.price_history.append(close_price)
-        self.high_history.append(high_price)
-        self.low_history.append(low_price)
+        self.high_history.append(float(row["High"]))
+        self.low_history.append(float(row["Low"]))
 
-        # Calculate current ATR
-        if len(self.price_history) >= self.atr_period + 1:
-            prices_series = pd.Series(self.price_history)
-            highs_series = pd.Series(self.high_history)
-            lows_series = pd.Series(self.low_history)
-
-            self.current_atr = self.calculate_atr(highs_series, lows_series, prices_series)
-
-            # Store ATR for analysis
-            self.atr_history.append({
-                "timestamp": timestamp,
+        if len(self.price_history) < self.atr_period + 1:
+            return
+        prices_series = pd.Series(self.price_history)
+        highs_series = pd.Series(self.high_history)
+        lows_series = pd.Series(self.low_history)
+        self.current_atr = self.calculate_atr(highs_series, lows_series, prices_series)
+        self.atr_history.append(
+            {
+                "timestamp": row.name,
                 "atr": self.current_atr,
                 "atr_pct": (self.current_atr / close_price) * 100 if close_price > 0 else 0,
-                "price": close_price
-            })
-
-        # Initial buy if no positions
-        if not engine.state.layers:
-            self._execute_initial_buy(timestamp, close_price, engine)
-            return
-
-        # Update reference to last layer
-        last_layer = engine.state.layers[-1] if engine.state.layers else None
-        if last_layer is None:
-            return
-
-        # Check for layer addition (buy signal) with dynamic ATR-based pricing
-        if self.can_add_layer(engine):
-            target_buy_price = self.get_next_buy_price(last_layer.entry_price, close_price)
-            if low_price <= target_buy_price:
-                self._execute_layer_buy(timestamp, close_price, engine)
-
-        # Check for layer exit (sell signal)
-        target_sell_price = self.get_target_sell_price(last_layer.entry_price)
-        if high_price >= target_sell_price:
-            self._execute_layer_sell(timestamp, close_price, last_layer, engine)
+                "price": close_price,
+            }
+        )
 
     def _execute_initial_buy(self, timestamp, price: float, engine) -> None:
         """Execute initial position entry.
@@ -190,7 +203,7 @@ class MartingaleATRStrategy(MartingaleStrategy):
             price: Execution price
             engine: Backtest engine instance
         """
-        exec_price = price * (1 + self.slippage)
+        exec_price = self.execution_price(price, "buy", engine)
         if engine.state.cash >= self.base_bet:
             quantity = self.calculate_position_size(self.base_bet, exec_price)
             if engine.buy(timestamp, exec_price, quantity):
@@ -213,7 +226,7 @@ class MartingaleATRStrategy(MartingaleStrategy):
             volatility_factor = max(0.5, 1.0 - (atr_pct / 20))  # Reduce size in high volatility
             bet_amount *= volatility_factor
 
-        exec_price = price * (1 + self.slippage)
+        exec_price = self.execution_price(price, "buy", engine)
         if engine.state.cash >= bet_amount:
             quantity = self.calculate_position_size(bet_amount, exec_price)
             if engine.buy(timestamp, exec_price, quantity):
@@ -229,7 +242,7 @@ class MartingaleATRStrategy(MartingaleStrategy):
             engine: Backtest engine instance
         """
         # Sell entire layer position
-        exec_price = price * (1 - self.slippage)
+        exec_price = self.execution_price(price, "sell", engine)
         if engine.sell(timestamp, exec_price, layer.quantity, layer.layer_id):
             # Last buy price becomes previous layer's entry price for reference
             if len(engine.state.layers) > 0:
@@ -250,24 +263,32 @@ class MartingaleATRStrategy(MartingaleStrategy):
             "strategy_name": f"ATR Martingale ({self.atr_period}d)",
             "atr_history": self.atr_history,
             "current_atr": self.current_atr,
-            "current_drop_step": self.get_dynamic_drop_step(data.iloc[-1]["Close"]) if len(data) > 0 else self.drop_step,
-            "signals": []
+            "current_drop_step": (
+                self.get_dynamic_drop_step(data.iloc[-1]["Close"])
+                if len(data) > 0
+                else self.drop_step
+            ),
+            "signals": [],
         }
 
         if len(self.atr_history) > 0:
             latest_atr = self.atr_history[-1]
             signals["current_atr_pct"] = latest_atr["atr_pct"]
-            signals["atr_trend"] = "rising" if len(self.atr_history) >= 2 and latest_atr["atr"] > self.atr_history[-2]["atr"] else "falling"
+            signals["atr_trend"] = (
+                "rising"
+                if len(self.atr_history) >= 2 and latest_atr["atr"] > self.atr_history[-2]["atr"]
+                else "falling"
+            )
 
         return signals
 
     def reset(self) -> None:
         """Reset strategy state for new backtest."""
-        if hasattr(self, 'price_history'):
+        if hasattr(self, "price_history"):
             self.price_history = []
-        if hasattr(self, 'high_history'):
+        if hasattr(self, "high_history"):
             self.high_history = []
-        if hasattr(self, 'low_history'):
+        if hasattr(self, "low_history"):
             self.low_history = []
         self.atr_history = []
         self.current_atr = 0.0

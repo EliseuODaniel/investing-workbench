@@ -151,8 +151,8 @@ def build_portfolio_lifecycle_scenarios(
                 "como margem de seguranca; nao substituem Monte Carlo."
             ),
             (
-                "A previa Monte Carlo usa uma aproximacao por percentis a partir de retorno "
-                "real e volatilidade, simulando caminhos mensais deterministas por 30 anos."
+                "A analise combina tres cenarios deterministas com 5.000 caminhos mensais "
+                "Student-t, condicionados ao retorno real e a volatilidade historicos."
             ),
         ],
         "next_steps": [
@@ -160,7 +160,10 @@ def build_portfolio_lifecycle_scenarios(
                 "Separar renda distribuida de ganho de capital quando dados de proventos "
                 "estiverem normalizados."
             ),
-            "Trocar a previa por Monte Carlo com reamostragem aleatoria de retornos mensais.",
+            (
+                "Adicionar reamostragem em blocos de retornos mensais quando a serie "
+                "estiver disponivel."
+            ),
             "Salvar carteiras como entidades compartilhadas entre retorno historico, beta e VaR.",
         ],
     }
@@ -410,8 +413,8 @@ def _build_monte_carlo_preview(
     return {
         "title": "Previa Monte Carlo",
         "methodology": (
-            "Aproximacao deterministica por percentis usando retorno real historico, "
-            "volatilidade anual e regra de retirada de 4%."
+            "Combina cenarios-guia deterministas com uma simulacao estocastica mensal de "
+            "5.000 caminhos, usando retorno real historico, volatilidade e regra de retirada."
         ),
         "instrument_id": best_candidate["instrument_id"],
         "label": best_candidate["label"],
@@ -424,8 +427,8 @@ def _build_monte_carlo_preview(
         "scenarios": scenarios,
         "monthly_sequence": monthly_sequence,
         "caveat": (
-            "Ainda nao reamostra retornos aleatorios; os caminhos mensais sao deterministas "
-            "e servem como ponte didatica para o Monte Carlo completo."
+            "Os caminhos estocasticos usam choques Student-t sinteticos, nao retornos mensais "
+            "reamostrados. O resultado e condicional ao historico e nao e uma previsao."
         ),
     }
 
@@ -594,7 +597,8 @@ def _build_stochastic_monthly_monte_carlo(
     monthly_volatility: float,
     seed_label: str,
 ) -> dict[str, Any]:
-    simulation_count = 250
+    simulation_count = 5_000
+    degrees_of_freedom = 5.0
     seed = _stable_seed(seed_label)
     rng = random.Random(seed)
     paths: list[dict[str, Any]] = []
@@ -603,7 +607,15 @@ def _build_stochastic_monthly_monte_carlo(
         exhaustion_month: int | None = None
         worst_balance = balance
         for month in range(1, horizon_months + 1):
-            shock = rng.gauss(0.0, monthly_volatility)
+            # A standardized Student-t shock keeps the requested volatility
+            # while representing materially heavier tails than a Gaussian.
+            normal_draw = rng.gauss(0.0, 1.0)
+            chi_squared_draw = rng.gammavariate(degrees_of_freedom / 2.0, 2.0)
+            student_t_draw = normal_draw / ((chi_squared_draw / degrees_of_freedom) ** 0.5)
+            standardized_draw = (
+                student_t_draw * ((degrees_of_freedom - 2.0) / degrees_of_freedom) ** 0.5
+            )
+            shock = standardized_draw * monthly_volatility
             monthly_return = max(-0.80, min(monthly_base_return + shock, 0.80))
             balance = max(0.0, balance * (1.0 + monthly_return) - monthly_withdrawal)
             worst_balance = min(worst_balance, balance)
@@ -628,6 +640,8 @@ def _build_stochastic_monthly_monte_carlo(
     return {
         "title": "Monte Carlo estocastico mensal",
         "simulation_count": simulation_count,
+        "shock_distribution": "student_t",
+        "degrees_of_freedom": degrees_of_freedom,
         "seed": seed,
         "success_count": success_count,
         "success_rate": success_count / simulation_count,
@@ -646,8 +660,9 @@ def _build_stochastic_monthly_monte_carlo(
         ),
         "sample_paths": paths[:5],
         "methodology": (
-            "Reamostra choques mensais gaussianos em torno do retorno real historico. "
-            "E deterministico pela seed para manter o estudo reproduzivel."
+            "Simula choques mensais Student-t com caudas pesadas em torno do retorno real "
+            "historico. E deterministico pela seed e continua condicionado as premissas "
+            "historicas de retorno e volatilidade."
         ),
     }
 

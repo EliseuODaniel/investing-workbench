@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import logging
+import math
 from contextlib import redirect_stdout
 from copy import deepcopy
 from datetime import UTC, datetime
@@ -51,8 +52,19 @@ class WalkForwardValidationService:
             train_data = data.iloc[window["train_start"] : window["train_end"]].copy()
             test_data = data.iloc[window["test_start"] : window["test_end"]].copy()
 
-            for strategy_config in strategies:
-                train_metrics = self._evaluate_strategy(config, strategy_config, train_data)
+            train_evaluations = [
+                (
+                    strategy_config,
+                    self._evaluate_strategy(config, strategy_config, train_data),
+                )
+                for strategy_config in strategies
+            ]
+            selected_strategy_name = max(
+                train_evaluations,
+                key=lambda item: self._selection_score(item[1]),
+            )[0].name
+
+            for strategy_config, train_metrics in train_evaluations:
                 test_metrics = self._evaluate_strategy(config, strategy_config, test_data)
                 results.append(
                     WalkForwardWindowResult(
@@ -64,6 +76,7 @@ class WalkForwardValidationService:
                         test_end=test_data.index[-1].isoformat(),
                         train_metrics=train_metrics,
                         test_metrics=test_metrics,
+                        selected_on_train=strategy_config.name == selected_strategy_name,
                     )
                 )
 
@@ -77,6 +90,20 @@ class WalkForwardValidationService:
             step_days=request.step_days,
             window_count=len(windows),
             results=results,
+            validation_kind=(
+                "rolling_strategy_selection_oos"
+                if len(strategies) > 1
+                else "rolling_fixed_parameter_oos"
+            ),
+            selection_metric="sharpe_ratio",
+            warnings=(
+                [
+                    "Only one fixed strategy was supplied; training windows do not optimize "
+                    "parameters. Treat this as rolling out-of-sample diagnostics."
+                ]
+                if len(strategies) == 1
+                else []
+            ),
         )
         self.repository.persist_execution(execution_result)
         return execution_result
@@ -143,6 +170,13 @@ class WalkForwardValidationService:
             use_real_selic=config.backtest.use_real_selic,
             selic_path=config.backtest.selic_path,
             selic_fallback_rate=config.backtest.selic_fallback_rate,
+            fee_rate=config.backtest.fee_rate,
+            fixed_fee=config.backtest.fixed_fee,
+            buy_slippage=config.backtest.buy_slippage,
+            sell_slippage=config.backtest.sell_slippage,
+            max_volume_participation=config.backtest.max_volume_participation,
+            allow_partial_fills=config.backtest.allow_partial_fills,
+            min_fill_quantity=config.backtest.min_fill_quantity,
         )
         result = engine.run(data, strategy)
         metrics = calculate_metrics(
@@ -184,6 +218,12 @@ class WalkForwardValidationService:
             cursor += step_days
 
         return windows
+
+    @staticmethod
+    def _selection_score(metrics: dict[str, float | int]) -> float:
+        """Return a sortable finite training score for candidate selection."""
+        value = float(metrics.get("sharpe_ratio", float("-inf")))
+        return value if math.isfinite(value) else float("-inf")
 
     def _build_walkforward_id(self) -> str:
         timestamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")

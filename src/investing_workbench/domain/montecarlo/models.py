@@ -12,6 +12,7 @@ class MonteCarloMethod(str, Enum):
     """How trade outcomes should be re-sampled."""
 
     BOOTSTRAP = "bootstrap"
+    MOVING_BLOCK_BOOTSTRAP = "moving_block_bootstrap"
     SHUFFLE = "shuffle"
 
 
@@ -24,7 +25,8 @@ class MonteCarloRequest:
     strategy_names: list[str] | None = None
     simulation_count: int = 500
     random_seed: int = 42
-    method: MonteCarloMethod = MonteCarloMethod.BOOTSTRAP
+    method: MonteCarloMethod = MonteCarloMethod.MOVING_BLOCK_BOOTSTRAP
+    block_size: int | None = None
     ruin_threshold_pct: float = 0.30
 
     def __post_init__(self) -> None:
@@ -36,6 +38,8 @@ class MonteCarloRequest:
             raise ValueError("simulation_count must be greater than zero")
         if not 0 <= self.ruin_threshold_pct < 1:
             raise ValueError("ruin_threshold_pct must be between 0 and 1")
+        if self.block_size is not None and self.block_size <= 0:
+            raise ValueError("block_size must be greater than zero when provided")
 
 
 @dataclass(slots=True)
@@ -67,6 +71,7 @@ class MonteCarloStrategyResult:
     trade_count: int
     simulation_count: int
     method: MonteCarloMethod
+    block_size: int | None
     actual_final_equity: float
     actual_total_return: float
     actual_max_drawdown: float
@@ -93,6 +98,7 @@ class MonteCarloStrategyResult:
             "trade_count": self.trade_count,
             "simulation_count": self.simulation_count,
             "method": self.method.value,
+            "block_size": self.block_size,
             "actual_final_equity": self.actual_final_equity,
             "actual_total_return": self.actual_total_return,
             "actual_max_drawdown": self.actual_max_drawdown,
@@ -132,6 +138,7 @@ class MonteCarloExecutionResult:
     simulation_count: int
     random_seed: int
     method: MonteCarloMethod
+    block_size: int | None
     ruin_threshold_pct: float
     results: list[MonteCarloStrategyResult]
     warnings: list[str] = field(default_factory=list)
@@ -147,6 +154,7 @@ class MonteCarloExecutionResult:
             "simulation_count": self.simulation_count,
             "random_seed": self.random_seed,
             "method": self.method.value,
+            "block_size": self.block_size,
             "ruin_threshold_pct": self.ruin_threshold_pct,
             "warnings": self.warnings,
             "strategy_summaries": self.strategy_summaries(),
@@ -162,6 +170,7 @@ class MonteCarloExecutionResult:
             "simulation_count": self.simulation_count,
             "random_seed": self.random_seed,
             "method": self.method.value,
+            "block_size": self.block_size,
             "ruin_threshold_pct": self.ruin_threshold_pct,
             "warnings": self.warnings,
             "strategy_summaries": self.strategy_summaries(),

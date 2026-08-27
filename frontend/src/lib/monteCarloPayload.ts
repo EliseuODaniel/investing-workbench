@@ -10,6 +10,7 @@ export interface MonteCarloDraft {
   seedText: string;
   ruinThresholdText: string;
   method: MonteCarloMethod;
+  blockSizeText?: string;
 }
 
 export function buildMonteCarloPayload(
@@ -22,6 +23,9 @@ export function buildMonteCarloPayload(
   const simulationCount = parsePositiveInteger(draft.simulationsText, 'simulation count');
   const randomSeed = parsePositiveInteger(draft.seedText, 'random seed');
   const ruinThresholdPct = parseProbability(draft.ruinThresholdText, 'ruin threshold');
+  const blockSize = draft.blockSizeText?.trim()
+    ? parsePositiveInteger(draft.blockSizeText, 'block size')
+    : undefined;
 
   if (draft.sourceMode === 'current-run') {
     if (!runId) {
@@ -34,6 +38,7 @@ export function buildMonteCarloPayload(
       simulation_count: simulationCount,
       random_seed: randomSeed,
       method: draft.method,
+      block_size: blockSize,
       ruin_threshold_pct: ruinThresholdPct,
     };
   }
@@ -48,6 +53,7 @@ export function buildMonteCarloPayload(
     simulation_count: simulationCount,
     random_seed: randomSeed,
     method: draft.method,
+    block_size: blockSize,
     ruin_threshold_pct: ruinThresholdPct,
   };
 }

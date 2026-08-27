@@ -83,13 +83,28 @@ export default function MonteCarloFormPanel({
               id={id}
               value={draft.method}
               onChange={(event) =>
-                onUpdateDraft('method', event.target.value as 'bootstrap' | 'shuffle')
+                onUpdateDraft(
+                  'method',
+                  event.target.value as 'moving_block_bootstrap' | 'bootstrap' | 'shuffle'
+                )
               }
               className="form-input"
             >
+              <option value="moving_block_bootstrap">Blocos móveis (recomendado)</option>
               <option value="bootstrap">Bootstrap</option>
               <option value="shuffle">Embaralhamento</option>
             </select>
+          )}
+        </FormField>
+        <FormField label="Tamanho do bloco">
+          {(id) => (
+            <input
+              id={id}
+              value={draft.blockSizeText ?? ''}
+              onChange={(event) => onUpdateDraft('blockSizeText', event.target.value)}
+              placeholder="Automático"
+              className="form-input"
+            />
           )}
         </FormField>
         <FormField label="Limite de ruína">

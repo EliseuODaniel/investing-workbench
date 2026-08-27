@@ -17,6 +17,10 @@ backtest:
   yield_frequency: "monthly"
   include_buy_hold_benchmark: true
   include_selic_benchmark: false
+  # Conservative research profile for BTC/BRL execution.
+  fee_rate: 0.001
+  buy_slippage: 0.0015
+  sell_slippage: 0.0015
 
   benchmarks:
     - ticker: "^BVSP"

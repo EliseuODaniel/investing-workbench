@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
 
@@ -38,6 +38,7 @@ class WalkForwardWindowResult:
     test_end: str
     train_metrics: dict[str, Any]
     test_metrics: dict[str, Any]
+    selected_on_train: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize the window result."""
@@ -50,6 +51,7 @@ class WalkForwardWindowResult:
             "test_end": self.test_end,
             "train_metrics": self.train_metrics,
             "test_metrics": self.test_metrics,
+            "selected_on_train": self.selected_on_train,
         }
 
 
@@ -66,6 +68,9 @@ class WalkForwardExecutionResult:
     step_days: int
     window_count: int
     results: list[WalkForwardWindowResult]
+    validation_kind: str = "rolling_fixed_parameter_oos"
+    selection_metric: str = "sharpe_ratio"
+    warnings: list[str] = field(default_factory=list)
 
     def manifest_dict(self) -> dict[str, Any]:
         """Serialize high-level metadata for listing and inspection."""
@@ -78,7 +83,11 @@ class WalkForwardExecutionResult:
             "test_window_days": self.test_window_days,
             "step_days": self.step_days,
             "window_count": self.window_count,
+            "validation_kind": self.validation_kind,
+            "selection_metric": self.selection_metric,
+            "warnings": self.warnings,
             "strategy_summaries": self.strategy_summaries(),
+            "selected_strategy_summary": self.selected_strategy_summary(),
         }
 
     def results_dict(self) -> dict[str, Any]:
@@ -91,7 +100,11 @@ class WalkForwardExecutionResult:
             "test_window_days": self.test_window_days,
             "step_days": self.step_days,
             "window_count": self.window_count,
+            "validation_kind": self.validation_kind,
+            "selection_metric": self.selection_metric,
+            "warnings": self.warnings,
             "strategy_summaries": self.strategy_summaries(),
+            "selected_strategy_summary": self.selected_strategy_summary(),
             "results": [result.to_dict() for result in self.results],
         }
 
@@ -122,10 +135,32 @@ class WalkForwardExecutionResult:
                         float(result.test_metrics.get("max_drawdown", 0.0))
                         for result in strategy_results
                     ),
+                    "selected_window_count": sum(
+                        1 for result in strategy_results if result.selected_on_train
+                    ),
                 }
             )
 
         return summaries
+
+    def selected_strategy_summary(self) -> dict[str, Any]:
+        """Aggregate only the strategy selected using each training window."""
+        selected = [result for result in self.results if result.selected_on_train]
+        if not selected:
+            return {}
+        return {
+            "selection_metric": self.selection_metric,
+            "window_count": len(selected),
+            "avg_test_total_return": _average_metric(selected, "test_metrics", "total_return"),
+            "avg_test_sharpe_ratio": _average_metric(selected, "test_metrics", "sharpe_ratio"),
+            "worst_test_drawdown": min(
+                float(result.test_metrics.get("max_drawdown", 0.0)) for result in selected
+            ),
+            "selections": [
+                {"window_id": result.window_id, "strategy_name": result.strategy_name}
+                for result in selected
+            ],
+        }
 
 
 def _average_metric(

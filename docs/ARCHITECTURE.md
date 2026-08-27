@@ -91,10 +91,10 @@ class BacktestEngine:
         """Execute backtest with strategy on provided data"""
 
     def buy(self, timestamp, price, quantity, layer_id) -> bool:
-        """Execute buy order with slippage at close price"""
+        """Execute a buy using the strategy's causal order price."""
 
     def sell(self, timestamp, price, quantity, layer_id) -> bool:
-        """Execute sell order with slippage at close price"""
+        """Execute a sell using the strategy's causal order price."""
 
     def _apply_slippage(self, price: float, is_buy: bool) -> float:
         """Apply conservative slippage model"""
@@ -107,32 +107,22 @@ The framework implements a conservative execution model to avoid look-ahead bias
 
 **Signal Detection vs Trade Execution**
 ```python
-# Signal generation uses OHLC extremes for accuracy
-def detect_signals(self, bar_data):
-    # Buy signals: Detect when low price touches/breaches target
-    buy_signal = bar_data['Low'] <= target_buy_price
+# A decision that needs today's close becomes executable tomorrow.
+pending_action = detect_close_signal(completed_bar, indicators_from_known_data)
+execute_pending_action(next_bar["Open"])
 
-    # Sell signals: Detect when high price reaches target
-    sell_signal = bar_data['High'] >= target_sell_price
-
-    return buy_signal, sell_signal
-
-# Trade execution uses close price with slippage for realism
-def execute_trade(self, signal, bar_data):
-    if signal == 'BUY':
-        execution_price = self._apply_slippage(bar_data['Close'], is_buy=True)
-        self.buy(timestamp, execution_price, quantity, layer_id)
-    elif signal == 'SELL':
-        execution_price = self._apply_slippage(bar_data['Close'], is_buy=False)
-        self.sell(timestamp, execution_price, quantity, layer_id)
+# A limit known before the bar may use its range, with gap-aware pricing.
+if current_bar["Low"] <= buy_limit:
+    execution_price = min(current_bar["Open"], buy_limit)
+    self.buy(timestamp, execution_price, quantity, layer_id)
 ```
 
 **Key Design Principles**
 - **No Perfect Fills**: Eliminates unrealistic perfect-timing assumptions
-- **Conservative Slippage**: Default 0.05% per trade (configurable)
-- **Signal Accuracy**: Uses high/low prices for precise signal detection
-- **Execution Reality**: All trades execute at candle close with spread
-- **Look-Ahead Prevention**: Cannot execute trades based on future information
+- **Central Costs**: Engine fees and slippage are applied once, not duplicated by strategies
+- **Signal Causality**: Close-dependent decisions execute on the next candle open
+- **Known-Order Matching**: Pre-existing limits and stops use gap-aware prices
+- **Ambiguous Bars**: Mutually exclusive targets resolve to one conservative event
 
 **State Management**
 ```python
@@ -381,8 +371,8 @@ Next Bar → Repeat until End
 1. **Signal Detection**: Uses OHLC extremes for accuracy
    - Buy signals: `low_price <= target_price`
    - Sell signals: `high_price >= target_price`
-2. **Execution Modeling**: All trades execute at close price with slippage
-3. **Conservative Timing**: No perfect fills or instant execution
+2. **Execution Modeling**: Close signals execute at next open; known limits/stops are gap-aware
+3. **Conservative Timing**: Ambiguous intrabar paths never receive a favorable round trip
 4. **Spread Modeling**: Bid-ask spread simulation through slippage
 
 **Martingale Strategy Specifics**:
@@ -391,12 +381,12 @@ Next Bar → Repeat until End
 3. **Risk Controls**: Maximum layers and position size limits
 4. **Exit Logic**: Take-profit targets per layer with realistic execution
 5. **Signal Accuracy**: Layer triggers detected when `low <= target`
-6. **Execution Reality**: Layer purchases execute at `close * (1 + slippage)`
+6. **Execution Reality**: Layer limits fill at target or a conservative gap-open price
 
 **Traditional Strategy Examples**:
 - **Mean Reversion**: Buy on `low <= lower_band`, sell on `high >= middle_band`
-- **Breakout Trading**: Buy on `high > resistance + volume`, execute at close
-- **Trend Following**: Signal on MA cross, execute at close with slippage
+- **Breakout Trading**: Signal against prior resistance, execute at next open
+- **Trend Following**: Signal on a completed MA cross, execute at next open
 
 **Key Benefits of Realistic Execution**:
 - **No Look-Ahead Bias**: Cannot trade based on future information

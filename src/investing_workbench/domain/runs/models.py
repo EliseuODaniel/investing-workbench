@@ -21,6 +21,8 @@ class RunManifest:
     config_snapshot_path: str
     data_profile_path: str
     data_fingerprint: str
+    methodology_version: str = "causal-execution-v2"
+    execution_policy: str = "next_open_for_close_signals_and_gap_aware_limits"
 
     def to_dict(self) -> dict[str, object]:
         """Serialize the manifest as a JSON-friendly dictionary."""
@@ -36,4 +38,6 @@ class RunManifest:
             "config_snapshot_path": self.config_snapshot_path,
             "data_profile_path": self.data_profile_path,
             "data_fingerprint": self.data_fingerprint,
+            "methodology_version": self.methodology_version,
+            "execution_policy": self.execution_policy,
         }

@@ -12,6 +12,7 @@ def _write_run(
     monthly_rates: list[float],
     apply_cash_yield: bool = True,
     use_real_selic: bool = True,
+    methodology_version: str | None = "causal-execution-v2",
 ) -> None:
     run_dir = base_dir / run_id
     run_dir.mkdir(parents=True, exist_ok=True)
@@ -82,7 +83,14 @@ def _write_run(
                 },
                 "buy_hold_equity": [],
                 "benchmarks": {},
-                "run_info": {"run_id": run_id},
+                "run_info": {
+                    "run_id": run_id,
+                    **(
+                        {"methodology_version": methodology_version}
+                        if methodology_version is not None
+                        else {}
+                    ),
+                },
                 "data_info": {},
                 "warnings": [],
             }
@@ -120,3 +128,18 @@ def test_valid_runs_remain_unflagged(tmp_path: Path) -> None:
 
     assert "run_quality" not in runs[0]
     assert "run_quality" not in payload
+
+
+def test_runs_without_current_execution_methodology_are_flagged(tmp_path: Path) -> None:
+    _write_run(
+        tmp_path,
+        run_id="run_pre_causal_execution",
+        monthly_rates=[0.0037, 0.0029],
+        methodology_version=None,
+    )
+    service = RunBacktestService(runs_repository=LocalRunsRepository(base_dir=tmp_path))
+
+    payload = service.get_run_response("run_pre_causal_execution")
+
+    assert payload["run_quality"]["status"] == "legacy_unverified"
+    assert payload["run_quality"]["code"] == "legacy_execution_methodology"

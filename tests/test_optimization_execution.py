@@ -43,6 +43,11 @@ def test_optimization_execution_persists_manifest_and_ranked_results(tmp_path: P
     assert manifest["completed_trial_count"] == 2
     assert persisted_results["optimization_id"] == result.optimization_id
     assert len(persisted_results["ranked_results"]) == 2
+    assert all(item.metrics["optimization_trial_count"] == 2 for item in result.results)
+    assert all(
+        0.0 <= item.metrics["multiple_testing_adjusted_sharpe_confidence"] <= 1.0
+        for item in result.results
+    )
 
     first_run_id = result.results[0].run_id
     assert first_run_id is not None

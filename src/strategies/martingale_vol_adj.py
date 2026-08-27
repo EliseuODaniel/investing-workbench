@@ -1,11 +1,11 @@
 """Volatility-adjusted Martingale strategy implementation."""
 
-import pandas as pd
-import numpy as np
 from typing import Optional
 
+import numpy as np
+import pandas as pd
+
 from .base import MartingaleStrategy
-from ..engine import State
 
 
 class MartingaleVolatilityStrategy(MartingaleStrategy):
@@ -22,7 +22,7 @@ class MartingaleVolatilityStrategy(MartingaleStrategy):
         volatility_period: int = 20,
         vol_multiplier: float = 1.0,
         atr_period: int = 14,
-        **kwargs
+        **kwargs,
     ):
         """Initialize volatility-adjusted Martingale strategy.
 
@@ -48,39 +48,44 @@ class MartingaleVolatilityStrategy(MartingaleStrategy):
             row: Current OHLCV bar
             state: Current backtest state
         """
-        close_price = float(row["Close"])
+        open_price = float(row["Open"])
         high_price = float(row["High"])
         low_price = float(row["Low"])
         timestamp = row.name
 
-        # Update price history and calculate volatility
-        self._update_indicators(row)
+        # Indicators available at the start of this bar were built only from
+        # prior bars. The current candle is incorporated after order matching.
+        try:
+            if not engine.state.layers:
+                self._execute_initial_buy(timestamp, open_price, engine)
+                return
 
-        # Initial buy if no positions
-        if not engine.state.layers:
-            self._execute_initial_buy(timestamp, close_price, engine)
-            return
+            last_layer = engine.state.layers[-1] if engine.state.layers else None
+            if last_layer is None:
+                return
 
-        # Update reference to last layer
-        last_layer = engine.state.layers[-1] if engine.state.layers else None
-        if last_layer is None:
-            return
+            if self.can_add_layer(engine):
+                adjusted_drop_step = self._get_adjusted_drop_step()
+                target_buy_price = last_layer.entry_price * (1 - adjusted_drop_step)
 
-        # Check for layer addition (buy signal) with volatility adjustment
-        if self.can_add_layer(engine):
-            adjusted_drop_step = self._get_adjusted_drop_step()
-            target_buy_price = last_layer.entry_price * (1 - adjusted_drop_step)
+                if low_price <= target_buy_price:
+                    adjusted_bet = self._get_adjusted_bet_size(len(engine.state.layers))
+                    fill_price = self.limit_fill_price(
+                        side="buy", limit_price=target_buy_price, open_price=open_price
+                    )
+                    self._execute_layer_buy(timestamp, fill_price, adjusted_bet, engine)
+                    return
 
-            if low_price <= target_buy_price:
-                adjusted_bet = self._get_adjusted_bet_size(len(engine.state.layers))
-                self._execute_layer_buy(timestamp, close_price, adjusted_bet, engine)
+            adjusted_tp = self._get_adjusted_take_profit()
+            target_sell_price = last_layer.entry_price * (1 + adjusted_tp)
 
-        # Check for layer exit (sell signal) - can also adjust take profit based on volatility
-        adjusted_tp = self._get_adjusted_take_profit()
-        target_sell_price = last_layer.entry_price * (1 + adjusted_tp)
-
-        if high_price >= target_sell_price:
-            self._execute_layer_sell(timestamp, close_price, last_layer, engine)
+            if high_price >= target_sell_price:
+                fill_price = self.limit_fill_price(
+                    side="sell", limit_price=target_sell_price, open_price=open_price
+                )
+                self._execute_layer_sell(timestamp, fill_price, last_layer, engine)
+        finally:
+            self._update_indicators(row)
 
     def _update_indicators(self, row: pd.Series) -> None:
         """Update volatility indicators.
@@ -92,11 +97,13 @@ class MartingaleVolatilityStrategy(MartingaleStrategy):
 
         # Keep only recent history
         if len(self.price_history) > max(self.volatility_period, self.atr_period) * 2:
-            self.price_history = self.price_history[-max(self.volatility_period, self.atr_period) * 2 :]
+            self.price_history = self.price_history[
+                -max(self.volatility_period, self.atr_period) * 2 :
+            ]
 
         # Calculate standard deviation volatility
         if len(self.price_history) >= self.volatility_period:
-            recent_prices = self.price_history[-self.volatility_period:]
+            recent_prices = self.price_history[-self.volatility_period :]
             returns = pd.Series(recent_prices).pct_change().dropna()
             if len(returns) > 1:
                 self.current_volatility = returns.std() * np.sqrt(252)  # Annualized
@@ -104,7 +111,7 @@ class MartingaleVolatilityStrategy(MartingaleStrategy):
         # Calculate ATR if we have enough OHLC data
         if len(self.price_history) >= self.atr_period:
             # For simplicity, using close prices - in production, use true ATR with high/low
-            recent_prices = pd.Series(self.price_history[-self.atr_period:])
+            recent_prices = pd.Series(self.price_history[-self.atr_period :])
             if len(recent_prices) > 1:
                 high_low_diff = recent_prices.diff().abs()
                 self.current_atr = high_low_diff.mean()
@@ -160,15 +167,13 @@ class MartingaleVolatilityStrategy(MartingaleStrategy):
             engine: Backtest engine instance
         """
         adjusted_bet = self._get_adjusted_bet_size(0)
-        exec_price = price * (1 + self.slippage)
+        exec_price = self.execution_price(price, "buy", engine)
         if engine.state.cash >= adjusted_bet:
             quantity = self.calculate_position_size(adjusted_bet, exec_price)
             if engine.buy(timestamp, exec_price, quantity):
                 self.last_buy_price = price
 
-    def _execute_layer_buy(
-        self, timestamp, price: float, bet_amount: float, engine
-    ) -> None:
+    def _execute_layer_buy(self, timestamp, price: float, bet_amount: float, engine) -> None:
         """Execute additional layer buy with adjusted size.
 
         Args:
@@ -177,15 +182,13 @@ class MartingaleVolatilityStrategy(MartingaleStrategy):
             bet_amount: Adjusted bet amount
             engine: Backtest engine instance
         """
-        exec_price = price * (1 + self.slippage)
+        exec_price = self.execution_price(price, "buy", engine)
         if engine.state.cash >= bet_amount:
             quantity = self.calculate_position_size(bet_amount, exec_price)
             if engine.buy(timestamp, exec_price, quantity):
                 self.last_buy_price = price
 
-    def _execute_layer_sell(
-        self, timestamp, price: float, layer, engine
-    ) -> None:
+    def _execute_layer_sell(self, timestamp, price: float, layer, engine) -> None:
         """Execute layer sell (LIFO).
 
         Args:
@@ -195,7 +198,7 @@ class MartingaleVolatilityStrategy(MartingaleStrategy):
             engine: Backtest engine instance
         """
         # Sell entire layer position
-        exec_price = price * (1 - self.slippage)
+        exec_price = self.execution_price(price, "sell", engine)
         if engine.sell(timestamp, exec_price, layer.quantity, layer.layer_id):
             # Update last buy price reference
             if len(engine.state.layers) > 0:

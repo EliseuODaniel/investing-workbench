@@ -1,10 +1,10 @@
 """Fixed parameter Martingale strategy implementation."""
 
-import pandas as pd
 from typing import Optional
 
+import pandas as pd
+
 from .base import MartingaleStrategy
-from ..engine import State
 
 
 class MartingaleFixedStrategy(MartingaleStrategy):
@@ -32,14 +32,14 @@ class MartingaleFixedStrategy(MartingaleStrategy):
             row: Current OHLCV bar
             state: Current backtest state
         """
-        close_price = float(row["Close"])
+        open_price = float(row["Open"])
         high_price = float(row["High"])
         low_price = float(row["Low"])
         timestamp = row.name
 
         # Initial buy if no positions
         if not engine.state.layers:
-            self._execute_initial_buy(timestamp, close_price, engine)
+            self._execute_initial_buy(timestamp, open_price, engine)
             return
 
         # Update reference to last layer
@@ -51,12 +51,22 @@ class MartingaleFixedStrategy(MartingaleStrategy):
         if self.can_add_layer(engine):
             target_buy_price = self.get_next_buy_price(last_layer.entry_price)
             if low_price <= target_buy_price:
-                self._execute_layer_buy(timestamp, close_price, engine)
+                fill_price = self.limit_fill_price(
+                    side="buy", limit_price=target_buy_price, open_price=open_price
+                )
+                self._execute_layer_buy(timestamp, fill_price, engine)
+                # With daily OHLC the order of the high and low is unknown.
+                # Keep only the adverse layer-addition event when both targets
+                # are touched instead of assuming a favorable round trip.
+                return
 
         # Check for layer exit (sell signal)
         target_sell_price = self.get_target_sell_price(last_layer.entry_price)
         if high_price >= target_sell_price:
-            self._execute_layer_sell(timestamp, close_price, last_layer, engine)
+            fill_price = self.limit_fill_price(
+                side="sell", limit_price=target_sell_price, open_price=open_price
+            )
+            self._execute_layer_sell(timestamp, fill_price, last_layer, engine)
 
     def _execute_initial_buy(self, timestamp, price: float, engine) -> None:
         """Execute initial position entry.
@@ -66,7 +76,7 @@ class MartingaleFixedStrategy(MartingaleStrategy):
             price: Execution price
             engine: Backtest engine instance
         """
-        exec_price = price * (1 + self.slippage)
+        exec_price = self.execution_price(price, "buy", engine)
         if engine.state.cash >= self.base_bet:
             quantity = self.calculate_position_size(self.base_bet, exec_price)
             if engine.buy(timestamp, exec_price, quantity):
@@ -83,15 +93,13 @@ class MartingaleFixedStrategy(MartingaleStrategy):
         current_layers = len(engine.state.layers)
         bet_amount = self.calculate_next_bet_size(current_layers)
 
-        exec_price = price * (1 + self.slippage)
+        exec_price = self.execution_price(price, "buy", engine)
         if engine.state.cash >= bet_amount:
             quantity = self.calculate_position_size(bet_amount, exec_price)
             if engine.buy(timestamp, exec_price, quantity):
                 self.last_buy_price = price
 
-    def _execute_layer_sell(
-        self, timestamp, price: float, layer, engine
-    ) -> None:
+    def _execute_layer_sell(self, timestamp, price: float, layer, engine) -> None:
         """Execute layer sell (LIFO).
 
         Args:
@@ -101,7 +109,7 @@ class MartingaleFixedStrategy(MartingaleStrategy):
             engine: Backtest engine instance
         """
         # Sell entire layer position
-        exec_price = price * (1 - self.slippage)
+        exec_price = self.execution_price(price, "sell", engine)
         if engine.sell(timestamp, exec_price, layer.quantity, layer.layer_id):
             # Last buy price becomes previous layer's entry price for reference
             if len(engine.state.layers) > 0:

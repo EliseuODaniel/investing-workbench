@@ -236,7 +236,7 @@ cd frontend && npm run build
 - Persisted optimization jobs can be inspected with `python -m src optimizations-list`, `python -m src optimizations-show --optimization-id <id>`, and `python -m src optimizations-results --optimization-id <id>`.
 - The frontend now includes an Optimization Lab for planning, executing, and reviewing optimization jobs directly from the UI.
 - Walk-forward validation is now available with `python -m src walkforward-run --config configs/test.yaml --strategies "Simple Martingale" --train-days 45 --test-days 20 --step-days 20`.
-- Monte Carlo robustness analysis is now available with `python -m src montecarlo-run --config configs/test.yaml --strategies "Simple Martingale" --simulations 250 --method bootstrap`.
+- Monte Carlo robustness analysis is now available with `python -m src montecarlo-run --config configs/test.yaml --strategies "Simple Martingale" --simulations 500 --method moving_block_bootstrap`.
 - Persisted Monte Carlo jobs can be inspected with `python -m src montecarlo-list`, `python -m src montecarlo-show --montecarlo-id <id>`, and `python -m src montecarlo-results --montecarlo-id <id>`.
 - The frontend now includes Walk-Forward Lab, Monte Carlo Lab, and a dedicated Pairs Trading B3 workspace for executing and reviewing robustness jobs directly from the UI.
 - The platform now exposes B3 pairs-trading through `GET /pairs/universes`, `GET /pairs/ibov-snapshots`, `GET /pairs/ibov-snapshots/{as_of_date}`, `POST /pairs/ibov-snapshots/backfill`, `POST /pairs/universe/resolve`, `POST /pairs/screener`, `POST /pairs/backtests`, `POST /pairs/backtests/jobs`, `POST /pairs/backtests/jobs/batch`, `GET /pairs/backtests/jobs`, `GET /pairs/backtests/jobs/{job_id}`, `GET /pairs/backtests`, and `GET /pairs/backtests/{pairs_backtest_id}/results`.
@@ -453,8 +453,8 @@ python -m src run --config configs/martingale.yaml \
 
 The framework implements a conservative execution model to avoid look-ahead bias and unrealistic backtesting results:
 
-- **Signal Detection**: Strategies use high/low prices to detect trading opportunities (touch levels, breakouts, reversals)
-- **Trade Execution**: Orders execute at the candle close with configurable buy-side and sell-side slippage
+- **Causal Signals**: Close-dependent signals use only completed data and execute no earlier than the next candle open
+- **Known Orders**: Limit/stop levels known before a candle may fill at the target or a conservative gap-open price
 - **Transaction Costs**: Percentage fees and fixed fees can be applied directly in the engine
 - **Liquidity Constraints**: Optional participation caps can limit how much of each bar volume is executable
 - **Partial Fill Support**: Orders can be partially filled or rejected when liquidity is insufficient
@@ -473,12 +473,15 @@ The framework implements a conservative execution model to avoid look-ahead bias
 | `max_volume_participation` | `None` | Max share of bar volume available to the strategy | Enforces liquidity realism |
 | `allow_partial_fills` | `True` | Allows orders to fill only the executable quantity | Preserves liquidity constraints without forcing rejection |
 | `min_fill_quantity` | 0.0 | Minimum quantity required for a partial fill | Avoids dust fills |
-| `price_source` | Close price | Execution price for all trades | Conservative fill modeling |
-| `signal_source` | High/Low prices | Level detection for triggers | Maintains signal accuracy |
+| `price_source` | Order dependent | Next open for close signals; gap-aware target/open for known orders | Prevents same-close hindsight |
+| `signal_source` | Prior state plus OHLC | Completed close for decisions; range for pre-existing levels | Preserves causal timing |
 
 When `max_volume_participation` is configured, the engine uses bar volume to cap executable quantity. If the requested size exceeds available liquidity, the order is partially filled when `allow_partial_fills=True` and rejected otherwise. The resulting `execution_log`, `execution_summary`, and `warnings` make those assumptions explicit in every run artifact.
 
-This approach provides more realistic backtesting results while maintaining the simplicity and speed of daily-data backtesting.
+This approach is deliberately conservative, but daily candles still cannot reconstruct intrabar
+order, spread, queue position, or market impact. See
+[`docs/SIMULATION_VALIDATION.md`](docs/SIMULATION_VALIDATION.md) for the complete methodology,
+validation scope, and residual limits.
 
 ## 📊 Performance Metrics
 

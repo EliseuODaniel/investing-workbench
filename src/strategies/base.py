@@ -1,10 +1,9 @@
 """Base strategy interface for trading strategies."""
 
 from abc import ABC, abstractmethod
-from typing import Dict, Any, Optional, List
-import pandas as pd
+from typing import Any, Dict, List, Optional
 
-from ..engine import State
+import pandas as pd
 
 
 class Strategy(ABC):
@@ -38,6 +37,43 @@ class Strategy(ABC):
         """
         return {"name": self.name, "config": self.config}
 
+    def execution_price(self, price: float, side: str, engine) -> float:
+        """Apply strategy slippage only when the engine has no central model.
+
+        Legacy strategies historically adjusted their requested price while the
+        engine could apply slippage again. Central engine assumptions now take
+        precedence so a configured cost is never charged twice.
+        """
+        normalized_side = side.lower()
+        if normalized_side not in {"buy", "sell"}:
+            raise ValueError("side must be either 'buy' or 'sell'")
+        engine_rate = float(getattr(engine, f"{normalized_side}_slippage", 0.0) or 0.0)
+        if engine_rate > 0:
+            return float(price)
+        strategy_rate = float(getattr(self, "slippage", 0.0) or 0.0)
+        direction = 1.0 if normalized_side == "buy" else -1.0
+        return float(price) * (1.0 + direction * strategy_rate)
+
+    @staticmethod
+    def limit_fill_price(*, side: str, limit_price: float, open_price: float) -> float:
+        """Return a conservative OHLC fill for a previously known limit."""
+        normalized_side = side.lower()
+        if normalized_side == "buy":
+            return min(float(open_price), float(limit_price))
+        if normalized_side == "sell":
+            return max(float(open_price), float(limit_price))
+        raise ValueError("side must be either 'buy' or 'sell'")
+
+    @staticmethod
+    def stop_fill_price(*, side: str, stop_price: float, open_price: float) -> float:
+        """Return a gap-aware OHLC fill after a stop is touched."""
+        normalized_side = side.lower()
+        if normalized_side == "sell":
+            return min(float(open_price), float(stop_price))
+        if normalized_side == "buy":
+            return max(float(open_price), float(stop_price))
+        raise ValueError("side must be either 'buy' or 'sell'")
+
 
 class BaseStrategy(Strategy):
     """Base class for non-Martingale trading strategies with common state management."""
@@ -60,8 +96,17 @@ class BaseStrategy(Strategy):
         self.cash_history: List[Dict[str, Any]] = []
         self.position_history: List[Dict[str, Any]] = []
 
-    def add_trade(self, timestamp, action: str, price: float, quantity: float,
-                  layer: int = 1, signal: str = "", reason: str = "", pnl: float = 0.0):
+    def add_trade(
+        self,
+        timestamp,
+        action: str,
+        price: float,
+        quantity: float,
+        layer: int = 1,
+        signal: str = "",
+        reason: str = "",
+        pnl: float = 0.0,
+    ):
         """Add a trade record.
 
         Args:
@@ -82,7 +127,7 @@ class BaseStrategy(Strategy):
             "layer": layer,
             "signal": signal,
             "reason": reason,
-            "pnl": pnl
+            "pnl": pnl,
         }
         self.trades.append(trade)
 
@@ -95,12 +140,9 @@ class BaseStrategy(Strategy):
             cash: Available cash
             btc: Bitcoin holdings
         """
-        self.equity_history.append({
-            "timestamp": timestamp,
-            "equity": equity,
-            "cash": cash,
-            "btc": btc
-        })
+        self.equity_history.append(
+            {"timestamp": timestamp, "equity": equity, "cash": cash, "btc": btc}
+        )
 
     def reset(self):
         """Reset strategy state for new backtest."""
@@ -116,7 +158,7 @@ class BaseStrategy(Strategy):
             "name": self.name,
             "config": self.config,
             "total_trades": len(self.trades),
-            "strategy": self.get_signals()
+            "strategy": self.get_signals(),
         }
 
     def get_signals(self, data: Optional[pd.DataFrame] = None) -> Dict[str, Any]:
@@ -133,7 +175,7 @@ class BaseStrategy(Strategy):
             "signals": [],
             "total_trades": len(self.trades),
             "trades": self.trades,
-            "price_history_length": len(self.price_history)
+            "price_history_length": len(self.price_history),
         }
 
 
@@ -149,7 +191,7 @@ class MartingaleStrategy(Strategy):
         take_profit: float = 0.15,
         max_layers: int = 10,
         slippage: float = 0.0005,
-        **kwargs
+        **kwargs,
     ):
         """Initialize Martingale strategy.
 
@@ -180,7 +222,7 @@ class MartingaleStrategy(Strategy):
         Returns:
             Bet amount for next layer
         """
-        return self.base_bet * (self.multiplier ** current_layers)
+        return self.base_bet * (self.multiplier**current_layers)
 
     def get_next_buy_price(self, last_layer_price: float) -> float:
         """Calculate price target for next layer buy.

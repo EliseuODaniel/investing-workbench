@@ -1,7 +1,9 @@
 """Buy & Hold Strategy - compra todo capital no primeiro dia e mantém até o fim."""
 
+from typing import Any, Dict
+
 import pandas as pd
-from typing import Dict, Any, Optional
+
 from .base import BaseStrategy
 
 
@@ -34,32 +36,39 @@ class BuyAndHoldStrategy(BaseStrategy):
 
         if not self.position_opened:
             # Buy maximum possible position on first day
-            entry_price = float(row["Close"])
+            entry_price = float(row["Open"])
             cash_available = engine.state.cash
 
             # Calculate position size (use all available cash)
-            self.position_size = cash_available / entry_price
+            self.position_size = engine.quantity_for_buy_budget(entry_price, cash_available)
             self.entry_price = entry_price
 
             # Execute buy order
             if self.position_size > 0:
-                engine.buy(
+                filled = engine.buy(
                     timestamp=current_date,
                     price=entry_price,
                     quantity=self.position_size,
-                    layer_id=1  # Single layer for buy & hold
+                    layer_id=1,  # Single layer for buy & hold
                 )
+                if not filled:
+                    return
                 self.position_opened = True
 
-                self.trades.append({
-                    "timestamp": current_date,
-                    "action": "BUY",
-                    "price": entry_price,
-                    "quantity": self.position_size,
-                    "layer": 1,
-                    "signal": "BUY_AND_HOLD_INITIAL",
-                    "reason": f"Buy & Hold - Initial position of {self.position_size:.6f} BTC at {entry_price:.2f}"
-                })
+                self.trades.append(
+                    {
+                        "timestamp": current_date,
+                        "action": "BUY",
+                        "price": entry_price,
+                        "quantity": self.position_size,
+                        "layer": 1,
+                        "signal": "BUY_AND_HOLD_INITIAL",
+                        "reason": (
+                            "Buy & Hold - Initial position of "
+                            f"{self.position_size:.6f} BTC at {entry_price:.2f}"
+                        ),
+                    }
+                )
 
     def get_signals(self, data: pd.DataFrame) -> Dict[str, Any]:
         """Get strategy signals for analysis.
@@ -76,7 +85,7 @@ class BuyAndHoldStrategy(BaseStrategy):
             "position_opened": self.position_opened,
             "entry_price": self.entry_price,
             "position_size": self.position_size,
-            "total_return": 0.0
+            "total_return": 0.0,
         }
 
         if self.position_opened and len(data) > 0:

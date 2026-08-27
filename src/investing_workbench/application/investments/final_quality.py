@@ -86,7 +86,13 @@ def build_study_quality_summary(
     return {
         "title": "Fechamento do estudo",
         "status": status,
-        "status_label": "100% pronto para leitura didatica" if status == "complete" else "parcial",
+        "status_label": "estrutura didatica completa" if status == "complete" else "parcial",
+        "validation_scope": "didactic_structure",
+        "decision_grade": False,
+        "validation_caveat": (
+            "Este indicador mede a presenca das explicacoes e controles do estudo; nao valida "
+            "previsao de retorno nem autoriza uma decisao de investimento."
+        ),
         "readiness_score": readiness_score,
         "completed_checks": completed,
         "total_checks": len(checks),
@@ -127,8 +133,8 @@ def _has_monte_carlo(portfolio_lifecycle: dict[str, Any] | None) -> bool:
 def _summary_for_status(*, status: str, warning_count: int) -> str:
     if status == "complete" and warning_count == 0:
         return (
-            "O estudo tem metodologia, realismo de produto, rankings, renda fixa, "
-            "cache observavel e simulacao de renda/aposentadoria suficientes para a leitura final."
+            "As secoes didaticas do estudo estao presentes. Leia premissas, custos e limites; "
+            "completude da estrutura nao significa previsao validada."
         )
     return (
         "O estudo esta utilizavel, mas ainda ha checks parciais ou avisos que precisam ser lidos "

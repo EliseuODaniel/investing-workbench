@@ -87,11 +87,31 @@ class RiskAdjustedAnalyzer:
 
     def analyze(self, context: MetricsInput) -> dict[str, Any]:
         daily_returns = context.daily_returns
+        return_observations = int(len(daily_returns))
+        return_skewness = 0.0
+        return_kurtosis = 3.0
+        probabilistic_sharpe_ratio = 0.5
 
         if len(daily_returns) > 1 and daily_returns.std() != 0:
+            daily_risk_free_rate = (1.0 + self.risk_free_rate) ** (1.0 / 252.0) - 1.0
+            excess_daily_returns = daily_returns - daily_risk_free_rate
+            daily_sharpe = float(excess_daily_returns.mean() / daily_returns.std())
             sharpe_ratio = (daily_returns.mean() * 252 - self.risk_free_rate) / (
                 daily_returns.std() * np.sqrt(252)
             )
+            return_skewness = float(daily_returns.skew()) if len(daily_returns) > 2 else 0.0
+            excess_kurtosis = float(daily_returns.kurt()) if len(daily_returns) > 3 else 0.0
+            return_kurtosis = excess_kurtosis + 3.0
+            denominator_squared = (
+                1.0
+                - (return_skewness * daily_sharpe)
+                + (((return_kurtosis - 1.0) / 4.0) * daily_sharpe**2)
+            )
+            if denominator_squared > 0 and np.isfinite(denominator_squared):
+                test_statistic = (
+                    daily_sharpe * np.sqrt(len(daily_returns) - 1) / np.sqrt(denominator_squared)
+                )
+                probabilistic_sharpe_ratio = float(stats.norm.cdf(test_statistic))
         else:
             sharpe_ratio = 0.0
 
@@ -127,6 +147,10 @@ class RiskAdjustedAnalyzer:
             "sortino_ratio": sortino_ratio,
             "beta": beta,
             "alpha": alpha,
+            "return_observations": return_observations,
+            "return_skewness": return_skewness,
+            "return_kurtosis": return_kurtosis,
+            "probabilistic_sharpe_ratio": probabilistic_sharpe_ratio,
         }
 
 

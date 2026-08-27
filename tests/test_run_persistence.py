@@ -51,8 +51,11 @@ def test_run_service_persists_manifest_and_response(tmp_path: Path) -> None:
     assert manifest["config_snapshot_path"].endswith("config_resolved.json")
     assert manifest["data_profile_path"].endswith("data_profile.json")
     assert manifest["data_fingerprint"] == data_profile["data_fingerprint"]
+    assert manifest["methodology_version"] == "causal-execution-v2"
+    assert manifest["execution_policy"] == "next_open_for_close_signals_and_gap_aware_limits"
     assert response_payload["run_info"]["run_id"] == run_id
     assert response_payload["run_info"]["data_fingerprint"] == data_profile["data_fingerprint"]
+    assert response_payload["run_info"]["methodology_version"] == "causal-execution-v2"
     assert response_payload["run_info"]["report_path"].endswith("report.html")
     assert "warnings" in response_payload
     first_result = next(iter(response_payload["results"].values()))

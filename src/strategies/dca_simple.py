@@ -1,8 +1,9 @@
 """Simple DCA Strategy - Dollar Cost Averaging with periodic fixed purchases."""
 
+from typing import Any, Dict
+
 import pandas as pd
-from typing import Dict, Any, Optional
-from datetime import datetime, timedelta
+
 from .base import BaseStrategy
 
 
@@ -18,7 +19,7 @@ class SimpleDCAStrategy(BaseStrategy):
         initial_capital: float = 30000.0,
         dca_amount: float = 500.0,
         dca_frequency: str = "weekly",  # "weekly", "monthly", "daily"
-        start_immediately: bool = True
+        start_immediately: bool = True,
     ):
         """Initialize Simple DCA strategy.
 
@@ -47,7 +48,7 @@ class SimpleDCAStrategy(BaseStrategy):
             engine: Backtest engine instance
         """
         current_date = row.name
-        current_price = float(row["Close"])
+        current_price = float(row["Open"])
 
         # Check if it's time for next purchase
         if self._should_purchase(current_date, engine):
@@ -55,31 +56,40 @@ class SimpleDCAStrategy(BaseStrategy):
             available_cash = min(self.dca_amount, engine.state.cash)
 
             if available_cash > 0:
-                quantity = available_cash / current_price
+                quantity = engine.quantity_for_buy_budget(current_price, available_cash)
 
                 # Execute buy order
-                engine.buy(
+                filled = engine.buy(
                     timestamp=current_date,
                     price=current_price,
                     quantity=quantity,
-                    layer_id=self.purchase_count + 1
+                    layer_id=self.purchase_count + 1,
                 )
+
+                if not filled:
+                    return
 
                 # Track purchase
                 self.last_purchase_date = current_date
                 self.purchase_count += 1
-                self.total_invested += available_cash
+                self.total_invested += float(engine.state.trades[-1].cost)
                 self.total_btc += quantity
 
-                self.trades.append({
-                    "timestamp": current_date,
-                    "action": "BUY",
-                    "price": current_price,
-                    "quantity": quantity,
-                    "layer": self.purchase_count,
-                    "signal": "DCA_PURCHASE",
-                    "reason": f"DCA {self.dca_frequency} purchase #{self.purchase_count}: {available_cash:.2f} at {current_price:.2f} = {quantity:.6f} BTC"
-                })
+                self.trades.append(
+                    {
+                        "timestamp": current_date,
+                        "action": "BUY",
+                        "price": current_price,
+                        "quantity": quantity,
+                        "layer": self.purchase_count,
+                        "signal": "DCA_PURCHASE",
+                        "reason": (
+                            f"DCA {self.dca_frequency} purchase #{self.purchase_count}: "
+                            f"{available_cash:.2f} at {current_price:.2f} = "
+                            f"{quantity:.6f} BTC"
+                        ),
+                    }
+                )
 
     def _should_purchase(self, current_date, engine) -> bool:
         """Check if we should make a purchase on this date."""
@@ -121,7 +131,7 @@ class SimpleDCAStrategy(BaseStrategy):
             "total_invested": self.total_invested,
             "total_btc": self.total_btc,
             "avg_purchase_price": 0.0,
-            "current_value": 0.0
+            "current_value": 0.0,
         }
 
         if self.total_btc > 0 and len(data) > 0:

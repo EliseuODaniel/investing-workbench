@@ -219,15 +219,36 @@ def estimate_pair_stability(
             stability_score=0.0,
         )
 
+    finite_coint_pvalues = [value for value in coint_pvalues if np.isfinite(value)]
+    finite_betas = [value for value in betas if np.isfinite(value)]
+    finite_half_lives = [value for value in half_lives if np.isfinite(value)]
+    finite_return_corrs = [value for value in return_corrs if np.isfinite(value)]
+
     pass_rate = float(pass_count / window_count)
-    mean_coint_pvalue = float(np.mean(coint_pvalues))
-    mean_beta = float(np.mean(np.abs(betas))) if betas else 0.0
-    mean_half_life = float(np.mean(np.abs(half_lives))) if half_lives else 0.0
-    beta_dispersion = float(np.clip(np.std(betas, ddof=0) / max(mean_beta, 1e-9), 0.0, 1.0))
-    half_life_dispersion = float(
-        np.clip(np.std(half_lives, ddof=0) / max(mean_half_life, 1e-9), 0.0, 1.0)
+    mean_coint_pvalue = float(np.mean(finite_coint_pvalues)) if finite_coint_pvalues else 1.0
+    mean_beta = float(np.mean(np.abs(finite_betas))) if finite_betas else 0.0
+    mean_half_life = float(np.mean(np.abs(finite_half_lives))) if finite_half_lives else 0.0
+    beta_dispersion = (
+        float(np.clip(np.std(finite_betas, ddof=0) / max(mean_beta, 1e-9), 0.0, 1.0))
+        if finite_betas
+        else 1.0
     )
-    return_corr_dispersion = float(np.clip(np.std(return_corrs, ddof=0) / 0.5, 0.0, 1.0))
+    half_life_dispersion = (
+        float(
+            np.clip(
+                np.std(finite_half_lives, ddof=0) / max(mean_half_life, 1e-9),
+                0.0,
+                1.0,
+            )
+        )
+        if finite_half_lives
+        else 1.0
+    )
+    return_corr_dispersion = (
+        float(np.clip(np.std(finite_return_corrs, ddof=0) / 0.5, 0.0, 1.0))
+        if finite_return_corrs
+        else 1.0
+    )
 
     structural_break_risk = float(
         np.clip(

@@ -1,10 +1,11 @@
 """Martingale strategy with trailing take-profit implementation."""
 
-import pandas as pd
-from typing import Optional, Dict
+from typing import Dict, Optional
 
+import pandas as pd
+
+from ..engine import Layer
 from .base import MartingaleStrategy
-from ..engine import State, Layer
 
 
 class MartingaleTrailingTPStrategy(MartingaleStrategy):
@@ -36,17 +37,22 @@ class MartingaleTrailingTPStrategy(MartingaleStrategy):
             row: Current OHLCV bar
             state: Current backtest state
         """
-        close_price = float(row["Close"])
+        open_price = float(row["Open"])
         high_price = float(row["High"])
         low_price = float(row["Low"])
         timestamp = row.name
 
         # Initial buy if no positions
         if not engine.state.layers:
-            self._execute_initial_buy(timestamp, close_price, engine)
+            self._execute_initial_buy(timestamp, open_price, engine)
             return
 
-        # Update trailing stops for all layers
+        # Stops carried from the prior bar are matched before today's high can
+        # move them. This avoids assuming a favorable intrabar high/low order.
+        if self._check_trailing_stops(low_price, open_price, timestamp, engine):
+            return
+
+        # Today's high updates stop levels only for subsequent bars.
         self._update_trailing_stops(high_price, engine)
 
         # Check for layer addition (buy signal)
@@ -54,10 +60,10 @@ class MartingaleTrailingTPStrategy(MartingaleStrategy):
             last_layer = engine.state.layers[-1]
             target_buy_price = self.get_next_buy_price(last_layer.entry_price)
             if low_price <= target_buy_price:
-                self._execute_layer_buy(timestamp, close_price, engine)
-
-        # Check for trailing stop exits (sell signals)
-        self._check_trailing_stops(low_price, close_price, timestamp, engine)
+                fill_price = self.limit_fill_price(
+                    side="buy", limit_price=target_buy_price, open_price=open_price
+                )
+                self._execute_layer_buy(timestamp, fill_price, engine)
 
     def _execute_initial_buy(self, timestamp, price: float, engine) -> None:
         """Execute initial position entry.
@@ -67,15 +73,11 @@ class MartingaleTrailingTPStrategy(MartingaleStrategy):
             price: Execution price
             engine: Backtest engine instance
         """
-        exec_price = price * (1 + self.slippage)
+        exec_price = self.execution_price(price, "buy", engine)
         if engine.state.cash >= self.base_bet:
             quantity = self.calculate_position_size(self.base_bet, exec_price)
             if engine.buy(timestamp, exec_price, quantity):
                 self.last_buy_price = price
-                # Initialize trailing stop for new layer
-                if engine.state.layers:
-                    layer = engine.state.layers[-1]
-                    self.layer_trailing_stops[layer.layer_id] = layer.entry_price
 
     def _execute_layer_buy(self, timestamp, price: float, engine) -> None:
         """Execute additional layer buy.
@@ -88,16 +90,11 @@ class MartingaleTrailingTPStrategy(MartingaleStrategy):
         current_layers = len(engine.state.layers)
         bet_amount = self.calculate_next_bet_size(current_layers)
 
-        exec_price = price * (1 + self.slippage)
+        exec_price = self.execution_price(price, "buy", engine)
         if engine.state.cash >= bet_amount:
             quantity = self.calculate_position_size(bet_amount, exec_price)
             if engine.buy(timestamp, exec_price, quantity):
                 self.last_buy_price = price
-                # Initialize trailing stop for new layer
-                if engine.state.layers:
-                    layer = engine.state.layers[-1]
-                    initial_tp = self.get_target_sell_price(layer.entry_price)
-                    self.layer_trailing_stops[layer.layer_id] = initial_tp
 
     def _update_trailing_stops(self, high_price: float, engine) -> None:
         """Update trailing stops for all open layers.
@@ -107,22 +104,21 @@ class MartingaleTrailingTPStrategy(MartingaleStrategy):
             engine: Backtest engine instance
         """
         for layer in engine.state.layers:
-            if layer.layer_id not in self.layer_trailing_stops:
-                # Initialize trailing stop if not exists
-                self.layer_trailing_stops[layer.layer_id] = layer.entry_price
+            activation_price = layer.entry_price * (1 + self.take_profit)
+            current_stop = self.layer_trailing_stops.get(layer.layer_id)
+            if current_stop is None and high_price < activation_price:
+                continue
 
-            current_stop = self.layer_trailing_stops[layer.layer_id]
+            # A high observed in this candle can activate or raise the stop,
+            # but the new level is eligible only from the following candle.
+            trail_price = high_price * (1 - self.trailing_percent)
+            self.layer_trailing_stops[layer.layer_id] = max(
+                activation_price,
+                current_stop or activation_price,
+                trail_price,
+            )
 
-            # Calculate new potential trailing stop
-            new_stop = layer.entry_price * (1 + self.take_profit)
-            if high_price > layer.entry_price * (1 + self.take_profit):
-                # Price is above initial take profit, start trailing
-                trail_price = high_price * (1 - self.trailing_percent)
-                new_stop = max(current_stop, trail_price)
-
-            self.layer_trailing_stops[layer.layer_id] = new_stop
-
-    def _check_trailing_stops(self, low_price: float, close_price: float, timestamp, engine) -> None:
+    def _check_trailing_stops(self, low_price: float, open_price: float, timestamp, engine) -> bool:
         """Check if any trailing stops have been triggered.
 
         Args:
@@ -139,16 +135,18 @@ class MartingaleTrailingTPStrategy(MartingaleStrategy):
 
                 # Check if trailing stop was hit
                 if low_price <= trailing_stop:
-                    exec_price = close_price * (1 - self.slippage)
+                    raw_fill = self.stop_fill_price(
+                        side="sell", stop_price=trailing_stop, open_price=open_price
+                    )
+                    exec_price = self.execution_price(raw_fill, "sell", engine)
                     self._execute_trailing_sell(timestamp, exec_price, layer, engine)
 
                     # Remove trailing stop for this layer
                     del self.layer_trailing_stops[layer.layer_id]
-                    break  # Only sell one layer per bar (LIFO)
+                    return True  # Only sell one layer per bar (LIFO)
+        return False
 
-    def _execute_trailing_sell(
-        self, timestamp, price: float, layer: Layer, engine
-    ) -> None:
+    def _execute_trailing_sell(self, timestamp, price: float, layer: Layer, engine) -> None:
         """Execute trailing stop sell.
 
         Args:

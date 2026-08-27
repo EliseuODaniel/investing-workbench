@@ -124,9 +124,17 @@ uv run iwb research optimize plan \
   --config configs/test.yaml \
   --space-file configs/optimization_simple_martingale.yaml
 uv run iwb research walk-forward run --config configs/test.yaml
-uv run iwb research monte-carlo run --run-id <run_id> --simulations 500
+uv run iwb research monte-carlo run \
+  --run-id <run_id> \
+  --simulations 500 \
+  --method moving_block_bootstrap \
+  --block-size 5
 uv run iwb research experiments list --limit 20
 ```
+
+`moving_block_bootstrap` is the default and preserves short contiguous trade sequences. Omit
+`--block-size` to use the automatic value. Fewer than 30 closed trades produce a small-sample
+warning.
 
 Use the B3 pairs laboratory:
 

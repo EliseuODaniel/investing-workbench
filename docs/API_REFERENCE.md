@@ -822,6 +822,10 @@ POST /walkforward
 
 Executes persisted walk-forward validation with rolling train and test windows.
 
+Training and test runs share the complete execution-cost and liquidity contract. Multi-candidate
+windows identify the training-Sharpe selection separately from out-of-sample metrics. A single
+unchanged strategy is labeled `rolling_fixed_parameter_oos`, not parameter optimization.
+
 ### 17. List Persisted Walk-Forward Validations
 
 **Endpoint**
@@ -857,6 +861,10 @@ POST /montecarlo
 ```
 
 Executes and persists Monte Carlo robustness analysis using either a fresh config-driven run or an existing `run_id`.
+
+The default method is `moving_block_bootstrap`. `block_size` is optional; when omitted, it is
+derived from the number of closed trades. Analyses with fewer than 30 closed trades return an
+explicit small-sample warning.
 
 ### 21. List Persisted Monte Carlo Analyses
 
@@ -998,6 +1006,10 @@ interface StrategyMetrics {
   total_trades: number;       // Number of trades
   avg_trade_pnl: number;      // Average P&L per trade
   volatility: number;         // Annualized volatility
+  return_observations: number;
+  return_skewness: number;
+  return_kurtosis: number;
+  probabilistic_sharpe_ratio: number;
   total_interest_earned: number;
   total_fees_paid: number;
   total_dividends_received: number;
@@ -1014,7 +1026,8 @@ interface MonteCarloRequest {
   strategies?: string[];
   simulation_count?: number;     // Default: 500
   random_seed?: number;          // Default: 42
-  method?: "bootstrap" | "shuffle";
+  method?: "moving_block_bootstrap" | "bootstrap" | "shuffle";
+  block_size?: number;            // Optional; automatic when omitted
   ruin_threshold_pct?: number;   // Default: 0.30
 }
 ```

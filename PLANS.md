@@ -127,7 +127,7 @@ Last updated: `2026-08-27T16:29:27-03:00`
 - Expanded catalog coverage with additional FIIs, BDRs, a crypto ETF comparison, new presets for FIIs/BDRs/risk spectrum, and Market Explorer curated lists for income, FIIs, exterior via B3, NTN-B ETFs, Tesouro Direto, and risk ladder.
 - Added a deterministic Monte Carlo preview to the withdrawal plan, using real CAGR, annual volatility, approximate P50/P25/P10 income scenarios, years of target-income coverage, and an explicit caveat before full monthly resampling exists.
 - Extended the Monte Carlo preview with a 30-year monthly exhaustion simulation over favorable, base, and adverse sequences, showing withdrawal amount, success rate, final balance, and exhaustion year when applicable.
-- Added reproducible stochastic monthly Monte Carlo with 250 trajectories, stable per-asset seed, success rate, final-balance percentiles, median exhaustion timing, and compact frontend rendering inside the withdrawal plan.
+- Added reproducible stochastic monthly Monte Carlo with 5,000 trajectories, stable per-asset seed, Student-t tail shocks, success rate, final-balance percentiles, median exhaustion timing, and compact frontend rendering inside the withdrawal plan.
 - Added `product_data_plan` to the investments catalog, exposing source registry, integration status, family coverage, next release candidates, quality gates, and a setup-tab UI panel for the post-roadmap data track.
 - Expanded `product_data_plan` into the 1-9 implementation track with connector status, expected fields, local source manifest, release packages, market-filter backlog, validation gates, and UI readiness summaries.
 - Added the first controlled product-data refresh endpoint for `b3_fii_listed`, persisting a local CSV seed plus `manifest.json`, exposing row count/checksum/schema in the catalog manifest, and wiring the setup panel to trigger the refresh.
@@ -154,6 +154,20 @@ Last updated: `2026-08-27T16:29:27-03:00`
 - Added a decision-profile request layer for objective, horizon, liquidity, mark-to-market tolerance, tax view, and monthly income target.
 - Added scenario cards for income capacity, retirement real return, capital preservation, and wealth accumulation.
 - Added tests around the new investment narrative contract and result panels.
+
+## Simulation Reliability Hardening (Delivered 2026-08-27)
+
+- Versioned new backtests as `causal-execution-v2` and invalidate unversioned legacy results for
+  current comparisons.
+- Deferred completed-close signals to the next open and made pre-existing limit/stop matching
+  gap-aware and conservative on ambiguous candles.
+- Centralized fee/slippage application and added warnings for zero costs and uncapped liquidity.
+- Preserved the complete cost/liquidity contract across walk-forward train/test windows and made
+  train selection versus out-of-sample evidence explicit.
+- Made moving-block bootstrap the Monte Carlo default, added small-sample warnings, and increased
+  retirement studies to 5,000 heavy-tail paths.
+- Added probabilistic Sharpe diagnostics and multiple-testing-adjusted optimization confidence.
+- Documented validation scope and non-decision-grade limits in `docs/SIMULATION_VALIDATION.md`.
 
 ## Migration Guardrails
 - The existing `src/` runtime remains valid until the new architecture is feature-complete.

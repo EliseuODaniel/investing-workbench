@@ -1,11 +1,11 @@
 """Hybrid DCA + Martingale strategy implementation."""
 
-import pandas as pd
 from datetime import datetime, timedelta
 from typing import Optional
 
+import pandas as pd
+
 from .base import MartingaleStrategy
-from ..engine import State
 
 
 class DCAHybridStrategy(MartingaleStrategy):
@@ -25,7 +25,7 @@ class DCAHybridStrategy(MartingaleStrategy):
         max_martingale_layers: int = 3,
         dca_trigger_threshold: float = 0.05,  # 5% below moving average
         moving_average_period: int = 50,
-        **kwargs
+        **kwargs,
     ):
         """Initialize hybrid DCA-Martingale strategy.
 
@@ -46,6 +46,7 @@ class DCAHybridStrategy(MartingaleStrategy):
         self.last_dca_date: Optional[datetime] = None
         self.price_history: list = []
         self.current_ma: float = 0.0
+        self.pending_dca = False
 
     def on_bar(self, row: pd.Series, engine) -> None:
         """Process current bar and generate trading signals.
@@ -55,19 +56,24 @@ class DCAHybridStrategy(MartingaleStrategy):
             state: Current backtest state
         """
         close_price = float(row["Close"])
+        open_price = float(row["Open"])
         high_price = float(row["High"])
         low_price = float(row["Low"])
         timestamp = row.name
+
+        if self.pending_dca:
+            self._execute_dca(timestamp, open_price, engine)
+            self.pending_dca = False
 
         # Update moving average
         self._update_moving_average(close_price)
 
         # Check for DCA opportunity
-        self._check_dca_opportunity(timestamp, close_price, engine)
+        self._check_dca_opportunity(timestamp, close_price, open_price, engine)
 
         # Check for Martingale layers (limited)
         if engine.state.layers:
-            self._check_martingale_signals(timestamp, high_price, low_price, engine, close_price)
+            self._check_martingale_signals(timestamp, open_price, high_price, low_price, engine)
 
     def _update_moving_average(self, price: float) -> None:
         """Update moving average calculation.
@@ -83,10 +89,10 @@ class DCAHybridStrategy(MartingaleStrategy):
 
         # Calculate moving average
         if len(self.price_history) >= self.moving_average_period:
-            recent_prices = self.price_history[-self.moving_average_period:]
+            recent_prices = self.price_history[-self.moving_average_period :]
             self.current_ma = sum(recent_prices) / len(recent_prices)
 
-    def _check_dca_opportunity(self, timestamp, price: float, engine) -> None:
+    def _check_dca_opportunity(self, timestamp, price: float, open_price: float, engine) -> None:
         """Check if DCA purchase should be executed.
 
         Args:
@@ -105,10 +111,19 @@ class DCAHybridStrategy(MartingaleStrategy):
         # 1. No positions (initial DCA)
         # 2. Price is significantly below moving average
         # 3. Have enough cash
-        exec_price = price * (1 + self.slippage)
-        if (not engine.state.layers or price_dip >= self.dca_trigger_threshold) and engine.state.cash >= self.dca_amount:
-            if engine.buy(timestamp, exec_price, self.dca_amount / exec_price):
-                self.last_dca_date = timestamp
+        if not engine.state.layers:
+            self._execute_dca(timestamp, open_price, engine)
+        elif price_dip >= self.dca_trigger_threshold:
+            self.pending_dca = True
+
+    def _execute_dca(self, timestamp, price: float, engine) -> None:
+        """Execute a scheduled DCA at an opening price with cost-aware sizing."""
+        if engine.state.cash < self.dca_amount:
+            return
+        exec_price = self.execution_price(price, "buy", engine)
+        quantity = engine.quantity_for_buy_budget(exec_price, self.dca_amount)
+        if quantity > 0 and engine.buy(timestamp, exec_price, quantity):
+            self.last_dca_date = timestamp
 
     def _should_dca(self, timestamp) -> bool:
         """Check if DCA should be executed based on frequency.
@@ -134,7 +149,7 @@ class DCAHybridStrategy(MartingaleStrategy):
             return False
 
     def _check_martingale_signals(
-        self, timestamp, high_price: float, low_price: float, engine, close_price: float
+        self, timestamp, open_price: float, high_price: float, low_price: float, engine
     ) -> None:
         """Check for Martingale buy and sell signals.
 
@@ -157,12 +172,19 @@ class DCAHybridStrategy(MartingaleStrategy):
             target_buy_price = last_layer.entry_price * (1 - conservative_drop_step)
 
             if low_price <= target_buy_price:
-                self._execute_martingale_buy(timestamp, engine.state.layers[-1], engine, close_price)
+                fill_price = self.limit_fill_price(
+                    side="buy", limit_price=target_buy_price, open_price=open_price
+                )
+                self._execute_martingale_buy(timestamp, engine.state.layers[-1], engine, fill_price)
+                return
 
         # Check for layer exit (take profit)
         target_sell_price = self.get_target_sell_price(last_layer.entry_price)
         if high_price >= target_sell_price:
-            self._execute_martingale_sell(timestamp, close_price, last_layer, engine)
+            fill_price = self.limit_fill_price(
+                side="sell", limit_price=target_sell_price, open_price=open_price
+            )
+            self._execute_martingale_sell(timestamp, fill_price, last_layer, engine)
 
     def _execute_martingale_buy(self, timestamp, last_layer, engine, close_price: float) -> None:
         """Execute Martingale layer buy.
@@ -175,8 +197,8 @@ class DCAHybridStrategy(MartingaleStrategy):
         current_layers = len(engine.state.layers)
         # More conservative sizing for hybrid
         conservative_multiplier = self.multiplier * 0.8
-        bet_amount = self.base_bet * (conservative_multiplier ** current_layers)
-        exec_price = close_price * (1 + self.slippage)
+        bet_amount = self.base_bet * (conservative_multiplier**current_layers)
+        exec_price = self.execution_price(close_price, "buy", engine)
 
         if engine.state.cash >= bet_amount:
             quantity = self.calculate_position_size(bet_amount, exec_price)
@@ -191,7 +213,7 @@ class DCAHybridStrategy(MartingaleStrategy):
             layer: Layer to sell
             engine: Backtest engine instance
         """
-        exec_price = price * (1 - self.slippage)
+        exec_price = self.execution_price(price, "sell", engine)
         engine.sell(timestamp, exec_price, layer.quantity, layer.layer_id)
 
     def get_metrics(self) -> dict:

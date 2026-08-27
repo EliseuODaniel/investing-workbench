@@ -15,7 +15,8 @@ export function useMonteCarlo(
     simulationsText: '250',
     seedText: '42',
     ruinThresholdText: '0.30',
-    method: 'bootstrap',
+    method: 'moving_block_bootstrap',
+    blockSizeText: '',
   });
   const [latestExecution, setLatestExecution] = useState<MonteCarloResultsPayload | null>(null);
   const [executions, setExecutions] = useState<MonteCarloManifest[]>([]);

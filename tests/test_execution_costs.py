@@ -146,7 +146,9 @@ def test_run_serializes_execution_log_for_partial_fill_behavior():
     assert result["execution_summary"]["partial_fill_count"] == 1
     assert result["execution_summary"]["liquidity_constrained"] is True
     assert result["warnings"] == [
-        "One or more orders were partially filled due to configured liquidity limits."
+        "One or more orders were partially filled due to configured liquidity limits.",
+        "Central fees and slippage are zero; results may be optimistic unless the strategy "
+        "defines its own explicit execution costs.",
     ]
 
 
@@ -173,5 +175,19 @@ def test_run_reports_execution_warning_for_rejected_buy():
     assert result["execution_summary"]["rejected_buy_count"] == 1
     assert result["execution_summary"]["rejected_order_count"] == 1
     assert result["warnings"] == [
-        "One or more buy orders were rejected because cash or liquidity was insufficient."
+        "One or more buy orders were rejected because cash or liquidity was insufficient.",
+        "Central fees and slippage are zero; results may be optimistic unless the strategy "
+        "defines its own explicit execution costs.",
     ]
+
+
+def test_strategy_slippage_is_not_charged_twice_when_engine_models_it() -> None:
+    from src.strategies.martingale_fixed import MartingaleFixedStrategy
+
+    strategy = MartingaleFixedStrategy(slippage=0.01)
+    engine = BacktestEngine(initial_cash=1_000.0, buy_slippage=0.02)
+
+    requested = strategy.execution_price(100.0, "buy", engine)
+    assert requested == 100.0
+    assert engine.buy(pd.Timestamp("2024-01-01"), requested, 1.0, layer_id=1)
+    assert engine.state.trades[-1].price == 102.0

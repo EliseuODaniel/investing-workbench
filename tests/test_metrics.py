@@ -57,6 +57,10 @@ class TestMetricsCalculation:
         # Sharpe ratio should be calculated
         assert isinstance(metrics["sharpe_ratio"], float)
         assert not np.isnan(metrics["sharpe_ratio"])
+        assert metrics["return_observations"] == 99
+        assert 0.0 <= metrics["probabilistic_sharpe_ratio"] <= 1.0
+        assert np.isfinite(metrics["return_skewness"])
+        assert np.isfinite(metrics["return_kurtosis"])
 
     def test_trade_statistics(self):
         """Test trade statistics calculation."""

@@ -264,7 +264,9 @@ def test_compare_builds_cross_asset_payload(monkeypatch: Any, tmp_path: Any) -> 
     assert any(item["path_id"] == "adverse_sequence" for item in monthly_sequence["paths"])
     stochastic = monthly_sequence["stochastic"]
     assert stochastic["title"] == "Monte Carlo estocastico mensal"
-    assert stochastic["simulation_count"] == 250
+    assert stochastic["simulation_count"] == 5_000
+    assert stochastic["shock_distribution"] == "student_t"
+    assert stochastic["degrees_of_freedom"] == 5.0
     assert 0 <= stochastic["success_rate"] <= 1
     assert (
         stochastic["percentiles"]["final_balance_p10"]

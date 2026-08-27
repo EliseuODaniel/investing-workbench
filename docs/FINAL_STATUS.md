@@ -1,5 +1,17 @@
 # Final Status
 
+## Simulation reliability hardening (2026-08-27)
+
+- Corrected same-candle look-ahead in close-driven strategies and breakout resistance.
+- Added next-open signal execution, gap-aware known orders, conservative ambiguous-candle rules,
+  single-application costs, walk-forward cost parity, moving-block Monte Carlo, probabilistic
+  Sharpe diagnostics, and methodology-versioned artifacts.
+- Corrected ATR reference timing, trailing-stop activation, risk-cap close ordering, and non-finite
+  pairs statistics.
+- Current gate: 314 backend tests, Ruff, Black, mypy, frontend lint/tests, and production build
+  passed. Frontend validation ran on Node 20; Node 22 remains the homologation reference.
+- Scope and residual limits: `docs/SIMULATION_VALIDATION.md`.
+
 ## CLI delivery (2026-08-27)
 
 - Added installable `iwb` and `investing-workbench` executables.
@@ -55,7 +67,7 @@ Delivered areas:
 - Catalog coverage now includes additional FIIs, BDRs, a crypto ETF comparison, presets for FIIs/BDRs/risk spectrum, and curated Market Explorer lists for income, FIIs, exterior via B3, NTN-B ETFs, Tesouro Direto, and risk ladder.
 - Withdrawal planning now includes a deterministic Monte Carlo preview with approximate P50/P25/P10 income scenarios, real return, volatility, target-income coverage, and an explicit caveat before full monthly resampling exists.
 - The Monte Carlo preview now includes a 30-year monthly exhaustion simulation for favorable, base, and adverse sequences, showing withdrawal amount, success rate, final balance, and exhaustion timing.
-- Withdrawal planning now includes reproducible stochastic monthly Monte Carlo with 250 trajectories, stable per-asset seed, success rate, final-balance percentiles, median exhaustion timing, and compact frontend rendering.
+- Withdrawal planning now includes reproducible stochastic monthly Monte Carlo with 5,000 trajectories, stable per-asset seed, Student-t tail shocks, success rate, final-balance percentiles, median exhaustion timing, and compact frontend rendering.
 - Catalog instruments now expose product profiles for investability, liquidity, tax treatment, income policy, fee model, and data quality across real products, proxies, indices, Tesouro Direto, and model portfolios.
 - Investment comparison responses now include `study_quality`, a final readiness checklist rendered in the result view with methodology, product realism, rankings, fixed income, cache, retirement/Monte Carlo, warnings, and completion score.
 - Investment catalog responses now include `product_data_plan`, the first post-roadmap product-data track with source registry, connector status, expected fields, local source manifest, family coverage, release candidates, market-filter backlog, validation gates, and a setup-tab panel.
@@ -189,6 +201,11 @@ Local verification on `2026-05-04`:
 ## Known Intentional Limits
 
 - Parameter optimization, walk-forward validation, and Monte Carlo robustness now exist as persisted backend workflows.
+- Simulation hardening now uses causal next-open execution for close signals, gap-aware known
+  limits/stops, conservative ambiguous-bar handling, centralized cost application, complete
+  walk-forward cost parity, moving-block Monte Carlo, probabilistic Sharpe diagnostics, and
+  methodology-versioned artifacts. The validation scope and remaining limits are documented in
+  `docs/SIMULATION_VALIDATION.md`.
 - Dataset cataloging and dataset selection now exist across the API, CLI, and frontend.
 - Dataset import, supported refresh flows, richer validation diagnostics, and research drilldowns are now available.
 - Dataset provenance and event history are now persisted for managed datasets.

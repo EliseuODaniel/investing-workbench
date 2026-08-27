@@ -1,8 +1,9 @@
 """Breakout Strategy - Trade based on price breakouts from n-day highs."""
 
+from typing import Any, Dict, Optional
+
 import pandas as pd
-import numpy as np
-from typing import Dict, Any, Optional
+
 from .base import BaseStrategy
 
 
@@ -23,7 +24,7 @@ class BreakoutStrategy(BaseStrategy):
         position_size_pct: float = 0.5,  # Use 50% of available cash per position
         min_cash_reserve: float = 1000.0,
         max_positions: int = 1,  # Max concurrent positions
-        slippage: float = 0.0005
+        slippage: float = 0.0005,
     ):
         """Initialize Breakout strategy.
 
@@ -51,6 +52,8 @@ class BreakoutStrategy(BaseStrategy):
         self.lows = []
         self.positions = []  # Track multiple positions
         self.trade_count = 0
+        self.pending_entry: Optional[Dict[str, Any]] = None
+        self.pending_exit_layers: set[int] = set()
 
     def on_bar(self, row: pd.Series, engine) -> None:
         """Process each bar for breakout logic.
@@ -60,42 +63,46 @@ class BreakoutStrategy(BaseStrategy):
             engine: Backtest engine instance
         """
         current_date = row.name
+        current_open = float(row["Open"])
         current_price = float(row["Close"])
         current_high = float(row["High"])
         current_low = float(row["Low"])
 
-        # Store price data
-        self.price_history.append(current_price)
+        # Signals based on a completed candle can only trade at the next
+        # available price. Execute yesterday's intents before reading today's
+        # close to keep signal and fill timestamps causally separated.
+        self._execute_pending_orders(current_date, current_open, engine)
 
         # Need enough data for lookback
         if len(self.price_history) < self.lookback_period:
+            self.price_history.append(current_price)
             self.highs.append(current_high)
             self.lows.append(current_low)
             return
 
-        # Calculate rolling high and low
-        recent_prices = pd.Series(self.price_history[-self.lookback_period:])
-        recent_highs = pd.Series(self.highs[-self.lookback_period:])
-        recent_lows = pd.Series(self.lows[-self.lookback_period:])
-
+        # Calculate resistance/support exclusively from completed prior bars.
+        recent_prices = pd.Series(self.price_history[-self.lookback_period :])
+        recent_highs = pd.Series(self.highs[-self.lookback_period :])
         rolling_high = max(recent_highs.max(), recent_prices.max())
-        rolling_low = min(recent_lows.min(), recent_prices.min())
 
-        # Update rolling highs/lows
-        self.highs.append(current_high)
-        self.lows.append(current_low)
-        if len(self.highs) > self.lookback_period * 2:  # Keep history manageable
-            self.highs = self.highs[-self.lookback_period:]
-        if len(self.lows) > self.lookback_period * 2:
-            self.lows = self.lows[-self.lookback_period:]
-
-        # Check for new breakouts
+        # Generate intents at the close. They are filled at the next open.
         self._check_breakouts(current_date, current_price, rolling_high, engine)
         self._update_stops(current_date, current_price, engine)
 
+        self.price_history.append(current_price)
+        self.highs.append(current_high)
+        self.lows.append(current_low)
+        history_limit = self.lookback_period * 2
+        if len(self.price_history) > history_limit:
+            self.price_history = self.price_history[-history_limit:]
+        if len(self.highs) > history_limit:
+            self.highs = self.highs[-history_limit:]
+        if len(self.lows) > history_limit:
+            self.lows = self.lows[-history_limit:]
+
     def _check_breakouts(self, timestamp, price, resistance_level, engine):
         """Check for new breakout opportunities."""
-        if len(self.positions) >= self.max_positions:
+        if self.pending_entry is not None or len(self.positions) >= self.max_positions:
             return
 
         # Check if we have enough cash
@@ -110,45 +117,16 @@ class BreakoutStrategy(BaseStrategy):
         if breakout_pct < self.breakout_threshold:
             return
 
-        # Position sizing based on breakout strength
-        cash_to_use = available_cash * self.position_size_pct
-        exec_price = price * (1 + self.slippage)
-        quantity = cash_to_use / exec_price
-
-        if quantity > 0:
-            # Execute buy
-            engine.buy(timestamp=timestamp, price=exec_price, quantity=quantity, layer_id=len(self.positions) + 1)
-
-            # Calculate stop loss
-            stop_loss = exec_price * (1 - self.trailing_stop_pct)
-
-            # Track position
-            position = {
-                "entry_price": exec_price,
-                "quantity": quantity,
-                "entry_date": timestamp,
-                "stop_loss": stop_loss,
-                "highest_price": exec_price,  # For trailing stop
-                "layer": len(self.positions) + 1
-            }
-            self.positions.append(position)
-            self.trade_count += 1
-
-            self.trades.append({
-                "timestamp": timestamp,
-                "action": "BUY",
-                "price": exec_price,
-                "quantity": quantity,
-                "layer": position["layer"],
-                "signal": "BREAKOUT_BUY",
-                "reason": f"Breakout: {price:.2f} (+{breakout_pct:.2%}) above {resistance_level:.2f}, Stop: {stop_loss:.2f}"
-            })
+        self.pending_entry = {
+            "signal_date": timestamp,
+            "signal_price": price,
+            "resistance_level": resistance_level,
+            "breakout_pct": breakout_pct,
+        }
 
     def _update_stops(self, timestamp, price, engine):
         """Update trailing stops and check for exits."""
-        positions_to_remove = []
-
-        for i, position in enumerate(self.positions):
+        for position in self.positions:
             # Update trailing stop if price moved up
             if price > position["highest_price"]:
                 new_stop = price * (1 - self.trailing_stop_pct)
@@ -158,35 +136,90 @@ class BreakoutStrategy(BaseStrategy):
 
             # Check if stop loss triggered
             if price <= position["stop_loss"]:
-                # Execute sell
-                exec_price = price * (1 - self.slippage)
-                engine.sell(
+                self.pending_exit_layers.add(int(position["layer"]))
+
+    def _execute_pending_orders(self, timestamp, open_price: float, engine) -> None:
+        """Fill prior-close signals at the current bar open."""
+        if self.pending_exit_layers:
+            remaining_positions = []
+            for position in self.positions:
+                layer_id = int(position["layer"])
+                if layer_id not in self.pending_exit_layers:
+                    remaining_positions.append(position)
+                    continue
+                exec_price = self.execution_price(open_price, "sell", engine)
+                if not engine.sell(
                     timestamp=timestamp,
                     price=exec_price,
                     quantity=position["quantity"],
-                    layer_id=position["layer"]
-                )
-
-                # Calculate P&L
+                    layer_id=layer_id,
+                ):
+                    remaining_positions.append(position)
+                    continue
                 pnl = (exec_price - position["entry_price"]) * position["quantity"]
                 holding_days = (timestamp - position["entry_date"]).days
+                self.trades.append(
+                    {
+                        "timestamp": timestamp,
+                        "action": "SELL",
+                        "price": exec_price,
+                        "quantity": position["quantity"],
+                        "layer": layer_id,
+                        "pnl": pnl,
+                        "signal": "BREAKOUT_STOP",
+                        "reason": (
+                            "Stop confirmed on the prior close and filled at the next open; "
+                            f"P&L: {pnl:.2f} after {holding_days} days"
+                        ),
+                    }
+                )
+            self.positions = remaining_positions
+            self.pending_exit_layers.clear()
 
-                self.trades.append({
-                    "timestamp": timestamp,
-                    "action": "SELL",
-                    "price": price,
-                    "quantity": position["quantity"],
-                    "layer": position["layer"],
-                    "pnl": pnl,
-                    "signal": "BREAKOUT_STOP",
-                    "reason": f"Stop loss triggered: {price:.2f} vs stop {position['stop_loss']:.2f}, P&L: {pnl:.2f} after {holding_days} days"
-                })
+        if self.pending_entry is None or len(self.positions) >= self.max_positions:
+            return
 
-                positions_to_remove.append(i)
+        available_cash = max(engine.state.cash - self.min_cash_reserve, 0.0)
+        cash_to_use = available_cash * self.position_size_pct
+        exec_price = self.execution_price(open_price, "buy", engine)
+        quantity = engine.quantity_for_buy_budget(exec_price, cash_to_use)
+        layer_id = max((int(item["layer"]) for item in self.positions), default=0) + 1
+        signal = self.pending_entry
+        self.pending_entry = None
+        if quantity <= 0 or not engine.buy(
+            timestamp=timestamp,
+            price=exec_price,
+            quantity=quantity,
+            layer_id=layer_id,
+        ):
+            return
 
-        # Remove closed positions
-        for i in reversed(positions_to_remove):
-            self.positions.pop(i)
+        stop_loss = exec_price * (1 - self.trailing_stop_pct)
+        position = {
+            "entry_price": exec_price,
+            "quantity": quantity,
+            "entry_date": timestamp,
+            "stop_loss": stop_loss,
+            "highest_price": exec_price,
+            "layer": layer_id,
+        }
+        self.positions.append(position)
+        self.trade_count += 1
+        self.trades.append(
+            {
+                "timestamp": timestamp,
+                "action": "BUY",
+                "price": exec_price,
+                "quantity": quantity,
+                "layer": layer_id,
+                "signal": "BREAKOUT_BUY",
+                "reason": (
+                    f"Prior-close breakout at {signal['signal_price']:.2f} "
+                    f"(+{signal['breakout_pct']:.2%}) over "
+                    f"{signal['resistance_level']:.2f}; filled at next open"
+                ),
+            }
+        )
 
     def get_signals(self, data: pd.DataFrame) -> Dict[str, Any]:
         """Get strategy signals for analysis.
@@ -204,11 +237,11 @@ class BreakoutStrategy(BaseStrategy):
             "total_trades": self.trade_count,
             "current_resistance": 0.0,
             "current_support": 0.0,
-            "price_history_length": len(self.price_history)
+            "price_history_length": len(self.price_history),
         }
 
         if len(self.price_history) >= self.lookback_period:
-            recent_prices = pd.Series(self.price_history[-self.lookback_period:])
+            recent_prices = pd.Series(self.price_history[-self.lookback_period :])
             signals["current_resistance"] = recent_prices.max()
             signals["current_support"] = recent_prices.min()
 
@@ -222,3 +255,5 @@ class BreakoutStrategy(BaseStrategy):
         self.lows = []
         self.positions = []
         self.trade_count = 0
+        self.pending_entry = None
+        self.pending_exit_layers = set()

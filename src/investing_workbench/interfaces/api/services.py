@@ -194,5 +194,6 @@ def to_montecarlo_request(request: MonteCarloRequestModel) -> MonteCarloRequest:
         simulation_count=request.simulation_count,
         random_seed=request.random_seed,
         method=MonteCarloMethod(request.method),
+        block_size=request.block_size,
         ruin_threshold_pct=request.ruin_threshold_pct,
     )

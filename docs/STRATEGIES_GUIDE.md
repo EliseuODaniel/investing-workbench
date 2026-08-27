@@ -2,6 +2,12 @@
 
 This guide provides comprehensive documentation of the available trading strategies inside Investing Workbench, including their theoretical foundations, parameters, and optimal use cases.
 
+All strategies follow the `causal-execution-v2` contract. A decision that depends on a completed
+close executes at the next open. A limit or stop known before the candle may match its range at the
+target or a conservative gap-open price. Engine fees and slippage apply once. See
+[`SIMULATION_VALIDATION.md`](SIMULATION_VALIDATION.md) for the authoritative execution rules and
+limitations.
+
 ## Overview
 
 The framework includes two main categories of strategies:
@@ -41,7 +47,7 @@ The framework includes two main categories of strategies:
 2. If price drops by drop_step% (low <= target), buy next layer
 3. Layer size = base_bet * (multiplier ^ layer_number)
 4. When any layer hits take_profit target (high >= target), sell that layer
-5. All trades execute at close price with 0.05% slippage
+5. Initial allocation executes at open; pre-existing targets use gap-aware limit fills
 6. Repeat until max_layers or end of data
 ```
 
@@ -52,10 +58,10 @@ The framework includes two main categories of strategies:
 - **Sell Signals**: `high_price >= target_sell_price` (take-profit triggers)
 
 **Trade Execution**:
-- **Price**: `close_price` of the candle
-- **Slippage**: Default 0.05% (configurable via strategy kwargs)
-- **Fill Guarantee**: All detected signals execute (no missed fills)
-- **Conservative Model**: Avoids unrealistic perfect-timing assumptions
+- **Price**: Target price or a conservative gap-open price
+- **Slippage**: Applied once by the central engine when configured
+- **Fill Rule**: A known limit fills only if the candle range touches it
+- **Ambiguous Candle**: Mutually exclusive buy/sell targets allow one conservative event
 
 #### Parameters
 
@@ -119,7 +125,7 @@ Win Rate > 1 / (1 + take_profit * (1 / drop_step))
    - Position size: adjusted_base_bet * (multiplier ^ layer_number)
 5. High volatility = smaller positions, wider targets
 6. Low volatility = larger positions, tighter targets
-7. All trades execute at close price with default 0.05% slippage
+7. Volatility inputs exclude the candle being matched; known targets use gap-aware fills
 ```
 
 #### Signal & Execution Model
@@ -141,10 +147,10 @@ volatility_adjusted_tp = base_target * (1 + volatility_factor * 0.1)  # Slight a
 signal = high_price >= volatility_adjusted_tp
 ```
 
-**Trade Execution**: All trades execute at `close_price` with configurable slippage:
+**Trade Execution**: Known targets fill at their limit or a conservative gap-open price:
 ```python
-execution_price = close_price * (1 - slippage)  # BUY
-execution_price = close_price * (1 + slippage)  # SELL
+buy_price = min(open_price, buy_limit)
+sell_price = max(open_price, sell_limit)
 ```
 
 #### Volatility Calculations
@@ -210,10 +216,10 @@ adjusted_base_bet = base_bet / (1 + vol_multiplier * volatility_ratio)
 
 ```
 1. Execute standard Martingale buy signals (low <= target)
-2. Set trailing stop when position becomes profitable
+2. Activate the trailing stop only after the take-profit threshold is observed
 3. Trail stop by trailing_percent from peak price
-4. Sell when price hits trailing stop or take-profit target (high >= target)
-5. All trailing stop sells execute at close price with slippage
+4. A stop activated or raised by one candle becomes eligible from the following candle
+5. A stop carried from the prior candle fills at the stop or conservative gap-open price
 6. Continue layer management as standard Martingale
 ```
 
@@ -225,9 +231,9 @@ if current_price > entry_price * (1 + take_profit):
     peak_price = max(peak_price, current_price)
     trailing_stop = peak_price * (1 - trailing_percent)
 
-# Trailing stop execution at close with slippage
-elif current_price <= trailing_stop:
-    execute_sell(price=current_price * (1 + slippage))
+# A newly observed high moves the stop only for later candles.
+if low_price <= prior_trailing_stop:
+    execute_sell(price=min(open_price, prior_trailing_stop))
 ```
 
 #### Parameters
@@ -287,7 +293,7 @@ elif current_price <= trailing_stop:
 4. Execute risk-constrained Martingale with conservative execution:
    - Buy triggers: low_price <= target AND within risk limits
    - Position size: min(base_bet * (multiplier ^ layer_number), risk_limit)
-   - All trades execute at close price with default 0.05% slippage
+   - Known targets use gap-aware fills; a close-confirmed emergency stop executes next open
 5. Trigger emergency stop if losses exceed stop_loss_pct
 6. Reset risk metrics on profitable periods
 ```
@@ -311,14 +317,14 @@ emergency_signal = current_drawdown >= stop_loss_pct
 signal = take_profit_signal or emergency_signal
 ```
 
-**Trade Execution**: All trades execute at `close_price` with configurable slippage:
+**Trade Execution**: Targets are gap-aware; emergency signals wait for the next open:
 ```python
-execution_price = close_price * (1 - slippage)  # BUY
-execution_price = close_price * (1 + slippage)  # SELL
+buy_price = min(open_price, buy_limit)
+sell_price = max(open_price, sell_limit)
 
-# Emergency stops execute immediately at market (close price)
+# A drawdown known only at close cannot fill at that same close.
 if emergency_stop:
-    execute_all_positions_at_market()
+    queue_exit_for_next_open()
 ```
 
 #### Parameters
@@ -376,13 +382,13 @@ if emergency_stop:
 #### Strategy Logic
 
 ```
-1. Execute regular DCA purchases (weekly/monthly) at close price with slippage
+1. Execute scheduled DCA purchases (weekly/monthly) at the candle open
 2. Add Martingale layers on significant price drops (>DCA trigger threshold):
-   - DCA: Time-based purchases at close price
+   - DCA: Time-based purchases at open
    - Martingale: low_price <= trigger AND price < moving_average
 3. Limit Martingale exposure (max_martingale_layers)
 4. Use wider take-profit targets for long-term holding
-5. All trades execute at close price with default 0.05% slippage
+5. Close-confirmed dip purchases execute at the next open
 6. Continue DCA regardless of Martingale activity
 ```
 
@@ -394,9 +400,9 @@ if emergency_stop:
 if is_scheduled_dca_date():
     execute_dca_purchase()
 
-# DCA execution at close price
-dca_quantity = dca_amount / close_price
-execution_price = close_price * (1 + slippage)  # BUY with slippage
+# Scheduled DCA execution at open with fee-aware sizing
+dca_quantity = quantity_for_buy_budget(open_price, dca_amount)
+execution_price = open_price
 ```
 
 **Martingale Component (Signal-Based)**:
@@ -408,10 +414,10 @@ can_add_layer = current_martingale_layers < max_martingale_layers
 
 martingale_signal = price_below_ma and significant_drop and can_add_layer
 
-# Martingale execution at close price
+# A dip confirmed on close queues a purchase for the next open
 if martingale_signal:
     layer_size = base_bet * (multiplier ^ current_martingale_layers)
-    execution_price = close_price * (1 + slippage)  # BUY with slippage
+    queue_buy_for_next_open(layer_size)
 ```
 
 **Sell Signals**:
@@ -420,8 +426,8 @@ if martingale_signal:
 target_price = layer_entry_price * (1 + take_profit)
 sell_signal = high_price >= target_price and layer_type == "martingale"
 
-# Execution at close price with slippage
-execution_price = close_price * (1 - slippage)  # SELL with slippage
+# Pre-existing take-profit limit
+execution_price = max(open_price, target_price)
 ```
 
 #### Dual-Strategy Components
@@ -638,7 +644,7 @@ Sell_Signal = Short_MA crosses below Long_MA
 2. Generate signals based on band penetration:
    - Buy signal: low_price <= lower_band (oversold condition)
    - Sell signal: high_price >= upper_band or close_price >= middle_band
-3. Execute trades at close price with conservative slippage modeling
+3. Queue close-confirmed entries and exits for the next candle open
 4. Use position sizing based on band penetration depth
 5. Maintain minimum cash reserve
 ```
@@ -667,13 +673,12 @@ overbought_signal = high_price >= upper_band
 sell_signal = mean_revert_signal or overbought_signal
 ```
 
-**Trade Execution**: All trades execute at `close_price` with configurable slippage:
+**Trade Execution**: Completed-close signals execute at the next open:
 ```python
-execution_price = close_price * (1 + slippage)    # BUY
-execution_price = close_price * (1 - slippage)    # SELL
+signal = detect_from_completed_close(close_price, bands)
+queue_for_next_open(signal)
 
-# Realistic execution acknowledges we can't buy at exact low/high
-# This prevents look-ahead bias and provides conservative results
+# Engine costs are added once to the eventual fill.
 ```
 
 #### Bollinger Band Calculations
@@ -732,7 +737,7 @@ Lower_Band = Middle_Band - (2 * 20-period standard deviation)
 3. Generate breakout signals with realistic execution:
    - Buy breakout: high_price > resistance AND volume confirmation
    - Sell breakdown: low_price < support OR stop-loss triggered
-4. Execute trades at close price with conservative slippage modeling
+4. Queue the completed-close signal for execution at the next candle open
 5. Use trailing stops for profit protection
 ```
 
@@ -747,9 +752,9 @@ volume_confirmation = current_volume > (volume_avg * volume_multiplier)
 
 breakout_signal = high_price > resistance and volume_confirmation
 
-# Prevent false breakouts by requiring sustained momentum
+# Resistance excludes the candle being tested.
 if breakout_signal:
-    execute_at_close_with_slippage()
+    queue_buy_for_next_open()
 ```
 
 **Sell Signals (Breakdown or Stop Loss)**:
@@ -765,18 +770,14 @@ if position_open:
 
 sell_signal = breakdown_signal or stop_loss_signal
 
-# Execute at close price with slippage
-execution_price = close_price * (1 - slippage)  # SELL
+# A close-confirmed breakdown/stop queues a next-open sell.
+queue_sell_for_next_open()
 ```
 
-**Trade Execution**: All trades execute at `close_price` with configurable slippage:
+**Trade Execution**: Completed-close signals execute at `next_open` with configurable engine costs:
 ```python
-# Conservative execution model acknowledges market reality
-# We can't execute at exact breakout point (high/low)
-execution_price = close_price * (1 + slippage)  # BUY breakout
-execution_price = close_price * (1 - slippage)  # SELL breakdown
-
-# This provides realistic backtesting results without look-ahead bias
+execution_price = next_open
+engine.execute(signal, execution_price)
 ```
 
 #### Breakout Calculations

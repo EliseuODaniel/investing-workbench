@@ -1,8 +1,9 @@
 """Trend Following Strategy - Moving Average Crossover."""
 
+from typing import Any, Dict, Optional
+
 import pandas as pd
-import numpy as np
-from typing import Dict, Any, Optional
+
 from .base import BaseStrategy
 
 
@@ -20,7 +21,7 @@ class TrendMACrossStrategy(BaseStrategy):
         short_ma_period: int = 10,
         long_ma_period: int = 50,
         position_size_pct: float = 1.0,  # Use 100% of available cash by default
-        min_cash_reserve: float = 1000.0  # Keep minimum cash reserve
+        min_cash_reserve: float = 1000.0,  # Keep minimum cash reserve
     ):
         """Initialize Trend MA Cross strategy.
 
@@ -43,6 +44,8 @@ class TrendMACrossStrategy(BaseStrategy):
         self.entry_price = 0.0
         self.entry_date = None
         self.ma_history = []
+        self.pending_action: Optional[str] = None
+        self.pending_signal_date = None
 
     def on_bar(self, row: pd.Series, engine) -> None:
         """Process each bar for MA crossover logic.
@@ -52,7 +55,9 @@ class TrendMACrossStrategy(BaseStrategy):
             engine: Backtest engine instance
         """
         current_date = row.name
+        current_open = float(row["Open"])
         current_price = float(row["Close"])
+        self._execute_pending_action(current_date, current_open, engine)
 
         # Store price for MA calculation
         self.price_history.append(current_price)
@@ -67,56 +72,82 @@ class TrendMACrossStrategy(BaseStrategy):
         long_ma = prices.tail(self.long_ma_period).mean()
 
         # Store MA history for analysis
-        self.ma_history.append({
-            "timestamp": current_date,
-            "price": current_price,
-            "short_ma": short_ma,
-            "long_ma": long_ma
-        })
+        self.ma_history.append(
+            {
+                "timestamp": current_date,
+                "price": current_price,
+                "short_ma": short_ma,
+                "long_ma": long_ma,
+            }
+        )
 
         # Generate signals
         ma_diff = short_ma - long_ma
-        prev_ma_diff = self.ma_history[-2]["short_ma"] - self.ma_history[-2]["long_ma"] if len(self.ma_history) >= 2 else 0
+        prev_ma_diff = (
+            self.ma_history[-2]["short_ma"] - self.ma_history[-2]["long_ma"]
+            if len(self.ma_history) >= 2
+            else 0
+        )
 
         # Check for crossover signals
         if not self.in_position:
             # Buy signal: short MA crosses above long MA
             if prev_ma_diff <= 0 and ma_diff > 0:
-                self._enter_position(current_date, current_price, engine)
+                self.pending_action = "buy"
+                self.pending_signal_date = current_date
         else:
             # Sell signal: short MA crosses below long MA
             if prev_ma_diff >= 0 and ma_diff < 0:
-                self._exit_position(current_date, current_price, engine)
+                self.pending_action = "sell"
+                self.pending_signal_date = current_date
+
+    def _execute_pending_action(self, timestamp, open_price, engine) -> None:
+        """Execute a prior-close crossover at the next bar open."""
+        if self.pending_action == "buy":
+            self._enter_position(timestamp, open_price, engine)
+        elif self.pending_action == "sell":
+            self._exit_position(timestamp, open_price, engine)
+        self.pending_action = None
+        self.pending_signal_date = None
 
     def _enter_position(self, timestamp, price, engine):
-        """Enter long position."""
+        """Enter long at the first price after a completed-bar signal."""
         available_cash = max(engine.state.cash - self.min_cash_reserve, 0)
         cash_to_use = available_cash * self.position_size_pct
 
         if cash_to_use > 0:
-            quantity = cash_to_use / price
-            engine.buy(timestamp=timestamp, price=price, quantity=quantity, layer_id=1)
+            quantity = engine.quantity_for_buy_budget(price, cash_to_use)
+            if not engine.buy(timestamp=timestamp, price=price, quantity=quantity, layer_id=1):
+                return
 
             self.in_position = True
             self.position_size = quantity
             self.entry_price = price
             self.entry_date = timestamp
 
-            self.trades.append({
-                "timestamp": timestamp,
-                "action": "BUY",
-                "price": price,
-                "quantity": quantity,
-                "layer": 1,
-                "signal": "MA_CROSSOVER_BUY",
-                "reason": f"MA{self.short_ma_period} crossed above MA{self.long_ma_period} at {price:.2f}"
-            })
+            self.trades.append(
+                {
+                    "timestamp": timestamp,
+                    "action": "BUY",
+                    "price": price,
+                    "quantity": quantity,
+                    "layer": 1,
+                    "signal": "MA_CROSSOVER_BUY",
+                    "reason": (
+                        f"MA{self.short_ma_period} crossed above "
+                        f"MA{self.long_ma_period} at {price:.2f}"
+                    ),
+                }
+            )
 
     def _exit_position(self, timestamp, price, engine):
         """Exit entire position."""
         if self.position_size > 0:
             # For non-Martingale strategies, use layer_id=1 as default
-            engine.sell(timestamp=timestamp, price=price, quantity=self.position_size, layer_id=1)
+            if not engine.sell(
+                timestamp=timestamp, price=price, quantity=self.position_size, layer_id=1
+            ):
+                return
 
             pnl = (price - self.entry_price) * self.position_size
             holding_days = (timestamp - self.entry_date).days
@@ -125,16 +156,22 @@ class TrendMACrossStrategy(BaseStrategy):
             old_position_size = self.position_size
             self.position_size = 0.0
 
-            self.trades.append({
-                "timestamp": timestamp,
-                "action": "SELL",
-                "price": price,
-                "quantity": old_position_size,
-                "layer": 1,
-                "pnl": pnl,
-                "signal": "MA_CROSSOVER_SELL",
-                "reason": f"MA{self.short_ma_period} crossed below MA{self.long_ma_period} at {price:.2f} after {holding_days} days"
-            })
+            self.trades.append(
+                {
+                    "timestamp": timestamp,
+                    "action": "SELL",
+                    "price": price,
+                    "quantity": old_position_size,
+                    "layer": 1,
+                    "pnl": pnl,
+                    "signal": "MA_CROSSOVER_SELL",
+                    "reason": (
+                        f"MA{self.short_ma_period} crossed below "
+                        f"MA{self.long_ma_period} at {price:.2f} after "
+                        f"{holding_days} days"
+                    ),
+                }
+            )
 
     def get_signals(self, data: pd.DataFrame) -> Dict[str, Any]:
         """Get strategy signals for analysis.
@@ -153,7 +190,7 @@ class TrendMACrossStrategy(BaseStrategy):
             "current_ma_long": 0.0,
             "in_position": self.in_position,
             "position_size": self.position_size,
-            "entry_price": self.entry_price
+            "entry_price": self.entry_price,
         }
 
         if len(self.ma_history) > 0:
@@ -179,3 +216,5 @@ class TrendMACrossStrategy(BaseStrategy):
         self.entry_price = 0.0
         self.entry_date = None
         self.ma_history = []
+        self.pending_action = None
+        self.pending_signal_date = None

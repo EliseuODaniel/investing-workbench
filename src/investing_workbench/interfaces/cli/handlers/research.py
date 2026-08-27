@@ -146,6 +146,7 @@ def handle(args: argparse.Namespace, services: CliServices) -> None:
                 simulation_count=args.simulations,
                 random_seed=args.seed,
                 method=MonteCarloMethod(args.method),
+                block_size=args.block_size,
                 ruin_threshold_pct=args.ruin_threshold_pct,
             )
             montecarlo_results = services.montecarlo_service.execute(montecarlo_request)
