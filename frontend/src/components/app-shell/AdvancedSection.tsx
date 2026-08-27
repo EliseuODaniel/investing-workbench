@@ -179,71 +179,45 @@ export default function AdvancedSection({
 
   return (
     <div className="space-y-6">
-      <div className="card">
-        <div className="max-w-3xl">
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-            Estudos avançados
-          </h2>
+      <div className="card flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div className="max-w-2xl">
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Laboratório</h2>
           <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            Esta área separa o fluxo de pesquisa quantitativa do uso principal. Quem
-            quer apenas rodar um backtest não precisa passar por estes controles.
+            Ferramentas de pesquisa e validação. O fluxo comum continua em Comparar e Simular.
           </p>
         </div>
-
-        <div className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-          {advancedTools.map((tool) => {
-            const copy = TOOL_COPY[tool.id];
-            const isActive = tool.id === advancedTool;
-            return (
-              <button
-                key={tool.id}
-                type="button"
-                onClick={() => onAdvancedToolChange(tool.id)}
-                className={`rounded-2xl border p-4 text-left transition ${
-                  isActive
-                    ? 'border-blue-300 bg-blue-50 dark:border-blue-700 dark:bg-blue-950/20'
-                    : 'border-gray-200 bg-white hover:border-gray-300 dark:border-gray-700 dark:bg-gray-800/70 dark:hover:border-gray-600'
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <div
-                    className={`rounded-xl p-3 ${
-                      isActive
-                        ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-200'
-                        : 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200'
-                    }`}
-                  >
-                    {copy.icon}
-                  </div>
-                  <div>
-                    <div className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-500 dark:text-gray-400">
-                      {copy.eyebrow}
-                    </div>
-                    <div className="mt-1 text-sm font-semibold text-gray-900 dark:text-gray-100">
-                      {tool.label}
-                    </div>
-                  </div>
-                </div>
-                <p className="mt-3 text-sm leading-6 text-gray-600 dark:text-gray-300">
-                  {copy.description}
-                </p>
-              </button>
-            );
-          })}
-        </div>
+        <label className="block w-full md:w-80">
+          <span className="form-label">Ferramenta ativa</span>
+          <select
+            className="form-input mt-2"
+            value={advancedTool}
+            onChange={(event) => onAdvancedToolChange(event.target.value as AdvancedTool)}
+          >
+            {advancedTools.map((tool) => (
+              <option key={tool.id} value={tool.id}>
+                {TOOL_COPY[tool.id].eyebrow} · {tool.label}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
 
       <div className="card">
-        <div className="mb-5 max-w-3xl">
-          <div className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-600 dark:text-blue-300">
-            Ferramenta ativa
+        <div className="mb-5 flex max-w-3xl items-start gap-4">
+          <div className="rounded-xl bg-blue-100 p-3 text-blue-700 dark:bg-blue-900/50 dark:text-blue-200">
+            {activeCopy.icon}
           </div>
-          <h3 className="mt-2 text-2xl font-semibold text-gray-900 dark:text-gray-100">
-            {advancedTools.find((tool) => tool.id === advancedTool)?.label}
-          </h3>
-          <p className="mt-2 text-sm leading-6 text-gray-600 dark:text-gray-300">
-            {activeCopy.description}
-          </p>
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-700 dark:text-blue-300">
+              {activeCopy.eyebrow}
+            </div>
+            <h3 className="mt-1 text-2xl font-semibold text-gray-900 dark:text-gray-100">
+              {advancedTools.find((tool) => tool.id === advancedTool)?.label}
+            </h3>
+            <p className="mt-2 text-sm leading-6 text-gray-600 dark:text-gray-300">
+              {activeCopy.description}
+            </p>
+          </div>
         </div>
 
         <Suspense

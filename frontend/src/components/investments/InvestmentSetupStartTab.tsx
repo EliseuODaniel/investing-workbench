@@ -1,4 +1,16 @@
-import { Coins, Globe2, Landmark, ListChecks, SlidersHorizontal, Wallet } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import {
+  ChevronDown,
+  Coins,
+  Globe2,
+  Landmark,
+  ListChecks,
+  Search,
+  SlidersHorizontal,
+  Wallet,
+} from 'lucide-react';
+import { pathForAdvancedTool } from '../../app/navigation';
 import type { InvestmentPresetPayload, InvestmentCatalogPayload } from '../../types/api';
 import { formatDate } from '../../lib/utils';
 import InvestmentMarketExplorerPanel from './InvestmentMarketExplorerPanel';
@@ -50,6 +62,28 @@ export default function InvestmentSetupStartTab({
   onClearManualSelection,
   onReturnToGuided,
 }: InvestmentSetupStartTabProps) {
+  const navigate = useNavigate();
+  const [showAllPresets, setShowAllPresets] = useState(false);
+  const [presetQuery, setPresetQuery] = useState('');
+  const allPresets = useMemo(
+    () => presetGroups.flatMap((group) => group.presets),
+    [presetGroups]
+  );
+  const visiblePresets = useMemo(() => {
+    const normalizedQuery = presetQuery.trim().toLocaleLowerCase('pt-BR');
+    const filtered = normalizedQuery
+      ? allPresets.filter((preset) =>
+          `${preset.label} ${preset.description} ${preset.goal_label}`
+            .toLocaleLowerCase('pt-BR')
+            .includes(normalizedQuery)
+        )
+      : allPresets;
+    if (showAllPresets || normalizedQuery) return filtered;
+    const recommended = filtered.slice(0, 4);
+    const selected = filtered.find((preset) => preset.preset_id === selectedPresetId);
+    return selected && !recommended.includes(selected) ? [...recommended, selected] : recommended;
+  }, [allPresets, presetQuery, selectedPresetId, showAllPresets]);
+
   return (
     <div className="space-y-6">
       <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/20 dark:text-amber-100">
@@ -59,13 +93,7 @@ export default function InvestmentSetupStartTab({
         <button
           type="button"
           className="font-semibold underline underline-offset-2 hover:text-amber-700 dark:hover:text-amber-200"
-          onClick={() =>
-            window.dispatchEvent(
-              new CustomEvent('investing-workbench:navigate-advanced-tool', {
-                detail: { tool: 'organizer' },
-              })
-            )
-          }
+          onClick={() => navigate(pathForAdvancedTool('organizer'))}
         >
           Avançado → Organizador pessoal
         </button>
@@ -77,12 +105,12 @@ export default function InvestmentSetupStartTab({
           Novo fluxo principal
         </div>
         <h3 className="mt-2 text-2xl font-semibold text-gray-900 dark:text-gray-100">
-          Compare investimentos da B3 do jeito que uma pessoa comum pensa.
+          Compare investimentos usando a mesma régua.
         </h3>
         <p className="mt-3 text-sm leading-7 text-gray-600 dark:text-gray-300">
-          Em vez de começar por modulo tecnico, este comparador parte da pergunta natural:{' '}
+          Comece pela pergunta que importa:{' '}
           <strong>“se eu tivesse colocado meu dinheiro aqui, quanto ele teria virado?”</strong>. A
-          comparacao usa o mesmo capital inicial e os mesmos aportes para todas as alternativas.
+          comparação usa o mesmo capital, período e aportes para todas as alternativas.
         </p>
       </div>
 
@@ -139,26 +167,32 @@ export default function InvestmentSetupStartTab({
 
         {entryMode === 'guided' ? (
           <div className="mt-5 space-y-4">
-            <div className="rounded-2xl border border-blue-200 bg-blue-50/70 p-4 dark:border-blue-900/50 dark:bg-blue-950/20">
-              <div className="text-sm font-semibold text-blue-900 dark:text-blue-100">
-                Estudos prontos deixam o começo mais simples
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <div className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                  Estudos recomendados
+                </div>
+                <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                  Escolha uma pergunta pronta; você poderá ajustar os ativos depois.
+                </p>
               </div>
-              <p className="mt-2 text-sm leading-6 text-blue-900/90 dark:text-blue-100/90">
-                Primeiro você escolhe a pergunta que quer responder. Depois, à direita, você só revisa
-                quem entrou no estudo e decide se quer manter o roteiro ou personalizar.
-              </p>
+              {(showAllPresets || presetQuery) && (
+                <label className="relative block sm:w-72">
+                  <span className="sr-only">Buscar estudo pronto</span>
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                  <input
+                    type="search"
+                    value={presetQuery}
+                    onChange={(event) => setPresetQuery(event.target.value)}
+                    placeholder="Buscar por objetivo"
+                    className="form-input pl-9"
+                  />
+                </label>
+              )}
             </div>
 
-            {presetGroups.map((group) => (
-              <div key={group.label}>
-                <div className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-                  {group.label}
-                </div>
-                <div className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                  {group.description}
-                </div>
-                <div className="mt-3 grid gap-3 md:grid-cols-2">
-                  {group.presets.map((preset) => {
+            <div className="grid gap-3 md:grid-cols-2">
+                  {visiblePresets.map((preset) => {
                     const active = preset.preset_id === selectedPresetId;
                     return (
                       <button
@@ -199,9 +233,28 @@ export default function InvestmentSetupStartTab({
                       </button>
                     );
                   })}
-                </div>
-              </div>
-            ))}
+            </div>
+
+            {visiblePresets.length === 0 ? (
+              <p className="rounded-xl border border-dashed border-gray-300 p-4 text-sm text-gray-600 dark:border-gray-700 dark:text-gray-300">
+                Nenhum estudo corresponde à busca.
+              </p>
+            ) : null}
+
+            {allPresets.length > 4 && !presetQuery ? (
+              <button
+                type="button"
+                onClick={() => setShowAllPresets((current) => !current)}
+                className="inline-flex min-h-11 items-center gap-2 rounded-md px-3 text-sm font-semibold text-primary-700 hover:bg-primary-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-primary-300 dark:hover:bg-primary-950/30"
+                aria-expanded={showAllPresets}
+              >
+                {showAllPresets ? 'Mostrar somente recomendados' : `Ver todos os ${allPresets.length} estudos`}
+                <ChevronDown
+                  aria-hidden="true"
+                  className={`h-4 w-4 transition-transform ${showAllPresets ? 'rotate-180' : ''}`}
+                />
+              </button>
+            ) : null}
           </div>
         ) : (
           <div className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 dark:border-emerald-900/50 dark:bg-emerald-950/20">

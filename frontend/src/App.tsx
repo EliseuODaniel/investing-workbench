@@ -1,8 +1,8 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import AppHeader from './components/app-shell/AppHeader';
+import AppNavigation from './components/app-shell/AppNavigation';
 import ErrorBanner from './components/app-shell/ErrorBanner';
 import HomeSection from './components/app-shell/HomeSection';
-import Tabs from './components/ui/Tabs';
 import LoadingSpinner from './components/LoadingSpinner';
 import { useAppShellState } from './hooks/useAppShellState';
 import { useBacktestJobs } from './hooks/useBacktestJobs';
@@ -18,8 +18,6 @@ const AdvancedSection = lazy(() => import('./components/app-shell/AdvancedSectio
 const InvestmentsWorkspace = lazy(() => import('./components/InvestmentsWorkspace'));
 const OperateSection = lazy(() => import('./components/app-shell/OperateSection'));
 const ResultsSection = lazy(() => import('./components/app-shell/ResultsSection'));
-
-type NavigateAdvancedToolEvent = CustomEvent<{ tool: string }>;
 
 function sectionFallback(message: string) {
   return (
@@ -98,26 +96,6 @@ function App() {
     [workspace, appShell]
   );
 
-  useEffect(() => {
-    function handleNavigateAdvancedTool(event: Event) {
-      const detail = (event as NavigateAdvancedToolEvent).detail;
-      const tool = detail?.tool;
-      if (tool === 'pairs' || tool === 'organizer') {
-        appShell.setPrimarySection('advanced');
-        appShell.setAdvancedTool(tool as typeof appShell.advancedTool);
-      }
-    }
-    window.addEventListener(
-      'investing-workbench:navigate-advanced-tool',
-      handleNavigateAdvancedTool
-    );
-    return () => {
-      window.removeEventListener(
-        'investing-workbench:navigate-advanced-tool',
-        handleNavigateAdvancedTool
-      );
-    };
-  }, [appShell]);
   const defaultStrategies = backtestRequest.strategies ?? selectedConfig?.strategies ?? [];
   const latestValidRunId =
     runs.find((run) => run.run_quality?.status !== 'legacy_invalid')?.run_id ?? null;
@@ -127,18 +105,18 @@ function App() {
     backtestJobs.isActiveJobRunning;
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <div className="container mx-auto px-4 py-8">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
+      <a
+        href="#conteudo-principal"
+        className="fixed left-4 top-2 z-[100] -translate-y-20 rounded-md bg-gray-950 px-4 py-3 text-sm font-semibold text-white shadow-lg transition-transform focus:translate-y-0 dark:bg-white dark:text-gray-950"
+      >
+        Pular para o conteúdo
+      </a>
+      <div className="container mx-auto px-4 pb-24 pt-4 sm:pt-6 lg:pb-10">
         <AppHeader />
+        <AppNavigation items={appShell.primaryTabs} />
 
-        <div className="card mb-6">
-          <Tabs
-            tabs={appShell.primaryTabs}
-            activeTab={appShell.primarySection}
-            onChange={appShell.setPrimarySection}
-            ariaLabel="Seções principais"
-          />
-        </div>
+        <main id="conteudo-principal" tabIndex={-1} className="outline-none">
 
         {appShell.primarySection !== 'simulate' && error ? (
           <ErrorBanner error={error} dimmed />
@@ -148,14 +126,9 @@ function App() {
           <HomeSection
             runsCount={runs.length}
             workspaceCount={savedResearchWorkspaces.length}
-            comparisonCount={selectedRunIds.length}
             onOpenInvestments={() => appShell.setPrimarySection('investments')}
             onStartSimulation={() => appShell.setPrimarySection('simulate')}
             onOpenResults={() => appShell.setPrimarySection('results')}
-            onOpenPlanner={() => {
-              appShell.setPrimarySection('advanced');
-              appShell.setAdvancedTool('allocation');
-            }}
             onOpenAdvanced={() => appShell.setPrimarySection('advanced')}
           />
         )}
@@ -291,6 +264,7 @@ function App() {
             />
           </Suspense>
         )}
+        </main>
       </div>
     </div>
   );

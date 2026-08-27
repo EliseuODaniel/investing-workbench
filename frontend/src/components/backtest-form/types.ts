@@ -24,6 +24,7 @@ export interface ConfigurationStepProps {
   onRequestChange: (updates: Partial<BacktestRequest>) => void;
   onNext: () => void;
   canProceed: boolean;
+  blockingReason?: string;
   isLoading: boolean;
 }
 
@@ -33,6 +34,7 @@ export interface PeriodStepProps {
   onNext: () => void;
   onPrevious: () => void;
   canProceed: boolean;
+  blockingReason?: string;
   isLoading: boolean;
 }
 
@@ -43,5 +45,6 @@ export interface ReviewStepProps {
   onPrevious: () => void;
   onRunBacktest: () => void;
   canRun: boolean;
+  blockingReason?: string;
   isLoading: boolean;
 }

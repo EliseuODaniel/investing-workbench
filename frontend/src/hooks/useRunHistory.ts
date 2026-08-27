@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { apiClient } from '../lib/api';
 import {
   BacktestResponse,
@@ -8,26 +9,20 @@ import {
 } from '../types/api';
 
 export function useRunHistory(onError?: (message: string | null) => void) {
-  const [runs, setRuns] = useState<RunSummary[]>([]);
-  const [isLoadingRuns, setIsLoadingRuns] = useState(false);
-
-  const refreshRuns = useCallback(async () => {
-    setIsLoadingRuns(true);
-    try {
-      const data = await apiClient.listRuns();
-      setRuns(data);
-      onError?.(null);
-    } catch (error) {
-      console.error('Failed to load run history:', error);
-      onError?.('Não foi possível carregar as execuções persistidas.');
-    } finally {
-      setIsLoadingRuns(false);
-    }
-  }, [onError]);
+  const runsQuery = useQuery({
+    queryKey: ['runs'],
+    queryFn: ({ signal }) => apiClient.listRuns(signal),
+    staleTime: 30_000,
+  });
 
   useEffect(() => {
-    refreshRuns();
-  }, [refreshRuns]);
+    if (runsQuery.isError) {
+      console.error('Failed to load run history:', runsQuery.error);
+      onError?.('Não foi possível carregar as execuções persistidas.');
+    } else if (runsQuery.isSuccess) {
+      onError?.(null);
+    }
+  }, [onError, runsQuery.error, runsQuery.isError, runsQuery.isSuccess]);
 
   const loadRunResponse = async (runId: string): Promise<BacktestResponse | null> => {
     try {
@@ -56,9 +51,9 @@ export function useRunHistory(onError?: (message: string | null) => void) {
   };
 
   return {
-    runs,
-    isLoadingRuns,
-    refreshRuns,
+    runs: runsQuery.data ?? ([] as RunSummary[]),
+    isLoadingRuns: runsQuery.isFetching,
+    refreshRuns: runsQuery.refetch,
     loadRunResponse,
     loadRunArtifacts,
   };

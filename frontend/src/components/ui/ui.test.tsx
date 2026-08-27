@@ -8,7 +8,7 @@ import EmptyState from './EmptyState';
 import ErrorState from './ErrorState';
 import FormField from './FormField';
 import LoadingState from './LoadingState';
-import Tabs from './Tabs';
+import Tabs, { TabPanel } from './Tabs';
 import WorkspaceHeader from './WorkspaceHeader';
 
 describe('Tabs', () => {
@@ -66,6 +66,22 @@ describe('Tabs', () => {
     expect(screen.getByText('3')).toBeTruthy();
     rerender(<Tabs tabs={tabs} activeTab="a" onChange={() => undefined} variant="underline" />);
     expect(screen.getByText('3')).toBeTruthy();
+  });
+
+  it('links tabs to panels and only mounts the active panel content', () => {
+    render(
+      <>
+        <Tabs id="example" tabs={tabs} activeTab="a" onChange={() => undefined} />
+        <TabPanel tabsId="example" tabId="a" activeTab="a">Conteúdo A</TabPanel>
+        <TabPanel tabsId="example" tabId="b" activeTab="a">Conteúdo B</TabPanel>
+      </>
+    );
+    expect(screen.getByRole('tab', { name: 'Aba A' })).toHaveAttribute(
+      'aria-controls',
+      'example-panel-a'
+    );
+    expect(screen.getByRole('tabpanel')).toHaveTextContent('Conteúdo A');
+    expect(screen.queryByText('Conteúdo B')).not.toBeInTheDocument();
   });
 });
 

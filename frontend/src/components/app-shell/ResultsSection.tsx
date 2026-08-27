@@ -2,7 +2,7 @@ import { lazy, Suspense } from 'react';
 import LoadingSpinner from '../LoadingSpinner';
 import RunHistoryPanel from '../RunHistoryPanel';
 import SavedResearchWorkspacesPanel from '../SavedResearchWorkspacesPanel';
-import Tabs from '../ui/Tabs';
+import Tabs, { TabPanel } from '../ui/Tabs';
 import { ComparisonRun, ResearchWorkspacePayload, RunSummary } from '../../types/api';
 import { ResultsTab } from '../../hooks/useAppShellState';
 
@@ -61,6 +61,7 @@ export default function ResultsSection({
         </div>
         <div className="mt-4">
           <Tabs
+            id="results-tabs"
             tabs={resultsTabs}
             activeTab={resultsTab}
             onChange={onResultsTabChange}
@@ -69,7 +70,7 @@ export default function ResultsSection({
         </div>
       </div>
 
-      {resultsTab === 'history' && (
+      <TabPanel tabsId="results-tabs" tabId="history" activeTab={resultsTab}>
         <RunHistoryPanel
           runs={runs}
           isLoading={isLoadingRuns}
@@ -78,9 +79,9 @@ export default function ResultsSection({
           selectedRunIds={selectedRunIds}
           onToggleCompare={onToggleCompare}
         />
-      )}
+      </TabPanel>
 
-      {resultsTab === 'compare' && (
+      <TabPanel tabsId="results-tabs" tabId="compare" activeTab={resultsTab}>
         <Suspense
           fallback={
             <div className="card">
@@ -94,9 +95,9 @@ export default function ResultsSection({
             onClear={onClearComparison}
           />
         </Suspense>
-      )}
+      </TabPanel>
 
-      {resultsTab === 'workspaces' && (
+      <TabPanel tabsId="results-tabs" tabId="workspaces" activeTab={resultsTab}>
         <SavedResearchWorkspacesPanel
           workspaces={savedResearchWorkspaces}
           isLoading={isLoadingResearchWorkspaces}
@@ -105,7 +106,7 @@ export default function ResultsSection({
           onLoadRun={onLoadRun}
           onError={onError}
         />
-      )}
+      </TabPanel>
     </div>
   );
 }

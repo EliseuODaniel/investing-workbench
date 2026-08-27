@@ -1,29 +1,45 @@
 # Active Plans
 
-Last updated: `2026-08-24T03:00:00-03:00`
+Last updated: `2026-08-27T09:30:00-03:00`
 
-## Current Cycle: Product Truth And Investment UX
+## Current Cycle: SOTA Product Simplification
 
 - Keep `main` as the canonical branch unless a task explicitly asks for a review branch.
 - Keep the repository synchronized with `origin/main` after coherent delivery slices.
 - Make documentation reflect the real product: **Investing Workbench**, not only a martingale backtester.
-- Treat `Investimentos` as the flagship didactic workflow for comparing real investment alternatives.
-- Make every investor-facing flow simple, didactic, and pleasant to use before adding more depth.
+- Treat `Comparar` as the flagship objective workflow for comparing real investment alternatives.
+- Make every investor-facing flow simple, objective and didactic before adding more depth.
 - Keep advanced backtesting, pairs trading, optimization, walk-forward, Monte Carlo, and research workspaces available, but avoid letting them clutter the beginner path.
 
 ## Current Product Direction
 - Position the app as **Investing Workbench**, not only as a martingale backtester.
-- Keep `Investimentos` as the didactic entry point for comparing B3-oriented investments and guided portfolios.
-- Keep `Simular` for strategy backtests and `Avancado` for research workflows and labs.
-- Prefer simple investor-first UX in the main product and push technical density deeper into advanced areas.
-- Optimize for a user who is curious but not technical: plain-language decisions, progressive disclosure, readable charts, and clear caveats.
-- Current roadmap implementation estimate: **100% complete** for the planned cycle. Remaining ideas now belong to a post-roadmap evolution track, mainly deeper external product data and richer integrations rather than missing planned foundations.
+- Keep `Comparar` as the direct entry point for B3-oriented comparisons and guided portfolios.
+- Keep `Simular` for strategy backtests and `Laboratório` for research workflows.
+- Prefer a task-oriented shell, one primary action, stable URLs and progressive technical disclosure.
+- Optimize for fast comprehension: summary first, explicit assumptions, dense comparison views and reproducible results.
+- The systemic shell refactor requested on `2026-08-27` is implemented. Remaining work is incremental migration of older feature internals to the new contracts, not a second shell rewrite.
 
 ## Highest-Value Next Work
 
-1. Treat the planned roadmap as concluded and use the new `study_quality` panel as the in-product completion gate for investment studies.
-2. Keep future work in a post-roadmap track: deeper external product data, richer live integrations, and broader product catalogs with explicit source/freshness guarantees. The first implementation slice is tracked in `docs/POST_ROADMAP_PRODUCT_DATA_PLAN.md`.
-3. Preserve the current validation baseline: full backend tests, full frontend tests under Node 22, backend lint/type checks, and production frontend build.
+1. Migrate remaining server-backed feature hooks to the shared TanStack Query cache as those features are edited.
+2. Move remaining raw controls to the shared UI/form contracts and keep schema validation at user/API boundaries.
+3. Expand deterministic Playwright journeys from the shell to comparison and backtest completion using controlled fixtures.
+4. Preserve the validation baseline: lint, complete Vitest suite, TypeScript production build, Playwright desktop/mobile and WCAG audit.
+
+## Implemented In The 2026-08-27 SOTA Slice
+
+- Stable BrowserRouter URLs for every primary section, result view and laboratory tool.
+- Shared TanStack Query provider with cancellation-aware status and run-history queries.
+- One same-origin `/api` contract instead of probing six backend addresses.
+- Compact responsive shell, desktop task navigation, mobile bottom navigation and skip link.
+- Objective home with three primary tasks; operational status moved to an on-demand disclosure.
+- Progressive comparison setup: four recommended studies first, searchable full catalog on demand.
+- Schema-validated backtest steps with visible reasons when progression is blocked.
+- Dense responsive run history using TanStack Table on desktop and action cards on mobile.
+- Laboratory selector replacing ten competing launcher cards while retaining direct tool URLs.
+- ARIA-linked tabs/panels, 44 px actions, reduced-motion support and explicit core-form labels.
+- Playwright coverage for routes on desktop/mobile plus automated WCAG A/AA checks with axe.
+- Full delivery detail and architectural boundaries: `docs/SOTA_PRODUCT_REFACTOR_PLAN.md`.
 
 ## Recently Implemented In This Cycle
 

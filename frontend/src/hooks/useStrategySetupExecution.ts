@@ -1,4 +1,6 @@
 import { useCallback, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { pathForAdvancedTool } from '../app/navigation';
 import { apiClient } from '../lib/api';
 import {
   PAIRS_SETUP_HANDOFF_STORAGE_KEY,
@@ -23,9 +25,8 @@ import type {
   StrategySetupPlanPayload,
 } from '../types/api';
 
-const NAVIGATE_ADVANCED_EVENT = 'investing-workbench:navigate-advanced-tool';
-
 export function useStrategySetupExecution() {
+  const navigate = useNavigate();
   const [setupPlans, setSetupPlans] = useState<Record<string, StrategySetupPlanPayload>>({});
   const [setupRunResults, setSetupRunResults] = useState<Record<string, BacktestResponse>>({});
   const [loadedRunResponses, setLoadedRunResponses] = useState<Record<string, BacktestResponse>>(
@@ -177,14 +178,12 @@ export function useStrategySetupExecution() {
       draft: buildPairsDraftFromPlan(plan),
     };
     window.localStorage.setItem(PAIRS_SETUP_HANDOFF_STORAGE_KEY, JSON.stringify(handoff));
-    window.dispatchEvent(
-      new CustomEvent(NAVIGATE_ADVANCED_EVENT, { detail: { tool: 'pairs' } })
-    );
+    navigate(pathForAdvancedTool('pairs'));
     setHandoffMessages((current) => ({
       ...current,
       [plan.strategy_id]: 'Configuração enviada para o laboratório de pares.',
     }));
-  }, []);
+  }, [navigate]);
 
   return {
     setupPlans,

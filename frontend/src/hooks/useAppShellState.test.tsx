@@ -1,23 +1,26 @@
 import { act, renderHook } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { useAppShellState } from './useAppShellState';
 
 describe('useAppShellState', () => {
   it('builds result badges from the current workspace counts', () => {
-    const { result } = renderHook(() =>
-      useAppShellState({
-        runsCount: 8,
-        selectedRunCount: 2,
-        workspaceCount: 3,
-      })
+    const { result } = renderHook(
+      () =>
+        useAppShellState({
+          runsCount: 8,
+          selectedRunCount: 2,
+          workspaceCount: 3,
+        }),
+      { wrapper: MemoryRouter }
     );
 
     expect(result.current.primaryTabs).toEqual([
-      { id: 'home', label: 'Inicio' },
-      { id: 'investments', label: 'Investimentos' },
+      { id: 'home', label: 'Início' },
+      { id: 'investments', label: 'Comparar' },
       { id: 'simulate', label: 'Simular' },
       { id: 'results', label: 'Resultados', badge: 8 },
-      { id: 'advanced', label: 'Avancado' },
+      { id: 'advanced', label: 'Laboratório' },
     ]);
 
     expect(result.current.resultsTabs).toEqual([
@@ -38,12 +41,14 @@ describe('useAppShellState', () => {
       records: {},
     };
 
-    const { result } = renderHook(() =>
-      useAppShellState({
-        runsCount: 0,
-        selectedRunCount: 0,
-        workspaceCount: 0,
-      })
+    const { result } = renderHook(
+      () =>
+        useAppShellState({
+          runsCount: 0,
+          selectedRunCount: 0,
+          workspaceCount: 0,
+        }),
+      { wrapper: MemoryRouter }
     );
 
     act(() => {

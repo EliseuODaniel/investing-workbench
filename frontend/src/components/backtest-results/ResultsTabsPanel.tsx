@@ -1,5 +1,5 @@
 import ResultsInterpretationPanel from '../ResultsInterpretationPanel';
-import Tabs from '../ui/Tabs';
+import Tabs, { TabPanel } from '../ui/Tabs';
 import ResultsDetailsTab from './ResultsDetailsTab';
 import ResultsOverviewTab from './ResultsOverviewTab';
 import ResultsSummaryHero from './ResultsSummaryHero';
@@ -61,6 +61,7 @@ export default function ResultsTabsPanel({
           </p>
         </div>
         <Tabs
+          id="backtest-results-tabs"
           tabs={tabs}
           activeTab={activeTab}
           onChange={onSetActiveTab}
@@ -105,7 +106,7 @@ export default function ResultsTabsPanel({
       ) : null}
 
       <div className="mt-6">
-        {activeTab === 'summary' && (
+        <TabPanel tabsId="backtest-results-tabs" tabId="summary" activeTab={activeTab}>
           <div className="space-y-6">
             <ResultsInterpretationPanel results={backtestResponse.results} />
             <ResultsSummaryHero
@@ -120,22 +121,22 @@ export default function ResultsTabsPanel({
               mode="summary"
             />
           </div>
-        )}
-        {activeTab === 'charts' && (
+        </TabPanel>
+        <TabPanel tabsId="backtest-results-tabs" tabId="charts" activeTab={activeTab}>
           <ResultsOverviewTab
             backtestResponse={backtestResponse}
             visibleStrategies={visibleStrategies}
             visibleBenchmarks={visibleBenchmarks}
             mode="charts"
           />
-        )}
-        {activeTab === 'trades' && (
+        </TabPanel>
+        <TabPanel tabsId="backtest-results-tabs" tabId="trades" activeTab={activeTab}>
           <TradingHistoryTab
             backtestResponse={backtestResponse}
             totalTradesCount={totalTradesCount}
           />
-        )}
-        {activeTab === 'details' && (
+        </TabPanel>
+        <TabPanel tabsId="backtest-results-tabs" tabId="details" activeTab={activeTab}>
           <ResultsDetailsTab
             backtestRequest={backtestRequest}
             backtestResponse={backtestResponse}
@@ -158,7 +159,7 @@ export default function ResultsTabsPanel({
             visibleStrategies={visibleStrategies}
             warnings={warnings}
           />
-        )}
+        </TabPanel>
       </div>
     </div>
   );

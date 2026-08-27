@@ -39,7 +39,7 @@ describe('RunHistoryPanel', () => {
       />
     );
 
-    expect(screen.getByText('Legado inválido')).toBeTruthy();
+    expect(screen.getAllByText('Legado inválido')).toHaveLength(2);
     expect(screen.getByText(/Comparação desativada para execuções legadas invalidadas/i)).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Comparar' })).toBeNull();
   });

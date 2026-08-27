@@ -1,7 +1,12 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import InvestmentsWorkspace from './InvestmentsWorkspace';
+
+function renderWorkspace() {
+  return render(<InvestmentsWorkspace onError={vi.fn()} />, { wrapper: MemoryRouter });
+}
 
 const { useInvestmentsComparisonMock } = vi.hoisted(() => ({
   useInvestmentsComparisonMock: vi.fn(),
@@ -132,7 +137,7 @@ describe('InvestmentsWorkspace', () => {
   it('starts in the guided flow and treats step 3 as review before customization', () => {
     useInvestmentsComparisonMock.mockReturnValue(buildHookState());
 
-    render(<InvestmentsWorkspace onError={vi.fn()} />);
+    renderWorkspace();
 
     expect(screen.getByText('1. Escolha como quer começar')).toBeTruthy();
     expect(screen.getByText('Quero um estudo pronto')).toBeTruthy();
@@ -146,7 +151,7 @@ describe('InvestmentsWorkspace', () => {
     const user = userEvent.setup();
     useInvestmentsComparisonMock.mockReturnValue(buildHookState());
 
-    render(<InvestmentsWorkspace onError={vi.fn()} />);
+    renderWorkspace();
 
     expect(screen.getByText('1. Escolha como quer começar')).toBeTruthy();
 
@@ -161,7 +166,7 @@ describe('InvestmentsWorkspace', () => {
     const user = userEvent.setup();
     useInvestmentsComparisonMock.mockReturnValue(buildHookState());
 
-    render(<InvestmentsWorkspace onError={vi.fn()} />);
+    renderWorkspace();
 
     await user.click(screen.getByRole('tab', { name: '2. Cenário' }));
 
@@ -178,7 +183,7 @@ describe('InvestmentsWorkspace', () => {
     const user = userEvent.setup();
     useInvestmentsComparisonMock.mockReturnValue(buildHookState());
 
-    render(<InvestmentsWorkspace onError={vi.fn()} />);
+    renderWorkspace();
 
     const manualModeCard = screen.getByText('Quero montar manualmente').closest('button');
     expect(manualModeCard).toBeTruthy();
@@ -194,7 +199,7 @@ describe('InvestmentsWorkspace', () => {
     const user = userEvent.setup();
     useInvestmentsComparisonMock.mockReturnValue(buildHookState());
 
-    render(<InvestmentsWorkspace onError={vi.fn()} />);
+    renderWorkspace();
 
     await user.click(screen.getByRole('tab', { name: /3\. Revisão/i }));
 
@@ -207,7 +212,7 @@ describe('InvestmentsWorkspace', () => {
     const user = userEvent.setup();
     useInvestmentsComparisonMock.mockReturnValue(buildHookState());
 
-    render(<InvestmentsWorkspace onError={vi.fn()} />);
+    renderWorkspace();
 
     await user.click(screen.getByRole('tab', { name: 'Resultado' }));
 

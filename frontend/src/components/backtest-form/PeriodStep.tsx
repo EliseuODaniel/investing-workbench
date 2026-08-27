@@ -7,6 +7,7 @@ export default function PeriodStep({
   onNext,
   onPrevious,
   canProceed,
+  blockingReason,
   isLoading,
 }: PeriodStepProps) {
   return (
@@ -24,10 +25,11 @@ export default function PeriodStep({
         <label className="form-label mb-3 block">Período do Backtest</label>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="text-xs text-gray-500 dark:text-gray-400 mb-1 block">
+            <label htmlFor="backtest-start-date" className="text-xs text-gray-500 dark:text-gray-400 mb-1 block">
               Data Inicial
             </label>
             <input
+              id="backtest-start-date"
               type="date"
               value={backtestRequest.start_date || ''}
               onChange={(e) => onRequestChange({ start_date: e.target.value || undefined })}
@@ -36,10 +38,11 @@ export default function PeriodStep({
             />
           </div>
           <div>
-            <label className="text-xs text-gray-500 dark:text-gray-400 mb-1 block">
+            <label htmlFor="backtest-end-date" className="text-xs text-gray-500 dark:text-gray-400 mb-1 block">
               Data Final
             </label>
             <input
+              id="backtest-end-date"
               type="date"
               value={backtestRequest.end_date || ''}
               onChange={(e) => onRequestChange({ end_date: e.target.value || undefined })}
@@ -51,11 +54,12 @@ export default function PeriodStep({
       </div>
 
       <div>
-        <label className="form-label mb-2 block flex items-center">
+        <label htmlFor="backtest-initial-capital" className="form-label mb-2 flex items-center">
           <DollarSign className="h-4 w-4 mr-2" />
           Capital Inicial (BRL)
         </label>
         <input
+          id="backtest-initial-capital"
           type="number"
           value={backtestRequest.initial_capital || ''}
           onChange={(e) =>
@@ -162,10 +166,11 @@ export default function PeriodStep({
 
               {!backtestRequest.use_real_selic && (
                 <div>
-                  <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">
+                  <label htmlFor="backtest-selic-rate" className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">
                     Taxa SELIC anual (%)
                   </label>
                   <input
+                    id="backtest-selic-rate"
                     type="number"
                     value={((backtestRequest.selic_rate_annual || 0.13) * 100).toString()}
                     onChange={(e) => {
@@ -216,14 +221,19 @@ export default function PeriodStep({
           <ChevronRight className="h-4 w-4 mr-2 rotate-180" />
           Anterior: Configuração
         </button>
-        <button
-          onClick={onNext}
-          disabled={!canProceed}
-          className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          Próximo: Executar
-          <ChevronRight className="h-4 w-4 ml-2" />
-        </button>
+        <div className="flex flex-col items-end gap-2">
+          {!canProceed && blockingReason ? (
+            <p className="text-sm text-amber-800 dark:text-amber-200" role="status">{blockingReason}</p>
+          ) : null}
+          <button
+            onClick={onNext}
+            disabled={!canProceed}
+            className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            Próximo: Executar
+            <ChevronRight className="h-4 w-4 ml-2" />
+          </button>
+        </div>
       </div>
     </div>
   );

@@ -1,7 +1,6 @@
 import axios from 'axios';
-import { useEffect, useRef, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { apiClient } from '../lib/api';
-import { SystemStatusPayload } from '../types/api';
 
 const buildStatusErrorMessage = (loadError: unknown): string => {
   if (axios.isAxiosError(loadError)) {
@@ -20,59 +19,22 @@ const buildStatusErrorMessage = (loadError: unknown): string => {
 };
 
 export function useSystemStatus() {
-  const [status, setStatus] = useState<SystemStatusPayload | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [isStale, setIsStale] = useState(false);
-  const consecutiveFailures = useRef(0);
-  const hasStatusSnapshot = useRef(false);
+  const query = useQuery({
+    queryKey: ['system-status'],
+    queryFn: ({ signal }) => apiClient.getSystemStatus(signal),
+    refetchInterval: 15_000,
+    staleTime: 10_000,
+  });
 
-  useEffect(() => {
-    let isCancelled = false;
-
-    async function loadStatus() {
-      try {
-        const payload = await apiClient.getSystemStatus();
-        if (!isCancelled) {
-          setStatus(payload);
-          setError(null);
-          setIsStale(false);
-          hasStatusSnapshot.current = true;
-          consecutiveFailures.current = 0;
-        }
-      } catch (loadError) {
-        if (!isCancelled) {
-          console.error('Failed to load system status:', loadError);
-          consecutiveFailures.current += 1;
-          const statusErrorMessage = buildStatusErrorMessage(loadError);
-          if (!hasStatusSnapshot.current) {
-            setError(statusErrorMessage);
-            setIsStale(false);
-          } else if (hasStatusSnapshot.current && consecutiveFailures.current >= 2) {
-            setIsStale(true);
-            setError(null);
-          }
-        }
-      } finally {
-        if (!isCancelled) {
-          setIsLoading(false);
-        }
-      }
-    }
-
-    loadStatus();
-    const intervalId = window.setInterval(loadStatus, 15000);
-
-    return () => {
-      isCancelled = true;
-      window.clearInterval(intervalId);
-    };
-  }, []);
+  const status = query.data ?? null;
+  const isStale = status !== null && query.isError;
+  const error = status === null && query.error ? buildStatusErrorMessage(query.error) : null;
 
   return {
     status,
-    isLoading,
+    isLoading: query.isPending,
     isStale,
     error,
+    refresh: query.refetch,
   };
 }

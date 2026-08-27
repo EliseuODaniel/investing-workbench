@@ -14,6 +14,36 @@ export interface TabsProps<T extends string = string> {
   onChange: (tab: T) => void;
   variant?: 'pill' | 'underline';
   ariaLabel?: string;
+  id?: string;
+}
+
+interface TabPanelProps<T extends string = string> {
+  tabsId: string;
+  tabId: T;
+  activeTab: T;
+  children: ReactNode;
+  className?: string;
+}
+
+export function TabPanel<T extends string = string>({
+  tabsId,
+  tabId,
+  activeTab,
+  children,
+  className,
+}: TabPanelProps<T>) {
+  return (
+    <section
+      id={`${tabsId}-panel-${tabId}`}
+      role="tabpanel"
+      aria-labelledby={`${tabsId}-tab-${tabId}`}
+      hidden={activeTab !== tabId}
+      tabIndex={0}
+      className={className}
+    >
+      {activeTab === tabId ? children : null}
+    </section>
+  );
 }
 
 export default function Tabs<T extends string = string>({
@@ -22,8 +52,10 @@ export default function Tabs<T extends string = string>({
   onChange,
   variant = 'pill',
   ariaLabel = 'Navegação por abas',
+  id,
 }: TabsProps<T>) {
-  const instanceId = useId().replace(/:/g, '');
+  const generatedId = useId().replace(/:/g, '');
+  const instanceId = id ?? generatedId;
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const tabDomId = (id: string) => `${instanceId}-tab-${id}`;
 
@@ -61,6 +93,7 @@ export default function Tabs<T extends string = string>({
                 type="button"
                 role="tab"
                 aria-selected={isActive}
+                aria-controls={id ? `${instanceId}-panel-${tab.id}` : undefined}
                 tabIndex={isActive ? 0 : -1}
                 onClick={() => onChange(tab.id)}
                 onKeyDown={(event) => handleKeyDown(event, index)}
@@ -100,6 +133,7 @@ export default function Tabs<T extends string = string>({
             type="button"
             role="tab"
             aria-selected={isActive}
+            aria-controls={id ? `${instanceId}-panel-${tab.id}` : undefined}
             tabIndex={isActive ? 0 : -1}
             onClick={() => onChange(tab.id)}
             onKeyDown={(event) => handleKeyDown(event, index)}

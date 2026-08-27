@@ -125,12 +125,15 @@ uv run uvicorn src.api.main:app --reload --port 8001
 cd frontend
 nvm use  # or any Node 22.x runtime that honors frontend/.nvmrc
 npm install
-cp .env.example .env  # optional; customize the backend URL locally
+cp .env.example .env  # optional; /api uses the Vite proxy by default
 npm run dev
 ```
 
 `frontend/.env` is intentionally ignored. Keep only non-secret local settings there and update
 `frontend/.env.example` whenever a required frontend variable is introduced.
+The browser uses one API origin (`/api`) by default; Vite proxies it to
+`http://127.0.0.1:18001`. Set `VITE_API_BASE` only when intentionally using a
+different deployment contract.
 
 If you want heavy async jobs to run outside the API process, start the backend in detached mode and
 run a dedicated worker:
@@ -879,6 +882,9 @@ python -c "from src.api.main import app; print('✅ Backend ready')"
 
 # Test frontend validation
 cd frontend && npm run validate
+
+# Install the isolated browser once, then run desktop/mobile route and WCAG checks
+cd frontend && npm run e2e:install && npm run e2e
 ```
 
 ## 🐛 Troubleshooting

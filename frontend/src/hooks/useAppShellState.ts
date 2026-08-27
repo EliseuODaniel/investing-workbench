@@ -1,4 +1,15 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import {
+  PRIMARY_SECTION_PATHS,
+  advancedToolFromPath,
+  pathForAdvancedTool,
+  readResultsTab,
+  readSimulateTab,
+  searchForResultsTab,
+  searchForSimulateTab,
+  sectionFromPath,
+} from '../app/navigation';
 import { ResearchWorkspacePayload } from '../types/api';
 
 export type PrimarySection = 'home' | 'investments' | 'simulate' | 'results' | 'advanced';
@@ -27,19 +38,49 @@ export function useAppShellState({
   selectedRunCount,
   workspaceCount,
 }: UseAppShellStateOptions) {
+  const location = useLocation();
+  const navigate = useNavigate();
   const [workspaceToOpen, setWorkspaceToOpen] = useState<ResearchWorkspacePayload | null>(null);
-  const [primarySection, setPrimarySection] = useState<PrimarySection>('home');
-  const [simulateTab, setSimulateTab] = useState<SimulateTab>('configure');
-  const [resultsTab, setResultsTab] = useState<ResultsTab>('history');
-  const [advancedTool, setAdvancedTool] = useState<AdvancedTool>('allocation');
+  const primarySection = sectionFromPath(location.pathname);
+  const simulateTab = readSimulateTab(location.search);
+  const resultsTab = readResultsTab(location.search);
+  const advancedTool = advancedToolFromPath(location.pathname);
 
   const primaryTabs = [
-    { id: 'home' as const, label: 'Inicio' },
-    { id: 'investments' as const, label: 'Investimentos' },
+    { id: 'home' as const, label: 'Início' },
+    { id: 'investments' as const, label: 'Comparar' },
     { id: 'simulate' as const, label: 'Simular' },
     { id: 'results' as const, label: 'Resultados', badge: runsCount },
-    { id: 'advanced' as const, label: 'Avancado' },
+    { id: 'advanced' as const, label: 'Laboratório' },
   ];
+
+  const setPrimarySection = useCallback(
+    (section: PrimarySection) => {
+      navigate(PRIMARY_SECTION_PATHS[section]);
+    },
+    [navigate]
+  );
+
+  const setSimulateTab = useCallback(
+    (tab: SimulateTab) => {
+      navigate({ pathname: PRIMARY_SECTION_PATHS.simulate, search: searchForSimulateTab(tab) });
+    },
+    [navigate]
+  );
+
+  const setResultsTab = useCallback(
+    (tab: ResultsTab) => {
+      navigate({ pathname: PRIMARY_SECTION_PATHS.results, search: searchForResultsTab(tab) });
+    },
+    [navigate]
+  );
+
+  const setAdvancedTool = useCallback(
+    (tool: AdvancedTool) => {
+      navigate(pathForAdvancedTool(tool));
+    },
+    [navigate]
+  );
 
   const simulateTabs = [
     { id: 'configure' as const, label: 'Backtest guiado' },
@@ -67,7 +108,6 @@ export function useAppShellState({
 
   function openWorkspaceInResearch(workspacePayload: ResearchWorkspacePayload) {
     setWorkspaceToOpen(workspacePayload);
-    setPrimarySection('advanced');
     setAdvancedTool('research');
   }
 

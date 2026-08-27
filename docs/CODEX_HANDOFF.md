@@ -1,6 +1,6 @@
 # Codex Handoff
 
-Last updated: `2026-04-27T21:10:00-03:00`
+Last updated: `2026-08-27T09:30:00-03:00`
 
 ## Read This First
 
@@ -31,6 +31,20 @@ If a future Codex session needs to continue from where this session stopped, rea
 - Old local path: `/home/edann/vscode_projects/bitcoin-martingale` (no longer valid)
 
 ## What Changed Recently
+
+### SOTA Product Simplification
+
+- Primary navigation now uses stable routes (`/comparar`, `/simular`,
+  `/resultados`, `/laboratorio/...`) instead of component-local shell state.
+- `AppProviders` owns BrowserRouter and TanStack Query; system status and run
+  history use cancellation-aware cached queries.
+- The browser has one `/api` contract, with Vite proxying the local backend.
+- Home, header, comparison presets, simulation layout, run history and the
+  laboratory launcher were simplified around one task/action at a time.
+- Tabs expose linked ARIA tabpanels, the shell has skip navigation and reduced
+  motion, and core backtest fields have explicit label relationships.
+- Playwright now verifies shareable routes in desktop/mobile Chromium and runs
+  axe WCAG A/AA checks. See `docs/SOTA_PRODUCT_REFACTOR_PLAN.md`.
 
 ### Six-Phase Frontend Refactor
 

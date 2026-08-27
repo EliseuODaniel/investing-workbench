@@ -1,7 +1,13 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import InvestmentSetupStartTab from './InvestmentSetupStartTab';
+
+function LocationProbe() {
+  const location = useLocation();
+  return <output data-testid="location">{location.pathname}</output>;
+}
 
 const marketExplorer = {
   title: 'Explorador de mercado',
@@ -51,7 +57,8 @@ describe('InvestmentSetupStartTab', () => {
         onApplyPreset={onApplyPreset}
         onClearManualSelection={onClearManualSelection}
         onReturnToGuided={onReturnToGuided}
-      />
+      />,
+      { wrapper: MemoryRouter }
     );
 
     expect(screen.getByText('1. Escolha como quer começar')).toBeTruthy();
@@ -81,29 +88,25 @@ describe('InvestmentSetupStartTab', () => {
 
   it('navigates to organizer when banner is clicked', async () => {
     const user = userEvent.setup();
-    const handler = vi.fn();
-    window.addEventListener('investing-workbench:navigate-advanced-tool', handler as EventListener);
-
     render(
-      <InvestmentSetupStartTab
-        entryMode="guided"
-        presetGroups={presetGroups}
-        selectedPresetId="fixed_income_ipca_vs_cdi"
-        marketExplorer={marketExplorer}
-        onChooseGuided={vi.fn()}
-        onChooseManual={vi.fn()}
-        onApplyPreset={vi.fn()}
-        onClearManualSelection={vi.fn()}
-        onReturnToGuided={vi.fn()}
-      />
+      <MemoryRouter>
+        <InvestmentSetupStartTab
+          entryMode="guided"
+          presetGroups={presetGroups}
+          selectedPresetId="fixed_income_ipca_vs_cdi"
+          marketExplorer={marketExplorer}
+          onChooseGuided={vi.fn()}
+          onChooseManual={vi.fn()}
+          onApplyPreset={vi.fn()}
+          onClearManualSelection={vi.fn()}
+          onReturnToGuided={vi.fn()}
+        />
+        <LocationProbe />
+      </MemoryRouter>
     );
 
     await user.click(screen.getByRole('button', { name: /Organizador pessoal/ }));
-    expect(handler).toHaveBeenCalledOnce();
-    const detail = (handler.mock.calls[0][0] as CustomEvent).detail;
-    expect(detail.tool).toBe('organizer');
-
-    window.removeEventListener('investing-workbench:navigate-advanced-tool', handler as EventListener);
+    expect(screen.getByTestId('location')).toHaveTextContent('/laboratorio/organizador');
   });
 
   it('invokes apply preset and manual reset callbacks', async () => {
@@ -123,7 +126,8 @@ describe('InvestmentSetupStartTab', () => {
         onApplyPreset={onApplyPreset}
         onClearManualSelection={onClearManualSelection}
         onReturnToGuided={onReturnToGuided}
-      />
+      />,
+      { wrapper: MemoryRouter }
     );
 
     await user.click(screen.getByRole('button', { name: 'Limpar seleção atual' }));

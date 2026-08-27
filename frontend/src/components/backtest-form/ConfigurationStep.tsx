@@ -13,6 +13,7 @@ export default function ConfigurationStep({
   onRequestChange,
   onNext,
   canProceed,
+  blockingReason,
   isLoading,
 }: ConfigurationStepProps) {
   const [expandedStrategy, setExpandedStrategy] = useState<string | null>(null);
@@ -30,11 +31,12 @@ export default function ConfigurationStep({
   return (
     <div className="space-y-6">
       <div>
-        <label className="form-label mb-2 block flex items-center">
+        <label htmlFor="backtest-config" className="form-label mb-2 flex items-center">
           <Settings className="h-4 w-4 mr-2" />
           Perfil de Configuração
         </label>
         <select
+          id="backtest-config"
           value={selectedConfig?.name || ''}
           onChange={(e) => {
             const config = configs.find((item) => item.name === e.target.value);
@@ -252,10 +254,11 @@ export default function ConfigurationStep({
               </label>
 
               <div>
-                <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">
+                <label htmlFor="backtest-extra-benchmarks" className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">
                   Índices ou ativos extras
                 </label>
                 <input
+                  id="backtest-extra-benchmarks"
                   type="text"
                   value={(backtestRequest.benchmarks || []).join(', ')}
                   onChange={(e) => {
@@ -296,6 +299,11 @@ export default function ConfigurationStep({
       </div>
 
       <div className="flex justify-end">
+        {!canProceed && blockingReason ? (
+          <p className="mr-3 self-center text-sm text-amber-800 dark:text-amber-200" role="status">
+            {blockingReason}
+          </p>
+        ) : null}
         <button
           onClick={onNext}
           disabled={!canProceed}

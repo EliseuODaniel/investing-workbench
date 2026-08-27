@@ -1,7 +1,18 @@
 import { renderHook, waitFor } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { apiClient } from '../lib/api';
 import { useSystemStatus } from './useSystemStatus';
+
+function createQueryWrapper() {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  return function QueryWrapper({ children }: { children: ReactNode }) {
+    return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
+  };
+}
 
 describe('useSystemStatus', () => {
   beforeEach(() => {
@@ -57,7 +68,7 @@ describe('useSystemStatus', () => {
       warnings: [],
     } as never);
 
-    const { result } = renderHook(() => useSystemStatus());
+    const { result } = renderHook(() => useSystemStatus(), { wrapper: createQueryWrapper() });
 
     await waitFor(() => {
       expect(result.current.isLoading).toBe(false);
@@ -71,7 +82,7 @@ describe('useSystemStatus', () => {
   it('surfaces a compact error state when loading fails', async () => {
     vi.mocked(apiClient.getSystemStatus).mockRejectedValue(new Error('offline'));
 
-    const { result } = renderHook(() => useSystemStatus());
+    const { result } = renderHook(() => useSystemStatus(), { wrapper: createQueryWrapper() });
 
     await waitFor(() => {
       expect(result.current.isLoading).toBe(false);

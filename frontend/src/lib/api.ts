@@ -1,4 +1,4 @@
-import axios, { type AxiosRequestConfig, type AxiosResponse } from 'axios';
+import axios from 'axios';
 import {
   AllocationPlanRequestPayload,
   AllocationPlanResponsePayload,
@@ -66,8 +66,6 @@ import {
   Wege3RegraAScenarioPayload,
 } from '../types/api';
 
-type ApiMethod = 'get' | 'post' | 'delete' | 'patch';
-
 const REQUEST_TIMEOUT_MS = 300000;
 
 const normalizeApiBase = (value: string | undefined): string => {
@@ -78,147 +76,17 @@ const normalizeApiBase = (value: string | undefined): string => {
   return trimmed.endsWith('/') && trimmed !== '/' ? trimmed.slice(0, -1) : trimmed;
 };
 
-const hasLocalFrontendPort = (port: string): boolean =>
-  ['3001', '5173', '5174', '3000'].includes(port);
+export const API_BASE_URL =
+  normalizeApiBase((import.meta as ImportMeta & { env: Record<string, string | undefined> }).env.VITE_API_BASE) ||
+  '/api';
 
-const buildApiBaseCandidates = (): string[] => {
-  const envBase = normalizeApiBase((import.meta as any).env.VITE_API_BASE);
-  const host = typeof window === 'undefined' ? '' : window.location.hostname;
-  const port = typeof window === 'undefined' ? '' : window.location.port;
-  const inferredLocalPortBackend = ['localhost', '127.0.0.1'].includes(host) && hasLocalFrontendPort(port);
-
-  const candidates: string[] = [];
-  const addBase = (candidate: string | undefined) => {
-    const normalized = normalizeApiBase(candidate);
-    if (!normalized) {
-      return;
-    }
-    if (!candidates.includes(normalized)) {
-      candidates.push(normalized);
-    }
-  };
-
-  addBase(envBase);
-  if (inferredLocalPortBackend) {
-    addBase('http://127.0.0.1:18001');
-    addBase('http://localhost:18001');
-  }
-  addBase('http://localhost:18001');
-  addBase('http://127.0.0.1:18001');
-  addBase('/api');
-  addBase('http://localhost:8001');
-  addBase('http://127.0.0.1:8001');
-
-  return candidates;
-};
-
-const API_BASES = buildApiBaseCandidates();
-const apiClients = API_BASES.map((base) =>
-  axios.create({
-    baseURL: base,
-    timeout: REQUEST_TIMEOUT_MS,
-  })
-);
-
-const isRetryableError = (error: unknown, method: ApiMethod): boolean => {
-  if (!axios.isAxiosError(error)) {
-    return method === 'get';
-  }
-  if (!error.response) {
-    return true;
-  }
-
-  const contentType = String(error.response.headers?.['content-type'] || '').toLowerCase();
-  const isJsonResponse = contentType.includes('json');
-  const isLikelyJsonPayload = error.response.data == null || isJsonResponse;
-  if (method === 'get' && !isLikelyJsonPayload) {
-    return true;
-  }
-
-  const status = Number(error.response.status);
-  if (status >= 500) {
-    return true;
-  }
-  if (method === 'get' && status === 404) {
-    return true;
-  }
-  return false;
-};
-
-const isLikelyHtmlOrTextResponse = (response: AxiosResponse): boolean => {
-  const contentType = String(response.headers?.['content-type'] || '').toLowerCase();
-  if (contentType.includes('application/json') || contentType.includes('+json')) {
-    return false;
-  }
-  if (typeof response.data === 'string') {
-    const body = response.data.trim().slice(0, 120).toLowerCase();
-    return (
-      body.startsWith('<!doctype html>') ||
-      body.startsWith('<html') ||
-      body.includes('<!doctype html>')
-    );
-  }
-  return response.data == null;
-};
-
-let preferredClientIndex = 0;
-
-const requestWithFallback = async <T>(
-  method: ApiMethod,
-  url: string,
-  config: AxiosRequestConfig = {}
-): Promise<AxiosResponse<T>> => {
-  let lastError: unknown;
-
-  for (let attempt = 0; attempt < apiClients.length; attempt++) {
-    const clientIndex = (preferredClientIndex + attempt) % apiClients.length;
-    const client = apiClients[clientIndex];
-
-    try {
-      const response = await client.request<T>({ ...config, method, url });
-      if (
-        method === 'get' &&
-        isLikelyHtmlOrTextResponse(response as AxiosResponse<unknown>)
-      ) {
-        lastError = new Error('Non-json API response from fallback candidate');
-        if (attempt === apiClients.length - 1) {
-          throw lastError;
-        }
-        continue;
-      }
-      if (clientIndex !== preferredClientIndex) {
-        preferredClientIndex = clientIndex;
-      }
-      return response;
-    } catch (error) {
-      lastError = error;
-      if (!isRetryableError(error, method) || attempt === apiClients.length - 1) {
-        throw error;
-      }
-    }
-  }
-
-  throw lastError;
-};
-
-const api = {
-  get: <T = any>(url: string, config: AxiosRequestConfig = {}): Promise<AxiosResponse<T>> =>
-    requestWithFallback<T>('get', url, config),
-  post: <T = any>(
-    url: string,
-    data?: unknown,
-    config: AxiosRequestConfig = {}
-  ): Promise<AxiosResponse<T>> =>
-    requestWithFallback<T>('post', url, { ...config, data }),
-  patch: <T = any>(
-    url: string,
-    data?: unknown,
-    config: AxiosRequestConfig = {}
-  ): Promise<AxiosResponse<T>> =>
-    requestWithFallback<T>('patch', url, { ...config, data }),
-  delete: <T = any>(url: string, config: AxiosRequestConfig = {}): Promise<AxiosResponse<T>> =>
-    requestWithFallback<T>('delete', url, config),
-};
+const api = axios.create({
+  baseURL: API_BASE_URL,
+  timeout: REQUEST_TIMEOUT_MS,
+  headers: {
+    Accept: 'application/json',
+  },
+});
 
 export const apiClient = {
   getConfigs: async (): Promise<ConfigInfo[]> => {
@@ -226,8 +94,8 @@ export const apiClient = {
     return response.data;
   },
 
-  getSystemStatus: async (): Promise<SystemStatusPayload> => {
-    const response = await api.get('/system/status');
+  getSystemStatus: async (signal?: AbortSignal): Promise<SystemStatusPayload> => {
+    const response = await api.get('/system/status', { signal });
     return response.data;
   },
 
@@ -408,8 +276,8 @@ export const apiClient = {
     return response.data;
   },
 
-  listRuns: async (): Promise<RunSummary[]> => {
-    const response = await api.get('/runs');
+  listRuns: async (signal?: AbortSignal): Promise<RunSummary[]> => {
+    const response = await api.get('/runs', { signal });
     return response.data;
   },
 

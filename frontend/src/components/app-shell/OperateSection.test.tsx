@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import OperateSection from './OperateSection';
 
@@ -32,6 +33,8 @@ vi.mock('../LoadingSpinner', () => ({
 
 vi.mock('../ui/Tabs', () => ({
   default: () => <div>section-tabs</div>,
+  TabPanel: ({ tabId, activeTab, children }: { tabId: string; activeTab: string; children: ReactNode }) =>
+    tabId === activeTab ? <div>{children}</div> : null,
 }));
 
 vi.mock('./ErrorBanner', () => ({

@@ -8,6 +8,7 @@ export default function ReviewStep({
   onPrevious,
   onRunBacktest,
   canRun,
+  blockingReason,
   isLoading,
 }: ReviewStepProps) {
   const selectedStrategies = backtestRequest.strategies || [];
@@ -122,10 +123,11 @@ export default function ReviewStep({
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">
+              <label htmlFor="backtest-base-bet" className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">
                 Base Bet (%)
               </label>
               <input
+                id="backtest-base-bet"
                 type="number"
                 value={backtestRequest.base_bet || ''}
                 onChange={(e) =>
@@ -142,10 +144,11 @@ export default function ReviewStep({
               />
             </div>
             <div>
-              <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">
+              <label htmlFor="backtest-multiplier" className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">
                 Multiplicador
               </label>
               <input
+                id="backtest-multiplier"
                 type="number"
                 value={backtestRequest.multiplier || ''}
                 onChange={(e) =>
@@ -165,10 +168,11 @@ export default function ReviewStep({
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">
+              <label htmlFor="backtest-drop-step" className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">
                 Drop Step (%)
               </label>
               <input
+                id="backtest-drop-step"
                 type="number"
                 value={backtestRequest.drop_step || ''}
                 onChange={(e) =>
@@ -185,10 +189,11 @@ export default function ReviewStep({
               />
             </div>
             <div>
-              <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">
+              <label htmlFor="backtest-take-profit" className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">
                 Take Profit (%)
               </label>
               <input
+                id="backtest-take-profit"
                 type="number"
                 value={backtestRequest.take_profit || ''}
                 onChange={(e) =>
@@ -207,10 +212,11 @@ export default function ReviewStep({
           </div>
 
           <div>
-            <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">
+            <label htmlFor="backtest-max-layers" className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">
               Max Layers
             </label>
             <input
+              id="backtest-max-layers"
               type="number"
               value={backtestRequest.max_layers || ''}
               onChange={(e) =>
@@ -234,6 +240,10 @@ export default function ReviewStep({
           <ChevronRight className="h-4 w-4 mr-2 rotate-180" />
           Anterior: Período e SELIC
         </button>
+        <div className="w-full">
+        {!canRun && blockingReason ? (
+          <p className="mb-2 text-sm text-amber-800 dark:text-amber-200" role="status">{blockingReason}</p>
+        ) : null}
         <button
           onClick={onRunBacktest}
           disabled={isLoading || !canRun}
@@ -251,6 +261,7 @@ export default function ReviewStep({
             </>
           )}
         </button>
+        </div>
       </div>
     </div>
   );

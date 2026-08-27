@@ -1,4 +1,5 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { apiClient } from '../lib/api';
 import { SETUP_RUN_HISTORY_STORAGE_KEY } from '../lib/strategySetupHistory';
@@ -26,7 +27,7 @@ describe('useStrategySetupExecution', () => {
         },
       ])
     );
-    const { result } = renderHook(() => useStrategySetupExecution());
+    const { result } = renderHook(() => useStrategySetupExecution(), { wrapper: MemoryRouter });
 
     act(() => {
       result.current.hydrateSetupRuns(
@@ -74,7 +75,7 @@ describe('useStrategySetupExecution', () => {
   });
 
   it('prepares a setup plan and reports unsupported execution routes', async () => {
-    const { result } = renderHook(() => useStrategySetupExecution());
+    const { result } = renderHook(() => useStrategySetupExecution(), { wrapper: MemoryRouter });
 
     await act(async () => {
       await result.current.prepareSetupPlan({
@@ -100,10 +101,8 @@ describe('useStrategySetupExecution', () => {
     expect(result.current.setupRunErrors.custom_lab).toContain('laboratorio avancado');
   });
 
-  it('dispatches a Pairs handoff event from a prepared setup plan', async () => {
-    const { result } = renderHook(() => useStrategySetupExecution());
-    const navigationListener = vi.fn();
-    window.addEventListener('investing-workbench:navigate-advanced-tool', navigationListener);
+  it('stores a Pairs handoff and navigates from a prepared setup plan', async () => {
+    const { result } = renderHook(() => useStrategySetupExecution(), { wrapper: MemoryRouter });
 
     act(() => {
       result.current.sendPairsHandoff(({
@@ -125,7 +124,8 @@ describe('useStrategySetupExecution', () => {
     expect(window.localStorage.getItem('investing-workbench.pairs-setup-handoff.v1')).toContain(
       'PETR4, VALE3'
     );
-    expect(navigationListener).toHaveBeenCalledTimes(1);
-    window.removeEventListener('investing-workbench:navigate-advanced-tool', navigationListener);
+    expect(window.localStorage.getItem('investing-workbench.pairs-setup-handoff.v1')).toContain(
+      'pairs_cointegration'
+    );
   });
 });

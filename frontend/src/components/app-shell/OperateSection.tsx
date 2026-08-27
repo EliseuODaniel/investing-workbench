@@ -5,7 +5,7 @@ import BacktestResultsWorkspace from '../BacktestResultsWorkspace';
 import DatasetManagerPanel from '../DatasetManagerPanel';
 import InitialWorkspaceState from '../InitialWorkspaceState';
 import LoadingSpinner from '../LoadingSpinner';
-import Tabs from '../ui/Tabs';
+import Tabs, { TabPanel } from '../ui/Tabs';
 import Button from '../ui/Button';
 import ErrorBanner from './ErrorBanner';
 
@@ -42,10 +42,15 @@ export default function OperateSection({
   const showJobsPanel =
     jobsPanelProps.jobs.some((job) => job.status !== 'completed') ||
     (jobsPanelProps.activeJob !== null && jobsPanelProps.activeJob.status !== 'completed');
+  const hasOutput = showJobsPanel || isBacktestBusy || workspaceState !== 'idle';
 
   return (
-    <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-      <div className="space-y-4 lg:col-span-1">
+    <div
+      className={`grid grid-cols-1 gap-6 ${
+        hasOutput ? 'xl:grid-cols-[minmax(20rem,0.8fr)_minmax(0,1.7fr)]' : ''
+      }`}
+    >
+      <div className={`space-y-4 ${hasOutput ? '' : 'mx-auto w-full max-w-4xl'}`}>
         <div className="card">
           <div className="mb-4">
             <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Simular</h2>
@@ -55,6 +60,7 @@ export default function OperateSection({
             </p>
           </div>
           <Tabs
+            id="simulate-tabs"
             tabs={simulateTabs}
             activeTab={simulateTab}
             onChange={onSimulateTabChange}
@@ -62,9 +68,10 @@ export default function OperateSection({
           />
         </div>
 
-        {simulateTab === 'configure' ? (
-          <div className="space-y-4">
+        <TabPanel tabsId="simulate-tabs" tabId="configure" activeTab={simulateTab}>
+          <div className="space-y-4 pt-1">
             <Tabs
+              id="simulation-steps"
               tabs={[
                 { id: 'strategy', label: '1. Estratégia' },
                 { id: 'parameters', label: '2. Parâmetros' },
@@ -74,8 +81,7 @@ export default function OperateSection({
               ariaLabel="Etapas da configuração do backtest"
               variant="underline"
             />
-            {configurationStep === 'strategy' ? (
-              <>
+            <TabPanel tabsId="simulation-steps" tabId="strategy" activeTab={configurationStep}>
                 <Suspense
                   fallback={
                     <section className="card text-sm text-gray-500 dark:text-gray-400">
@@ -88,20 +94,19 @@ export default function OperateSection({
                 <div className="flex justify-end">
                   <Button onClick={() => setConfigurationStep('parameters')}>Continuar para parâmetros</Button>
                 </div>
-              </>
-            ) : (
-              <>
+            </TabPanel>
+            <TabPanel tabsId="simulation-steps" tabId="parameters" activeTab={configurationStep}>
                 <Button variant="ghost" onClick={() => setConfigurationStep('strategy')}>Voltar para estratégias</Button>
                 <BacktestForm {...backtestFormProps} />
-              </>
-            )}
+            </TabPanel>
           </div>
-        ) : (
+        </TabPanel>
+        <TabPanel tabsId="simulate-tabs" tabId="datasets" activeTab={simulateTab}>
           <DatasetManagerPanel {...datasetManagerProps} />
-        )}
+        </TabPanel>
       </div>
 
-      <div className="lg:col-span-2">
+      {hasOutput ? <div aria-live="polite">
         {showJobsPanel ? <BacktestJobsPanel {...jobsPanelProps} /> : null}
 
         {workspaceState === 'error' && error ? <ErrorBanner error={error} /> : null}
@@ -113,7 +118,7 @@ export default function OperateSection({
         ) : null}
 
         {!isBacktestBusy && workspaceState === 'idle' ? <InitialWorkspaceState /> : null}
-      </div>
+      </div> : null}
     </div>
   );
 }

@@ -1,9 +1,10 @@
 # UI Refactor Plan
 
-Last updated: `2026-08-24`
+Last updated: `2026-08-27`
 
-Status: completed. All six phases were delivered and validated together on
-the final integration branch.
+Status: superseded. The six original phases remain historical delivery
+evidence; the task-oriented shell and architecture were advanced further in
+`SOTA_PRODUCT_REFACTOR_PLAN.md`.
 
 Supersedes the remaining open items of `UI_SIMPLIFICATION_PLAN.md`, whose
 top-level information architecture (task-oriented shell) is already in place

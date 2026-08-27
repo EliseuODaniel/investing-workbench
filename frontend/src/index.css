@@ -8,6 +8,21 @@
     font-feature-settings: "rlig" 1, "calt" 1;
     transition: background-color 0.3s ease, color 0.3s ease;
   }
+
+  :focus-visible {
+    scroll-margin-block: 6rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
 }
 
 @layer components {
@@ -24,7 +39,7 @@
   }
 
   .btn-success {
-    @apply btn bg-success-600 text-white hover:bg-success-700;
+    @apply btn bg-success-700 text-white hover:bg-success-800;
   }
 
   .btn-danger {

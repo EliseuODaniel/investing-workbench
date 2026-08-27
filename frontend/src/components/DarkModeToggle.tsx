@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Sun, Moon } from 'lucide-react';
+import Button from './ui/Button';
 
-const DarkModeToggle: React.FC = () => {
+const DarkModeToggle = () => {
   const [isDark, setIsDark] = useState(() => {
     // Check localStorage for saved preference
     const saved = localStorage.getItem('darkMode');
@@ -28,17 +29,20 @@ const DarkModeToggle: React.FC = () => {
   };
 
   return (
-    <button
+    <Button
       onClick={toggleDarkMode}
-      className="p-2 rounded-lg bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
-      aria-label="Toggle dark mode"
+      variant="ghost"
+      size="sm"
+      className="h-11 w-11 px-0"
+      aria-label={isDark ? 'Usar tema claro' : 'Usar tema escuro'}
+      title={isDark ? 'Usar tema claro' : 'Usar tema escuro'}
     >
       {isDark ? (
         <Sun className="h-5 w-5 text-yellow-500" />
       ) : (
         <Moon className="h-5 w-5 text-gray-700" />
       )}
-    </button>
+    </Button>
   );
 };
 

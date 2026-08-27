@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { apiClient } from '../lib/api';
 import { downloadCSV } from '../lib/utils';
@@ -37,7 +38,7 @@ describe('StrategyCatalogPanel', () => {
       ],
       radar_plan: ['Salvar favoritos locais de estrategias e parametros.'],
     });
-    render(<StrategyCatalogPanel />);
+    render(<StrategyCatalogPanel />, { wrapper: MemoryRouter });
 
     await waitFor(() => {
       expect(apiClient.getBacktestStrategyCatalog).toHaveBeenCalledTimes(1);
@@ -70,7 +71,7 @@ describe('StrategyCatalogPanel', () => {
       radar_plan: ['Salvar favoritos locais de estrategias e parametros.'],
     });
 
-    render(<StrategyCatalogPanel />);
+    render(<StrategyCatalogPanel />, { wrapper: MemoryRouter });
 
     expect(await screen.findByText('Pairs por cointegracao')).toBeTruthy();
     fireEvent.click(screen.getByLabelText('Favoritar Pairs por cointegracao'));
@@ -116,7 +117,7 @@ describe('StrategyCatalogPanel', () => {
       radar_plan: ['Salvar favoritos locais de estrategias e parametros.'],
     });
 
-    render(<StrategyCatalogPanel />);
+    render(<StrategyCatalogPanel />, { wrapper: MemoryRouter });
 
     expect(await screen.findByText('Pairs por cointegracao')).toBeTruthy();
     fireEvent.click(screen.getByLabelText('Favoritar Pairs por cointegracao'));
@@ -189,10 +190,7 @@ describe('StrategyCatalogPanel', () => {
       next_actions: ['Conferir janela de datas e fonte de dados.'],
       generated_at: '2026-04-27T12:00:00Z',
     });
-    const navigationListener = vi.fn();
-    window.addEventListener('investing-workbench:navigate-advanced-tool', navigationListener);
-
-    render(<StrategyCatalogPanel />);
+    render(<StrategyCatalogPanel />, { wrapper: MemoryRouter });
 
     expect(await screen.findByText('Pairs por cointegracao')).toBeTruthy();
     fireEvent.click(screen.getByLabelText('Favoritar Pairs por cointegracao'));
@@ -206,11 +204,6 @@ describe('StrategyCatalogPanel', () => {
     expect(window.localStorage.getItem('investing-workbench.pairs-setup-handoff.v1')).toContain(
       'PETR4, VALE3'
     );
-    expect(navigationListener).toHaveBeenCalledTimes(1);
-    expect((navigationListener.mock.calls[0][0] as CustomEvent).detail).toEqual({
-      tool: 'pairs',
-    });
-    window.removeEventListener('investing-workbench:navigate-advanced-tool', navigationListener);
     expect(apiClient.buildStrategySetupPlan).toHaveBeenCalledWith(
       expect.objectContaining({
         strategy_id: 'pairs_cointegration',
@@ -326,7 +319,7 @@ describe('StrategyCatalogPanel', () => {
       warnings: [],
     } as any);
 
-    render(<StrategyCatalogPanel />);
+    render(<StrategyCatalogPanel />, { wrapper: MemoryRouter });
 
     expect(await screen.findByText('Pairs por cointegracao')).toBeTruthy();
     fireEvent.click(screen.getByLabelText('Favoritar Pairs por cointegracao'));
@@ -489,7 +482,7 @@ describe('StrategyCatalogPanel', () => {
       },
     });
 
-    render(<StrategyCatalogPanel />);
+    render(<StrategyCatalogPanel />, { wrapper: MemoryRouter });
 
     expect(await screen.findByText('Buy and hold')).toBeTruthy();
     fireEvent.click(screen.getByLabelText('Favoritar Buy and hold'));
