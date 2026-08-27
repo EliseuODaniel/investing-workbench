@@ -19,6 +19,7 @@ A broader investment and research platform for comparing B3 alternatives, runnin
 - The latest Codex resume point for in-progress work lives in `docs/CODEX_HANDOFF.md`.
 - Evolution planning for the next product cycle lives in `docs/EVOLUTION_V2.md`.
 - The current execution plan for the next cycle lives in `docs/MASTER_PLAN.md`.
+- The implemented novice-UX contract and decision-chart rationale live in `docs/NOVICE_UX_REFACTOR.md`.
 
 ## 🌟 Features
 
@@ -59,7 +60,7 @@ A broader investment and research platform for comparing B3 alternatives, runnin
 - **Methodology and decision panels**: Explain what each evidence type measures, how to think about fixed-income choices, and which historical winner fits each objective
 - **Decision profile**: Rank explanations by objective, horizon, liquidity need, mark-to-market tolerance, tax view, and monthly income target
 - **Goal scenarios**: Translate the same comparison into income capacity, retirement real-return, capital preservation, and wealth accumulation views
-- **Cleaner chart interaction**: Use visual date sliders, rebased curves, legend focus/hide controls, and nearest-line tooltips for dense comparisons
+- **Decision charts**: Compare wealth, real return versus volatility, drawdown, and Monte Carlo uncertainty with accessible data tables
 - **Didactic summaries**: Show class leaders, beat-the-SELIC counts, benchmark gaps, and simple insights instead of only raw quant metrics
 - **Interactive charts**: Clickable legends let the user isolate one asset or benchmark visually
 
@@ -160,15 +161,28 @@ uv run python -m src pairs-backtest-jobs-worker --poll-interval 1.0
 ### Option 2: Command Line Interface
 
 ```bash
-# Run all strategies with default config
-uv run python -m src run
+# Discover the complete task-oriented CLI
+uv run iwb --help
 
-# Run specific strategies
-uv run python -m src run --config configs/aggressive.yaml --strategies "Risk-Cap Martingale"
+# Check local readiness and list investments
+uv run iwb system status
+uv run iwb investments catalog
 
-# Skip plot generation for faster execution
-uv run python -m src run --config configs/martingale.yaml --no-plot --quiet
+# Compare a beginner preset
+uv run iwb investments compare --preset first_steps
+
+# Run specific strategies and inspect persisted runs
+uv run iwb backtest run --config configs/aggressive.yaml --strategies "Risk-Cap Martingale"
+uv run iwb runs list
+
+# Open contextual help for any area or command
+uv run iwb research --help
+uv run iwb pairs backtests run --help
 ```
+
+`investing-workbench` is the long executable name and `python -m src` remains compatible. See the
+[complete CLI reference](docs/CLI_REFERENCE.md) for the command tree, JSON/YAML request files,
+automation exit codes, workers, datasets, research, allocation, and pairs workflows.
 
 ### Development Checks
 

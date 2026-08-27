@@ -1,6 +1,6 @@
 # Active Plans
 
-Last updated: `2026-08-27T09:53:45-03:00`
+Last updated: `2026-08-27T16:29:27-03:00`
 
 ## Current Cycle: SOTA Product Simplification
 
@@ -29,12 +29,21 @@ Last updated: `2026-08-27T09:53:45-03:00`
 
 ## Implemented In The 2026-08-27 SOTA Slice
 
+- Task-oriented `iwb`/`investing-workbench` CLI with contextual hierarchical help, strict
+  investment request files, and compatibility for every previous flat command.
+- CLI coverage for the flagship investment catalog, historical comparison, and market rankings,
+  including compact summaries and full JSON export.
 - Stable BrowserRouter URLs for every primary section, result view and laboratory tool.
 - Shared TanStack Query provider with cancellation-aware status and run-history queries.
 - One same-origin `/api` contract instead of probing six backend addresses.
 - Compact responsive shell, desktop task navigation, mobile bottom navigation and skip link.
 - Objective home with three primary tasks; operational status moved to an on-demand disclosure.
-- Progressive comparison setup: four recommended studies first, searchable full catalog on demand.
+- Progressive comparison setup: three recommended studies first, searchable full catalog on demand.
+- Shared help contract with keyboard-accessible tooltip and mobile/desktop drawer.
+- Query-string comparison steps and result view, preserving browser back/forward behavior.
+- Decision charts for wealth, risk versus real return, drawdown and Monte Carlo P5–P95 intervals, each with an accessible data table.
+- Beginner-facing copy reduction across Início, Comparar, Simular, Resultados and Laboratório.
+- Route-wide axe WCAG A/AA coverage on desktop and mobile, plus configurable Playwright port isolation.
 - Schema-validated backtest steps with visible reasons when progression is blocked.
 - Dense responsive run history using TanStack Table on desktop and action cards on mobile.
 - Laboratory selector replacing ten competing launcher cards while retaining direct tool URLs.

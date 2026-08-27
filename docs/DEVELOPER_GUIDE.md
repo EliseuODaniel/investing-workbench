@@ -137,6 +137,25 @@ make frontend-test
 make frontend-build
 ```
 
+### Command-line interface
+
+`pyproject.toml` installs `iwb` and `investing-workbench`. The preferred surface is hierarchical,
+while the previous flat command names remain compatibility aliases:
+
+```bash
+uv run iwb system status
+uv run iwb investments compare --preset first_steps
+uv run iwb research experiments list --limit 10
+uv run iwb pairs backtests list --limit 10
+
+# Still accepted for existing scripts
+uv run python -m src experiments-list --limit 10
+```
+
+Parser composition and compatibility routing live in `interfaces/cli/parser.py` and
+`interfaces/cli/command_tree.py`. Handlers remain thin adapters over application services. The
+full user and automation contract is documented in [CLI_REFERENCE.md](CLI_REFERENCE.md).
+
 ### Research Workspace Contracts
 
 Recent product work added a shared research-workspace/report contract across backend, CLI, and frontend.
@@ -155,13 +174,13 @@ GET    /research-workspaces/{workspace_id}/report?format=json|markdown|html
 
 CLI:
 ```bash
-python -m src system-status --format text
-python -m src experiments-list --limit 10
-python -m src experiments-show --type run --id <experiment_id>
-python -m src experiments-show --type pairs_backtest --id <experiment_id>
-python -m src research-workspaces-list --limit 10
-python -m src research-workspaces-show --workspace-id <workspace_id>
-python -m src research-workspaces-export --workspace-id <workspace_id> --format markdown
+iwb system status --format text
+iwb research experiments list --limit 10
+iwb research experiments show --type run --id <experiment_id>
+iwb research experiments show --type pairs_backtest --id <experiment_id>
+iwb research workspaces list --limit 10
+iwb research workspaces show --workspace-id <workspace_id>
+iwb research workspaces export --workspace-id <workspace_id> --format markdown
 ```
 
 Frontend:
@@ -197,21 +216,20 @@ GET    /pairs/backtests/{pairs_backtest_id}/results
 
 CLI:
 ```bash
-python -m src pairs-universes --format text
-python -m src pairs-ibov-snapshots --format text
-python -m src pairs-ibov-snapshot-show --as-of-date 2025-01-20
-python -m src pairs-ibov-snapshots-backfill --start-date 2025-01-01 --end-date 2025-12-31
-python -m src pairs-universe-resolve --preset ibov_proxy
-python -m src pairs-universe-resolve --preset ibov_historical --as-of-date 2025-01-20
-python -m src pairs-screen --preset ibov_proxy
-python -m src pairs-backtest --preset ibov_proxy --portfolio-construction risk_parity --target-pair-volatility-annual 0.12
-python -m src pairs-backtest-batch --preset ibov_proxy
-python -m src pairs-backtest-job --preset ibov_proxy
-python -m src pairs-backtest-job-batch --preset ibov_proxy
-python -m src pairs-backtest-jobs-list --limit 10
-python -m src pairs-backtest-jobs-show --job-id <job_id>
-python -m src pairs-backtest-jobs-worker --once
-python -m src pairs-backtests-list --limit 10
+iwb pairs universes list --format text
+iwb pairs snapshots list --format text
+iwb pairs snapshots show --as-of-date 2025-01-20
+iwb pairs snapshots backfill --start-date 2025-01-01 --end-date 2025-12-31
+iwb pairs universe resolve --preset ibov_historical --as-of-date 2025-01-20
+iwb pairs screen --preset ibov_proxy
+iwb pairs backtests run --preset ibov_proxy --portfolio-construction risk_parity
+iwb pairs backtests batch --preset ibov_proxy
+iwb pairs jobs submit --preset ibov_proxy
+iwb pairs jobs submit-batch --preset ibov_proxy
+iwb pairs jobs list --limit 10
+iwb pairs jobs show --job-id <job_id>
+iwb pairs jobs worker --once
+iwb pairs backtests list --limit 10
 ```
 
 Frontend:

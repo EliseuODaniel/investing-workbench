@@ -1,7 +1,19 @@
 # Final Status
 
-Last updated: `2026-04-28T00:45:00-03:00`
-Reference point: repository state validated locally on `2026-04-28`
+## CLI delivery (2026-08-27)
+
+- Added installable `iwb` and `investing-workbench` executables.
+- Added a discoverable hierarchical command tree across system, configuration, investments,
+  backtests, runs, jobs, datasets, research, allocation, and B3 pairs workflows.
+- Preserved all historical flat commands as compatibility aliases.
+- Added investment catalog, comparison, and ranking commands with validated JSON/YAML requests,
+  concise terminal summaries, and complete JSON exports.
+- Added focused CLI routing/investment tests and `docs/CLI_REFERENCE.md`.
+- Delivery gate: 302 backend tests, Ruff, Black, mypy, complete frontend validation, and 12
+  desktop/mobile Playwright journeys with WCAG A/AA checks passed.
+
+Last updated: `2026-08-27T16:29:27-03:00`
+Reference point: repository state validated locally on `2026-08-27`
 
 ## Project State
 
@@ -25,6 +37,8 @@ Delivered areas:
 - Shared report contract for research workspaces across API, CLI, and frontend.
 - Frontend performance hardening with lazy loading and manual chunking.
 - Frontend dependency and security hardening with `npm audit` clean.
+- Novice-first frontend journey with help on demand, progressive controls,
+  shareable comparison steps and decision-oriented accessible charts.
 - Guided investment comparison flows across B3 asset classes.
 - New `Investimentos` area with curated portfolios, asset catalogs, and simple comparison UX.
 - Fixed-income studies with CDI, IDkA, Tesouro Direto rolling strategies, and NTN-B ETFs.

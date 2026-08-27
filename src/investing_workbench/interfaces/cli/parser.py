@@ -3,32 +3,163 @@
 from __future__ import annotations
 
 import argparse
+from dataclasses import dataclass
+from importlib.metadata import PackageNotFoundError, version
+from typing import Any, Protocol, cast
 
 from src.investing_workbench.domain.montecarlo import MonteCarloMethod
 from src.investing_workbench.domain.optimizations import OptimizationDirection, OptimizationMode
+from src.investing_workbench.interfaces.cli.command_tree import COMMAND_ROUTES, GROUP_HELP
+
+
+@dataclass(frozen=True)
+class _CommandTemplate:
+    parser: argparse.ArgumentParser
+    help: str
+
+
+class _TemplateRegistry:
+    """Collect leaf arguments once so modern and compatibility routes share them."""
+
+    def __init__(self) -> None:
+        self.templates: dict[str, _CommandTemplate] = {}
+
+    def add_parser(self, name: str, **kwargs: Any) -> argparse.ArgumentParser:
+        help_text = str(kwargs.pop("help", ""))
+        command_parser = argparse.ArgumentParser(
+            prog=name,
+            add_help=False,
+            description=help_text,
+            formatter_class=argparse.ArgumentDefaultsHelpFormatter,
+            **kwargs,
+        )
+        self.templates[name] = _CommandTemplate(command_parser, help_text)
+        return command_parser
+
+
+class _ParserRegistry(Protocol):
+    def add_parser(self, name: str, **kwargs: Any) -> argparse.ArgumentParser: ...
+
+
+class _RootHelpFormatter(argparse.RawDescriptionHelpFormatter):
+    """Keep compatibility aliases parseable without overwhelming root help."""
+
+    def _format_action(self, action: argparse.Action) -> str:
+        action_with_choices = cast(Any, action)
+        choices_actions = getattr(action_with_choices, "_choices_actions", None)
+        if choices_actions is None:
+            return super()._format_action(action)
+        visible_actions = [choice for choice in choices_actions if choice.help != argparse.SUPPRESS]
+        action_with_choices._choices_actions = visible_actions
+        try:
+            return super()._format_action(action)
+        finally:
+            action_with_choices._choices_actions = choices_actions
 
 
 def build_parser() -> argparse.ArgumentParser:
     """Build the CLI parser for all supported commands."""
+    templates = _build_templates()
     parser = argparse.ArgumentParser(
         description="Investing Workbench",
-        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=(
+            "Start with: iwb system status\n"
+            "Compare assets: iwb investments compare --preset first_steps\n"
+            "Run a backtest: iwb backtest run --config configs/martingale.yaml\n"
+            "Use 'iwb COMMAND --help' for contextual help."
+        ),
+        formatter_class=_RootHelpFormatter,
     )
-    subparsers = parser.add_subparsers(dest="command", help="Available commands")
-
-    _add_core_commands(subparsers)
-    _add_system_commands(subparsers)
-    _add_dataset_commands(subparsers)
-    _add_run_commands(subparsers)
-    _add_job_commands(subparsers)
-    _add_research_commands(subparsers)
-    _add_pairs_commands(subparsers)
-    _add_allocation_commands(subparsers)
-
+    parser.add_argument(
+        "--version",
+        action="version",
+        version=f"%(prog)s {_package_version()}",
+    )
+    subparsers = parser.add_subparsers(
+        dest="_root_command",
+        title="commands",
+        metavar="COMMAND",
+    )
+    _add_modern_command_tree(subparsers, templates)
+    _add_compatibility_commands(subparsers, templates)
     return parser
 
 
-def _add_core_commands(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
+def _build_templates() -> dict[str, _CommandTemplate]:
+    registry = _TemplateRegistry()
+
+    _add_core_commands(registry)
+    _add_system_commands(registry)
+    _add_dataset_commands(registry)
+    _add_run_commands(registry)
+    _add_job_commands(registry)
+    _add_investment_commands(registry)
+    _add_research_commands(registry)
+    _add_pairs_commands(registry)
+    _add_allocation_commands(registry)
+    return registry.templates
+
+
+def _add_modern_command_tree(
+    root_subparsers: argparse._SubParsersAction[argparse.ArgumentParser],
+    templates: dict[str, _CommandTemplate],
+) -> None:
+    subparsers_by_path: dict[
+        tuple[str, ...], argparse._SubParsersAction[argparse.ArgumentParser]
+    ] = {(): root_subparsers}
+    for route in COMMAND_ROUTES:
+        for depth, group_name in enumerate(route.path[:-1], start=1):
+            group_path = route.path[:depth]
+            if group_path in subparsers_by_path:
+                continue
+            parent_path = route.path[: depth - 1]
+            group_parser = subparsers_by_path[parent_path].add_parser(
+                group_name,
+                help=GROUP_HELP[group_path],
+                description=GROUP_HELP[group_path],
+            )
+            group_parser.set_defaults(command=None, _help_parser=group_parser)
+            group_subparsers = group_parser.add_subparsers(
+                dest=f"_command_level_{depth}",
+                title="commands",
+                metavar="COMMAND",
+            )
+            subparsers_by_path[group_path] = group_subparsers
+
+        template = templates[route.command]
+        leaf_parser = subparsers_by_path[route.path[:-1]].add_parser(
+            route.path[-1],
+            parents=[template.parser],
+            help=template.help,
+            description=template.help,
+            formatter_class=argparse.ArgumentDefaultsHelpFormatter,
+        )
+        leaf_parser.set_defaults(command=route.command, _help_parser=None)
+
+
+def _add_compatibility_commands(
+    subparsers: argparse._SubParsersAction[argparse.ArgumentParser],
+    templates: dict[str, _CommandTemplate],
+) -> None:
+    for command, template in templates.items():
+        compatibility_parser = subparsers.add_parser(
+            command,
+            parents=[template.parser],
+            help=argparse.SUPPRESS,
+            description=template.help,
+            formatter_class=argparse.ArgumentDefaultsHelpFormatter,
+        )
+        compatibility_parser.set_defaults(command=command, _help_parser=None)
+
+
+def _package_version() -> str:
+    try:
+        return version("investing-workbench")
+    except PackageNotFoundError:
+        return "0.1.0"
+
+
+def _add_core_commands(subparsers: _ParserRegistry) -> None:
     run_parser = subparsers.add_parser("run", help="Run backtest strategies")
     run_parser.add_argument(
         "--config",
@@ -118,7 +249,7 @@ def _add_core_commands(subparsers: argparse._SubParsersAction[argparse.ArgumentP
     )
 
 
-def _add_system_commands(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
+def _add_system_commands(subparsers: _ParserRegistry) -> None:
     status_parser = subparsers.add_parser(
         "system-status",
         help="Show local platform status and persisted artifact counts",
@@ -132,7 +263,7 @@ def _add_system_commands(subparsers: argparse._SubParsersAction[argparse.Argumen
 
 
 def _add_dataset_commands(
-    subparsers: argparse._SubParsersAction[argparse.ArgumentParser],
+    subparsers: _ParserRegistry,
 ) -> None:
     datasets_list_parser = subparsers.add_parser(
         "datasets-list",
@@ -235,7 +366,7 @@ def _add_dataset_commands(
     )
 
 
-def _add_run_commands(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
+def _add_run_commands(subparsers: _ParserRegistry) -> None:
     runs_list_parser = subparsers.add_parser("runs-list", help="List persisted runs")
     runs_list_parser.add_argument(
         "--limit",
@@ -273,7 +404,7 @@ def _add_run_commands(subparsers: argparse._SubParsersAction[argparse.ArgumentPa
     )
 
 
-def _add_job_commands(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
+def _add_job_commands(subparsers: _ParserRegistry) -> None:
     jobs_list_parser = subparsers.add_parser(
         "backtest-jobs-list",
         help="List persisted async backtest jobs",
@@ -325,9 +456,135 @@ def _add_job_commands(subparsers: argparse._SubParsersAction[argparse.ArgumentPa
     )
 
 
-def _add_research_commands(
-    subparsers: argparse._SubParsersAction[argparse.ArgumentParser],
-) -> None:
+def _add_investment_commands(subparsers: _ParserRegistry) -> None:
+    catalog_parser = subparsers.add_parser(
+        "investments-catalog",
+        help="List comparison presets and available investment instruments",
+    )
+    catalog_parser.add_argument(
+        "--format",
+        choices=("text", "json"),
+        default="text",
+        help="Output format",
+    )
+    catalog_parser.add_argument(
+        "--category",
+        default=None,
+        help="Optional category id filter",
+    )
+    catalog_parser.add_argument(
+        "--search",
+        default=None,
+        help="Optional case-insensitive instrument search",
+    )
+    catalog_parser.add_argument(
+        "--output",
+        default=None,
+        help="Optional output file path",
+    )
+
+    compare_parser = subparsers.add_parser(
+        "investments-compare",
+        help="Compare investments under the same historical cash-flow schedule",
+    )
+    compare_source = compare_parser.add_mutually_exclusive_group(required=True)
+    compare_source.add_argument(
+        "--assets",
+        nargs="+",
+        default=None,
+        help="Instrument ids, for example SELIC_PROXY BOVA11 IVVB11",
+    )
+    compare_source.add_argument(
+        "--preset",
+        default=None,
+        help="Catalog preset id, for example first_steps",
+    )
+    compare_source.add_argument(
+        "--request",
+        default=None,
+        help="JSON/YAML request path, or '-' to read JSON from stdin",
+    )
+    _add_investment_study_args(compare_parser)
+    compare_parser.add_argument(
+        "--format",
+        choices=("summary", "json"),
+        default="summary",
+        help="Output format",
+    )
+    compare_parser.add_argument(
+        "--output",
+        default=None,
+        help="Optional output file path; files always receive full JSON",
+    )
+
+    rankings_parser = subparsers.add_parser(
+        "investments-rankings",
+        help="Build market rankings for a preset or custom list of instruments",
+    )
+    rankings_parser.add_argument("--preset", default="first_steps", help="Catalog preset id")
+    rankings_parser.add_argument(
+        "--assets",
+        nargs="+",
+        default=None,
+        help="Optional instrument ids instead of the preset",
+    )
+    rankings_parser.add_argument("--start-date", default="2021-01-01")
+    rankings_parser.add_argument("--end-date", default=None)
+    rankings_parser.add_argument("--initial-capital", type=float, default=10000.0)
+    rankings_parser.add_argument("--monthly-contribution", type=float, default=0.0)
+    rankings_parser.add_argument("--benchmarks", nargs="+", default=["selic_cash"])
+    _add_investment_profile_args(rankings_parser)
+    rankings_parser.add_argument("--force-download", action="store_true")
+    rankings_parser.add_argument("--format", choices=("summary", "json"), default="summary")
+    rankings_parser.add_argument("--output", default=None)
+
+
+def _add_investment_study_args(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--start-date", default=None)
+    parser.add_argument("--end-date", default=None)
+    parser.add_argument("--initial-capital", type=float, default=None)
+    parser.add_argument("--monthly-contribution", type=float, default=None)
+    parser.add_argument("--benchmarks", nargs="+", default=None)
+    parser.add_argument(
+        "--fixed-income-mode",
+        choices=("auto", "index_duration", "retail_treasury", "both"),
+        default=None,
+    )
+    parser.add_argument(
+        "--tax-treatment",
+        choices=("gross", "net", "both"),
+        default=None,
+    )
+    parser.add_argument(
+        "--window-frequency",
+        choices=("monthly", "daily"),
+        default=None,
+    )
+    _add_investment_profile_args(parser)
+    parser.add_argument("--force-download", action="store_true")
+
+
+def _add_investment_profile_args(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--objective",
+        choices=("balanced", "reserve", "real_return", "income", "growth", "retirement"),
+        default="balanced",
+    )
+    parser.add_argument("--horizon-years", type=int, default=5)
+    parser.add_argument(
+        "--liquidity-need",
+        choices=("daily", "monthly", "long_term"),
+        default="monthly",
+    )
+    parser.add_argument(
+        "--mark-to-market-tolerance",
+        choices=("low", "medium", "high"),
+        default="medium",
+    )
+    parser.add_argument("--monthly-income-target", type=float, default=0.0)
+
+
+def _add_research_commands(subparsers: _ParserRegistry) -> None:
     experiments_list_parser = subparsers.add_parser(
         "experiments-list",
         help="List normalized experiment records across runs and research jobs",
@@ -684,7 +941,7 @@ def _add_research_commands(
 
 
 def _add_allocation_commands(
-    subparsers: argparse._SubParsersAction[argparse.ArgumentParser],
+    subparsers: _ParserRegistry,
 ) -> None:
     allocation_plan_parser = subparsers.add_parser(
         "allocations-plan",
@@ -788,7 +1045,7 @@ def _add_pairs_common_args(parser: argparse.ArgumentParser) -> None:
 
 
 def _add_pairs_commands(
-    subparsers: argparse._SubParsersAction[argparse.ArgumentParser],
+    subparsers: _ParserRegistry,
 ) -> None:
     universes_parser = subparsers.add_parser(
         "pairs-universes",

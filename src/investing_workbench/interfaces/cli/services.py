@@ -12,6 +12,7 @@ from src.investing_workbench.application.backtest_jobs import (
 )
 from src.investing_workbench.application.datasets import DatasetCatalogService
 from src.investing_workbench.application.experiments import ExperimentRegistryService
+from src.investing_workbench.application.investments import InvestmentComparisonService
 from src.investing_workbench.application.montecarlo import MonteCarloSimulationService
 from src.investing_workbench.application.optimizations import (
     OptimizationExecutionService,
@@ -31,6 +32,7 @@ class CliServices:
 
     run_service: RunBacktestService
     dataset_service: DatasetCatalogService
+    investment_comparison_service: InvestmentComparisonService
     experiment_registry_service: ExperimentRegistryService
     research_workspace_service: ResearchWorkspaceService
     optimization_planner: OptimizationPlanningService
@@ -79,6 +81,7 @@ def build_services() -> CliServices:
     return CliServices(
         run_service=run_service,
         dataset_service=dataset_service,
+        investment_comparison_service=InvestmentComparisonService(),
         experiment_registry_service=experiment_registry_service,
         research_workspace_service=research_workspace_service,
         optimization_planner=OptimizationPlanningService(),

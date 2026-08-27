@@ -26,6 +26,10 @@ dependencies = [
   "yfinance>=0.2.18",
 ]
 
+[project.scripts]
+investing-workbench = "src.investing_workbench.interfaces.cli.main:main"
+iwb = "src.investing_workbench.interfaces.cli.main:main"
+
 [project.optional-dependencies]
 dev = [
   "black>=24.10.0",

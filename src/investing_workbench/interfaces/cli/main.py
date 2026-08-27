@@ -10,6 +10,7 @@ from src.investing_workbench.interfaces.cli.handlers import (
     allocations,
     core,
     datasets,
+    investments,
     jobs,
     pairs,
     research,
@@ -25,11 +26,16 @@ def main(argv: Sequence[str] | None = None) -> None:
     configure_logging()
     parser = build_parser()
     args = parser.parse_args(list(argv) if argv is not None else None)
-    services = build_services()
 
-    if _dispatch_core(args.command, args):
+    command = getattr(args, "command", None)
+    if _dispatch_core(command, args):
         return
-    if _dispatch_services(args.command, args, services):
+    if command is None:
+        (getattr(args, "_help_parser", None) or parser).print_help()
+        return
+
+    services = build_services()
+    if _dispatch_services(command, args, services):
         return
 
     parser.print_help()
@@ -50,6 +56,7 @@ def _dispatch_services(
     handler_map: dict[str, Callable[[argparse.Namespace, CliServices], None]] = {
         **{name: system.handle for name in system.COMMANDS},
         **{name: datasets.handle for name in datasets.COMMANDS},
+        **{name: investments.handle for name in investments.COMMANDS},
         **{name: runs.handle for name in runs.COMMANDS},
         **{name: jobs.handle for name in jobs.COMMANDS},
         **{name: research.handle for name in research.COMMANDS},

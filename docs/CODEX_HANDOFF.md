@@ -1,6 +1,6 @@
 # Codex Handoff
 
-Last updated: `2026-08-27T09:53:45-03:00`
+Last updated: `2026-08-27T16:29:27-03:00`
 
 ## Read This First
 
@@ -31,6 +31,30 @@ If a future Codex session needs to continue from where this session stopped, rea
 - Old local path: `/home/edann/vscode_projects/bitcoin-martingale` (no longer valid)
 
 ## What Changed Recently
+
+### Complete task-oriented CLI
+
+- `iwb` and `investing-workbench` are installed entry points; `python -m src` remains compatible.
+- Ten discoverable task areas replace the previous flat help wall without breaking old commands.
+- The flagship investment workflow is available as `investments catalog`, `compare`, and
+  `rankings`, with strict JSON/YAML input and full JSON export.
+- `docs/CLI_REFERENCE.md` is the canonical command and automation reference.
+
+### Novice UX and decision charts
+
+- `Comparar` now exposes one three-step journey with shareable query-string
+  state, three initial recommendations and advanced controls on demand.
+- Shared `HelpTrigger`, `PageHeader`, `JourneyStepper` and `ChartFrame`
+  primitives keep help, hierarchy and chart metadata consistent.
+- Result charts now cover wealth, risk versus real return and drawdown; Monte
+  Carlo uses a semantically correct P5–P95 interval instead of connecting
+  unrelated strategies with a line.
+- Início, Simular, Resultados and Laboratório have shorter entry surfaces;
+  technical tools remain available without competing with beginner tasks.
+- Percentages use pt-BR formatting, the document language is `pt-BR`, primary
+  routes pass axe WCAG A/AA in desktop/mobile Chromium, and Playwright supports
+  an isolated `PLAYWRIGHT_PORT`.
+- Full details: `docs/NOVICE_UX_REFACTOR.md`.
 
 ### SOTA Product Simplification
 

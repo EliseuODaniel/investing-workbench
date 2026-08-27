@@ -1,6 +1,6 @@
 # Project Status And Direction
 
-Last updated: `2026-04-27T21:10:00-03:00`
+Last updated: `2026-08-27T16:29:27-03:00`
 
 ## Executive Read
 
@@ -19,6 +19,9 @@ The product center has shifted. The most important surface is now `Investimentos
 
 ## Shipped Capabilities
 
+- Complete task-oriented CLI through `iwb`/`investing-workbench`, with hierarchical discovery,
+  compatibility aliases, investment comparisons/rankings, backtests, datasets, research,
+  allocation, pairs workflows, workers, and structured exports.
 - Didactic investment comparisons across B3 stocks, ETFs, FIIs, international exposure through B3, fixed-income proxies, CDI/SELIC, Tesouro Direto studies, IDkA studies, and NTN-B ETFs.
 - Fixed-income study modes for index-duration studies and retail Tesouro Direto simulations with gross, net, and real return metrics.
 - Interactive investment charts with visual date filtering, rebasing from a selected date, legend focus/hide behavior, and nearest-line tooltips.
@@ -32,6 +35,10 @@ The product center has shifted. The most important surface is now `Investimentos
 - QuantBrasil-inspired market explorer/rankings/screeners in `Investimentos`.
 - Backend-backed custom portfolios, Pairs radar, strategy setup radar, and setup execution history.
 - `Simular` strategy catalog with editable setup drafts, execution planning, direct `/backtest` execution, backend setup scoring, compact result reopening, and direct handoff to `Avancado > Pairs B3`.
+- Novice-first primary UX with named comparison steps, help on demand, three
+  recommended studies, compact task surfaces and stable setup/result URLs.
+- Decision-oriented investment charts for wealth, risk versus real return and
+  drawdown, plus a P5–P95 Monte Carlo interval view with accessible data tables.
 
 ## Architecture Assessment
 

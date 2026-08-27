@@ -1,0 +1,59 @@
+from __future__ import annotations
+
+from unittest.mock import patch
+
+import pytest
+
+from src.investing_workbench.interfaces.cli.main import main
+from src.investing_workbench.interfaces.cli.parser import build_parser
+
+
+@pytest.mark.parametrize(
+    ("modern", "legacy", "command"),
+    [
+        (["system", "status"], ["system-status"], "system-status"),
+        (["config", "validate"], ["validate"], "validate"),
+        (["datasets", "list"], ["datasets-list"], "datasets-list"),
+        (
+            ["research", "monte-carlo", "list"],
+            ["montecarlo-list"],
+            "montecarlo-list",
+        ),
+        (
+            ["pairs", "snapshots", "list"],
+            ["pairs-ibov-snapshots"],
+            "pairs-ibov-snapshots",
+        ),
+    ],
+)
+def test_modern_and_legacy_routes_resolve_to_same_handler_command(
+    modern: list[str], legacy: list[str], command: str
+) -> None:
+    parser = build_parser()
+
+    assert parser.parse_args(modern).command == command
+    assert parser.parse_args(legacy).command == command
+
+
+def test_root_help_is_discoverable_without_legacy_command_noise(capsys) -> None:
+    with patch(
+        "src.investing_workbench.interfaces.cli.main.build_services",
+        side_effect=AssertionError("help must not build services"),
+    ):
+        main([])
+
+    output = capsys.readouterr().out
+    assert "investments" in output
+    assert "research" in output
+    assert "pairs" in output
+    assert "datasets-list" not in output
+    assert "==SUPPRESS==" not in output
+
+
+def test_group_without_leaf_prints_contextual_help(capsys) -> None:
+    main(["research"])
+
+    output = capsys.readouterr().out
+    assert "experiments" in output
+    assert "walk-forward" in output
+    assert "monte-carlo" in output
