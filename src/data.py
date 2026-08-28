@@ -4,13 +4,24 @@ from __future__ import annotations
 
 import inspect
 import json
+import logging
 import re
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Optional
+from uuid import uuid4
 
 import pandas as pd
 import yfinance as yf
+
+from src.investing_workbench.infrastructure.market_data.cache_policy import (
+    DEFAULT_STALE_IF_ERROR_SESSIONS,
+    assess_daily_cache_coverage,
+    cache_key_lock,
+    publication_lag_allowance,
+)
+
+logger = logging.getLogger(__name__)
 
 _DATA_SOURCE_ALIASES = {
     "BTC-BRL": [
@@ -50,9 +61,7 @@ def _candidate_symbols(data_source: str) -> list[str]:
         and any(char.isalpha() for char in normalized_source)
         and any(char.isdigit() for char in normalized_source[:-2])
     )
-    if not base_source.endswith(".SA") and (
-        base_source.isalpha() or is_b3_cash_ticker or is_b3_embedded_digit_fund_ticker
-    ):
+    if not base_source.endswith(".SA") and (is_b3_cash_ticker or is_b3_embedded_digit_fund_ticker):
         return [f"{base_source}.SA", base_source]
 
     return [base_source]
@@ -112,20 +121,33 @@ def _cache_matches_request(path: Path, *, data_source: str, interval: str) -> bo
 
 def _write_cache_metadata(path: Path, *, data_source: str, interval: str) -> None:
     metadata_path = _cache_metadata_path(path)
-    temporary = metadata_path.with_suffix(f"{metadata_path.suffix}.tmp")
-    temporary.write_text(
-        json.dumps(
-            {
-                "schema_version": "iwb.market-cache.v1",
-                "data_source": data_source,
-                "interval": interval,
-            },
-            indent=2,
-            sort_keys=True,
-        ),
-        encoding="utf-8",
-    )
-    temporary.replace(metadata_path)
+    temporary = metadata_path.with_name(f".{metadata_path.name}.{uuid4().hex}.tmp")
+    try:
+        temporary.write_text(
+            json.dumps(
+                {
+                    "schema_version": "iwb.market-cache.v1",
+                    "data_source": data_source,
+                    "interval": interval,
+                },
+                indent=2,
+                sort_keys=True,
+            ),
+            encoding="utf-8",
+        )
+        temporary.replace(metadata_path)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+def _write_parquet_atomic(frame: pd.DataFrame, path: Path) -> None:
+    """Replace one Parquet cache without exposing a partially written file."""
+    temporary = path.with_name(f".{path.name}.{uuid4().hex}.tmp")
+    try:
+        frame.to_parquet(temporary)
+        temporary.replace(path)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 def _load_cached_data(
@@ -135,6 +157,8 @@ def _load_cached_data(
     *,
     data_source: str = "BTC-BRL",
     interval: str = "1d",
+    max_trailing_missing_sessions: int | None = None,
+    allow_partial_start: bool = False,
 ) -> Optional[pd.DataFrame]:
     """Load cached data if it fully covers the requested period."""
     if not path.exists() or not _cache_matches_request(
@@ -150,9 +174,38 @@ def _load_cached_data(
 
     start_dt = pd.Timestamp(start).tz_localize(None)
     end_dt = pd.to_datetime(end).tz_localize(None)
+    if interval == "1d":
+        allowed_lag = (
+            publication_lag_allowance(end)
+            if max_trailing_missing_sessions is None
+            else max_trailing_missing_sessions
+        )
+        decision = assess_daily_cache_coverage(
+            cached.index,
+            start=start,
+            end=end,
+            asset=data_source,
+            max_trailing_missing_sessions=allowed_lag,
+            allow_leading_missing_sessions=allow_partial_start,
+        )
+        if decision.usable:
+            if decision.trailing_missing_sessions:
+                usage = "cache_hit_publication_lag"
+            elif decision.leading_missing_sessions:
+                usage = "cache_hit_partial_history"
+            else:
+                usage = "cache_hit"
+            result = cached.loc[start_dt:end_dt].copy()
+            result.attrs["market_data_cache"] = _cache_receipt(
+                decision.to_receipt(usage=usage),
+                data_source=data_source,
+                cache_path=path,
+            )
+            return result
+        return None
+
     df_start = cached.index.min().tz_localize(None)
     df_end = cached.index.max().tz_localize(None)
-
     if df_start <= start_dt and df_end >= end_dt - pd.Timedelta(days=1):
         return cached.loc[start_dt:end_dt]
     return None
@@ -188,6 +241,7 @@ def _download_data(
         "interval": interval,
         "auto_adjust": False,
         "actions": include_actions,
+        "timeout": 8,
     }
 
     # yfinance changed kwargs across versions; keep deterministic behavior with
@@ -327,7 +381,7 @@ def _build_btc_brl_synthetic(
     synthetic["Dividends"] = 0.0
     synthetic["Stock Splits"] = 0.0
     synthetic = _normalize_required_columns(synthetic)
-    synthetic.to_parquet(synthetic_cache)
+    _write_parquet_atomic(synthetic, synthetic_cache)
     _write_cache_metadata(synthetic_cache, data_source="BTC-BRL-SYNTH", interval=interval)
     print(
         "Built synthetic BTC-BRL data from BTC-USD and FX fallback "
@@ -344,6 +398,7 @@ def get_data(
     data_source: Optional[str] = None,
     interval: str = "1d",
     include_actions: bool = True,
+    allow_partial_start: bool = False,
 ) -> pd.DataFrame:
     """Download and cache market data.
 
@@ -355,7 +410,46 @@ def get_data(
         data_source: Source asset symbol (e.g., BTC-BRL, WEGE3)
         interval: Yahoo Finance interval (default: 1d)
         include_actions: Include Dividends and Stock Splits columns
+        allow_partial_start: Accept an instrument whose history begins after
+            ``start``. Intended for portfolio components with known inception
+            gaps; direct comparisons should keep the strict default.
     """
+    if cache_path is None:
+        return _get_data_unlocked(
+            start=start,
+            end=end,
+            cache_path=cache_path,
+            force_download=force_download,
+            data_source=data_source,
+            interval=interval,
+            include_actions=include_actions,
+            allow_partial_start=allow_partial_start,
+        )
+    with cache_key_lock(cache_path):
+        return _get_data_unlocked(
+            start=start,
+            end=end,
+            cache_path=cache_path,
+            force_download=force_download,
+            data_source=data_source,
+            interval=interval,
+            include_actions=include_actions,
+            allow_partial_start=allow_partial_start,
+        )
+
+
+def _get_data_unlocked(
+    *,
+    start: str,
+    end: Optional[str],
+    cache_path: Optional[str],
+    force_download: bool,
+    data_source: Optional[str],
+    interval: str,
+    include_actions: bool,
+    allow_partial_start: bool,
+) -> pd.DataFrame:
+    """Load or refresh one cache while its per-key single-flight lock is held."""
     requested_end = _resolve_end_date(end)
     start_dt = pd.Timestamp(start).tz_localize(None)
     end_dt = pd.Timestamp(requested_end).tz_localize(None)
@@ -372,6 +466,7 @@ def get_data(
                 requested_end,
                 data_source=source,
                 interval=interval,
+                allow_partial_start=allow_partial_start,
             )
             if cached is not None and not cached.empty:
                 print(f"Using cached data from {cache_path}")
@@ -428,6 +523,27 @@ def get_data(
             last_error = synthetic_error
 
     if downloaded.empty:
+        stale_result = (
+            _bounded_stale_cache_result(
+                partial_cached,
+                start=start,
+                end=requested_end,
+                data_source=source,
+                interval=interval,
+                cache_path=cache_file,
+                allow_partial_start=allow_partial_start,
+            )
+            if not force_download
+            else None
+        )
+        if stale_result is not None:
+            logger.warning(
+                "market_data_stale_if_error source=%s cache_path=%s observed_end=%s",
+                source,
+                cache_file,
+                stale_result.attrs["market_data_cache"].get("observed_end"),
+            )
+            return stale_result
         attempted_description = attempted_symbols + synthetic_attempts
         message = (
             f"Unable to download data for '{source}' (tested: {', '.join(attempted_description)})"
@@ -436,17 +552,86 @@ def get_data(
             message = f"{message}: {last_error}"
         raise ValueError(message)
 
+    if not force_download and partial_cached is not None and not partial_cached.empty:
+        downloaded = _merge_market_data_frames([partial_cached, downloaded])
     downloaded = downloaded.dropna(subset=["Open", "High", "Low", "Close", "Volume"])
     downloaded = downloaded.loc[~downloaded.index.duplicated(keep="first")]
     downloaded = downloaded.sort_index()
 
     if cache_path is not None:
         cache_file = Path(cache_path)
-        downloaded.to_parquet(cache_file)
+        _write_parquet_atomic(downloaded, cache_file)
         _write_cache_metadata(cache_file, data_source=source, interval=interval)
         print(f"Data cached to {cache_path}")
 
-    return downloaded.loc[start_dt:end_dt]
+    result = downloaded.loc[start_dt:end_dt].copy()
+    if interval == "1d" and not result.empty:
+        decision = assess_daily_cache_coverage(
+            result.index,
+            start=start,
+            end=requested_end,
+            asset=source,
+            max_trailing_missing_sessions=publication_lag_allowance(requested_end),
+            allow_leading_missing_sessions=allow_partial_start,
+        )
+        if decision.trailing_missing_sessions:
+            usage = "refreshed_with_publication_lag"
+        elif decision.leading_missing_sessions:
+            usage = "refreshed_partial_history"
+        else:
+            usage = "refreshed"
+        result.attrs["market_data_cache"] = _cache_receipt(
+            decision.to_receipt(usage=usage),
+            data_source=source,
+            cache_path=cache_file,
+        )
+    return result
+
+
+def _bounded_stale_cache_result(
+    cached: pd.DataFrame | None,
+    *,
+    start: str,
+    end: str,
+    data_source: str,
+    interval: str,
+    cache_path: Path | None,
+    allow_partial_start: bool = False,
+) -> pd.DataFrame | None:
+    if interval != "1d" or cached is None or cached.empty:
+        return None
+    decision = assess_daily_cache_coverage(
+        cached.index,
+        start=start,
+        end=end,
+        asset=data_source,
+        max_trailing_missing_sessions=DEFAULT_STALE_IF_ERROR_SESSIONS,
+        allow_leading_missing_sessions=allow_partial_start,
+    )
+    if not decision.usable:
+        return None
+    start_dt = pd.Timestamp(start).tz_localize(None)
+    end_dt = pd.Timestamp(end).tz_localize(None)
+    result = cached.loc[start_dt:end_dt].copy()
+    result.attrs["market_data_cache"] = _cache_receipt(
+        decision.to_receipt(usage="stale_if_error"),
+        data_source=data_source,
+        cache_path=cache_path,
+    )
+    return result
+
+
+def _cache_receipt(
+    receipt: dict[str, object],
+    *,
+    data_source: str,
+    cache_path: Path | None,
+) -> dict[str, object]:
+    return {
+        **receipt,
+        "data_source": data_source,
+        "cache_path": str(cache_path) if cache_path is not None else None,
+    }
 
 
 def validate_data(df: pd.DataFrame) -> bool:

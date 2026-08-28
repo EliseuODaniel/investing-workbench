@@ -279,3 +279,20 @@ def test_get_or_create_daily_selic_data_merges_downloaded_range_into_cache(
     reloaded = load_daily_selic_data(str(path))
     assert reloaded is not None
     assert reloaded["date"].min() == pd.Timestamp("2023-01-02")
+
+
+def test_daily_rate_reuses_prepared_lookup_without_changing_asof_semantics() -> None:
+    frame = pd.DataFrame(
+        {
+            "date": [pd.Timestamp("2024-01-03"), pd.Timestamp("2024-01-02")],
+            "rate": [0.0011, 0.0010],
+        }
+    )
+
+    first = get_daily_rate(frame, "2024-01-02")
+    lookup = frame.attrs["_iwb_daily_rate_lookup_v1"]
+    second = get_daily_rate(frame, "2024-01-04")
+
+    assert first == 0.0010
+    assert second == 0.0011
+    assert frame.attrs["_iwb_daily_rate_lookup_v1"] is lookup

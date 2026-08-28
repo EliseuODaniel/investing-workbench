@@ -43,6 +43,7 @@ def build_market_proxy_price_series(
     month_lengths = pd.Series(1, index=index).groupby(index.to_period("M")).sum()
     selic_data = None
     ipca_data = None
+    source_cache_receipt: dict[str, object] | None = None
     real_daily_spread = (1.0 + float(instrument.spread_rate_annual or 0.0)) ** (1.0 / 252.0) - 1.0
     fixed_daily_rate = (1.0 + float(instrument.fixed_rate_annual or 0.0)) ** (1.0 / 252.0) - 1.0
 
@@ -56,6 +57,9 @@ def build_market_proxy_price_series(
                     start_date=start_date,
                     end_date=end_date,
                 )
+                receipt = selic_data.attrs.get("market_data_cache")
+                if isinstance(receipt, dict):
+                    source_cache_receipt = dict(receipt)
             daily_rate = float(
                 get_daily_rate(
                     selic_data,
@@ -75,6 +79,9 @@ def build_market_proxy_price_series(
                     start_date=start_date,
                     end_date=end_date,
                 )
+                receipt = ipca_data.attrs.get("market_data_cache")
+                if isinstance(receipt, dict):
+                    source_cache_receipt = dict(receipt)
             monthly_rate = get_monthly_ipca_rate(
                 ipca_data,
                 timestamp.year,
@@ -94,5 +101,7 @@ def build_market_proxy_price_series(
         values.append(price)
 
     series = pd.Series(values, index=index, dtype=float)
+    if source_cache_receipt is not None:
+        series.attrs["market_data_cache"] = source_cache_receipt
     series_cache[instrument.instrument_id] = series
     return series.copy()

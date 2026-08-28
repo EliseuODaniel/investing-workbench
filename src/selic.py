@@ -3,11 +3,17 @@
 from __future__ import annotations
 
 import logging
+from bisect import bisect_right
 from datetime import datetime
 from pathlib import Path
 from typing import Optional
 
 import pandas as pd
+
+from src.investing_workbench.infrastructure.market_data.cache_policy import (
+    assess_daily_cache_coverage,
+    publication_lag_allowance,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -18,6 +24,7 @@ SELIC_SGS_CODE = 1178
 _BCB_SERIES_URL = "https://api.bcb.gov.br/dados/serie/bcdata.sgs.{code}/dados"
 _MONTHLY_CACHE: dict[tuple[str, bool, str | None, str | None], pd.DataFrame] = {}
 _DAILY_CACHE: dict[tuple[str, bool, str | None, str | None], pd.DataFrame] = {}
+_DAILY_RATE_LOOKUP_ATTR = "_iwb_daily_rate_lookup_v1"
 
 
 def generate_fake_selic_data() -> pd.DataFrame:
@@ -373,27 +380,43 @@ def get_daily_rate(
     if target_date.tzinfo is not None:
         target_date = target_date.tz_localize(None)
     target_date = target_date.normalize()
-    dates = selic_data["date"]
-    if not pd.api.types.is_datetime64_any_dtype(dates):
-        dates = pd.to_datetime(dates, errors="coerce")
-    dates = pd.DatetimeIndex(dates).normalize()
-    rates = pd.to_numeric(selic_data["rate"], errors="coerce")
-    if len(dates) != len(rates):
-        daily_fallback = (1 + fallback_rate_annual) ** (1 / 252) - 1
-        logger.warning(
-            "Daily SELIC data is malformed for %s, using fallback daily rate %.6f",
-            target_date.date(),
-            daily_fallback,
+    lookup = selic_data.attrs.get(_DAILY_RATE_LOOKUP_ATTR)
+    if not (
+        isinstance(lookup, tuple)
+        and len(lookup) == 2
+        and isinstance(lookup[0], tuple)
+        and isinstance(lookup[1], tuple)
+    ):
+        dates = selic_data["date"]
+        if not pd.api.types.is_datetime64_any_dtype(dates):
+            dates = pd.to_datetime(dates, errors="coerce")
+        dates = pd.DatetimeIndex(dates).normalize()
+        rates = pd.to_numeric(selic_data["rate"], errors="coerce")
+        valid = dates.notna() & rates.notna().to_numpy()
+        dates = dates[valid]
+        rates = rates.iloc[valid].reset_index(drop=True)
+        if dates.empty:
+            daily_fallback = (1 + fallback_rate_annual) ** (1 / 252) - 1
+            logger.warning(
+                "Daily SELIC data is malformed for %s, using fallback daily rate %.6f",
+                target_date.date(),
+                daily_fallback,
+            )
+            return daily_fallback
+        if not dates.is_monotonic_increasing:
+            order = dates.argsort()
+            dates = dates.take(order)
+            rates = rates.iloc[order].reset_index(drop=True)
+        lookup = (
+            tuple(int(pd.Timestamp(value).value) for value in dates),
+            tuple(float(value) for value in rates),
         )
-        return daily_fallback
-    if not dates.is_monotonic_increasing:
-        order = dates.argsort()
-        dates = dates.take(order)
-        rates = rates.iloc[order].reset_index(drop=True)
+        selic_data.attrs[_DAILY_RATE_LOOKUP_ATTR] = lookup
 
-    position = dates.searchsorted(target_date, side="right") - 1
+    date_values, rate_values = lookup
+    position = bisect_right(date_values, int(target_date.value)) - 1
     if position >= 0:
-        rate = float(rates.iloc[position])
+        rate = float(rate_values[position])
         logger.debug(
             "Using daily SELIC value %.6f for %s",
             rate,
@@ -488,10 +511,38 @@ def get_or_create_daily_selic_data(
         start_ts = pd.Timestamp(start_date).normalize() if start_date else None
         end_ts = pd.Timestamp(end_date).normalize() if end_date else None
         min_date = selic_data["date"].min().normalize()
-        max_date = selic_data["date"].max().normalize()
         has_start = start_ts is None or min_date <= start_ts
-        has_end = end_ts is None or max_date >= end_ts
+        coverage = None
+        if end_ts is None:
+            has_end = True
+        else:
+            local_now = pd.Timestamp.now(tz="America/Sao_Paulo")
+            coverage_now = (
+                local_now + pd.Timedelta(days=1)
+                if end_ts >= local_now.tz_localize(None).normalize()
+                else local_now
+            )
+            coverage = assess_daily_cache_coverage(
+                selic_data["date"],
+                start=start_ts or min_date,
+                end=end_ts + pd.Timedelta(days=1),
+                asset="BOVA11",
+                max_trailing_missing_sessions=publication_lag_allowance(end_ts),
+                now=coverage_now,
+            )
+            has_end = coverage.usable
         if has_start and has_end:
+            if coverage is not None:
+                usage = (
+                    "cache_hit_publication_lag"
+                    if coverage.trailing_missing_sessions
+                    else "cache_hit"
+                )
+                selic_data.attrs["market_data_cache"] = {
+                    **coverage.to_receipt(usage=usage),
+                    "data_source": "SELIC diária (BCB SGS 11)",
+                    "missing_unit": "session",
+                }
             _DAILY_CACHE[cache_key] = selic_data.copy()
             return selic_data
 

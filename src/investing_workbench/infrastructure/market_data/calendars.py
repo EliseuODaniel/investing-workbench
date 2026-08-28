@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 
 import exchange_calendars as xcals
@@ -13,15 +14,25 @@ def calendar_name_for_asset(asset: str) -> str:
     normalized = asset.upper()
     if any(token in normalized for token in ("BTC", "ETH", "CRYPTO")):
         return "24/7"
-    if normalized.endswith(".SA") or normalized in {
-        "B3",
-        "BOVA11",
-        "IBOV",
-        "SELIC",
-        "TESOURO",
-    }:
+    if normalized.endswith("=X"):
+        return "24/5"
+    b3_ticker = bool(re.fullmatch(r"(?=.*[A-Z])[A-Z0-9]{4,6}\d{1,2}", normalized))
+    if (
+        normalized.endswith(".SA")
+        or normalized
+        in {
+            "B3",
+            "BOVA11",
+            "BVSP",
+            "IBOV",
+            "SELIC",
+            "TESOURO",
+            "^BVSP",
+        }
+        or b3_ticker
+    ):
         return "BVMF"
-    return "24/7"
+    return "XNYS"
 
 
 def market_sessions(

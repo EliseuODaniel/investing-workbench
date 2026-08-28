@@ -18,7 +18,7 @@ from src.investing_workbench.infrastructure.market_data import (
     load_market_data as get_data,
 )
 
-from .cache_status import build_investment_cache_status
+from .cache_status import build_investment_cache_status, build_market_data_cache_warnings
 from .catalog import (
     INSTRUMENTS,
     PRESETS,
@@ -267,15 +267,22 @@ class InvestmentComparisonService:
         benchmark_entries: list[dict[str, Any]] = []
         benchmark_reference_id = None
         for benchmark_id in benchmark_keys:
-            benchmark_entry = self._build_benchmark_entry(
-                benchmark_id=benchmark_id,
-                start_date=start_date,
-                end_date=end_date_resolved,
-                initial_capital=initial_capital,
-                monthly_contribution=monthly_contribution,
-                force_download=force_download,
-                series_cache=series_cache,
-            )
+            try:
+                benchmark_entry = self._build_benchmark_entry(
+                    benchmark_id=benchmark_id,
+                    start_date=start_date,
+                    end_date=end_date_resolved,
+                    initial_capital=initial_capital,
+                    monthly_contribution=monthly_contribution,
+                    force_download=force_download,
+                    series_cache=series_cache,
+                )
+            except ValueError as exc:
+                warnings.append(
+                    f"Referência {benchmark_id} indisponível; o estudo continuou sem ela. "
+                    f"Motivo: {exc}"
+                )
+                continue
             if benchmark_entry is None:
                 continue
             benchmark_entries.append(benchmark_entry)
@@ -343,6 +350,7 @@ class InvestmentComparisonService:
             force_download=force_download,
             series_cache=series_cache,
         )
+        warnings.extend(build_market_data_cache_warnings(series_cache))
         assumptions = [
             "A comparacao usa a mesma agenda de aportes para todos os investimentos.",
             (

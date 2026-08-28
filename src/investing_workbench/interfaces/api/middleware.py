@@ -167,7 +167,11 @@ class ApiGuardMiddleware:
                 self.expensive_capacity.release()
             elapsed_ms = (time.perf_counter() - started) * 1000.0
             route = scope.get("route")
-            fallback_path = "_rejected" if status in {403, 413} else "_unmatched"
+            requested_path = str(scope.get("path", ""))
+            if status == 429 and requested_path in self.EXPENSIVE_PATHS:
+                fallback_path = requested_path
+            else:
+                fallback_path = "_rejected" if status in {403, 413} else "_unmatched"
             path = str(getattr(route, "path", fallback_path))
             api_runtime_metrics.finish(path=path, status=status, elapsed_ms=elapsed_ms)
             logger.info(

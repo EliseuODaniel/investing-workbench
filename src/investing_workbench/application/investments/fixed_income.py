@@ -9,10 +9,15 @@ from typing import Any
 
 import pandas as pd
 
+from src.investing_workbench.infrastructure.market_data.cache_policy import (
+    assess_daily_cache_coverage,
+)
+
 logger = logging.getLogger(__name__)
 
 _PUBLIC_QUOTES_URL = "https://api.maisretorno.com/v3/indexes/quotes/{identifier}"
 _QUOTE_CACHE: dict[tuple[str, str | None, str | None], pd.DataFrame] = {}
+_LIVE_PUBLICATION_LAG_SESSIONS = 2
 
 
 @dataclass(frozen=True)
@@ -207,7 +212,30 @@ def get_or_create_fixed_income_quotes(
         if resolved_start is not None and quote_start > resolved_start:
             needs_refresh = True
         if resolved_end is not None and quote_end < resolved_end:
-            needs_refresh = True
+            now_day = pd.Timestamp.now(tz="America/Sao_Paulo").tz_localize(None).normalize()
+            allowed_lag = (
+                _LIVE_PUBLICATION_LAG_SESSIONS if resolved_end.normalize() >= now_day else 0
+            )
+            coverage_now = (
+                pd.Timestamp.now(tz="America/Sao_Paulo") + pd.Timedelta(days=1)
+                if allowed_lag
+                else pd.Timestamp.now(tz="America/Sao_Paulo")
+            )
+            coverage = assess_daily_cache_coverage(
+                quotes["date"],
+                start=resolved_start or quote_start,
+                end=resolved_end + pd.Timedelta(days=1),
+                asset="BOVA11",
+                max_trailing_missing_sessions=allowed_lag,
+                now=coverage_now,
+            )
+            needs_refresh = not coverage.usable
+            if coverage.usable and coverage.trailing_missing_sessions:
+                quotes.attrs["market_data_cache"] = {
+                    **coverage.to_receipt(usage="cache_hit_publication_lag"),
+                    "data_source": definition.public_quote_id,
+                    "missing_unit": "session",
+                }
 
     if needs_refresh and use_download:
         downloaded = download_fixed_income_quotes(instrument_id)
@@ -219,11 +247,14 @@ def get_or_create_fixed_income_quotes(
         raise ValueError(f"Nao foi possivel obter cotacoes para {definition.public_quote_id}.")
 
     filtered = quotes.copy()
+    cache_receipt = quotes.attrs.get("market_data_cache")
     if resolved_start is not None:
         filtered = filtered[filtered["date"] >= resolved_start]
     if resolved_end is not None:
         filtered = filtered[filtered["date"] <= resolved_end]
     filtered = filtered.reset_index(drop=True)
+    if isinstance(cache_receipt, dict):
+        filtered.attrs["market_data_cache"] = dict(cache_receipt)
     if filtered.empty:
         raise ValueError(
             f"{definition.public_quote_id} nao possui cotacoes para o periodo solicitado."

@@ -8,7 +8,10 @@ from typing import Any
 from fastapi.testclient import TestClient
 
 from src.api.main import app
-from src.investing_workbench.interfaces.api.middleware import ApiGuardMiddleware
+from src.investing_workbench.interfaces.api.middleware import (
+    ApiGuardMiddleware,
+    api_runtime_metrics,
+)
 
 
 def test_requests_receive_a_validated_correlation_id_and_metrics() -> None:
@@ -47,6 +50,10 @@ def test_untrusted_host_and_oversized_body_are_rejected() -> None:
 
 
 def test_expensive_request_capacity_fails_fast_when_busy() -> None:
+    previous_path_requests = (
+        api_runtime_metrics.snapshot()["paths"].get("/backtest", {}).get("requests", 0)
+    )
+
     async def scenario() -> list[list[dict[str, Any]]]:
         entered = asyncio.Event()
         release = asyncio.Event()
@@ -92,6 +99,10 @@ def test_expensive_request_capacity_fails_fast_when_busy() -> None:
 
     assert first[0]["status"] == 200
     assert second[0]["status"] == 429
+    assert (
+        api_runtime_metrics.snapshot()["paths"]["/backtest"]["requests"]
+        == previous_path_requests + 1
+    )
 
 
 def test_actual_body_bytes_cannot_bypass_limit_with_a_missing_header() -> None:

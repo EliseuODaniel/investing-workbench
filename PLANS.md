@@ -226,6 +226,18 @@ Last updated: `2026-08-28T00:00:00-03:00`
   signals with explanations behind accessible tooltips.
 - Full delivery passed backend, contract, frontend, browser/accessibility and dependency-security
   gates; remaining methodological limits are explicit in `docs/SIMULATION_VALIDATION.md`.
+- Hardened investment comparisons under load with exchange-calendar cache coverage, atomic
+  single-flight refreshes, bounded stale-if-error, optional-benchmark isolation, explicit
+  late-inception handling, and beginner-visible API errors.
+- Recovered the default B3 model portfolio from sparse Yahoo BDR histories through audited
+  QUAL/KXI × USD/BRL proxies, while preserving strict direct-asset checks and disclosing execution
+  limitations.
+- Vectorized the 5,000-path retirement Monte Carlo and cached normalized SELIC lookups without
+  reducing simulation count or changing distributional assumptions; deterministic numerical
+  anchors protect the new implementation.
+- Added source-specific live publication windows for SELIC, IPCA, and CDI/index quotes, cutting
+  the measured default-comparison cold start from 8.40 s to 1.55 s while keeping historical
+  coverage strict and surfacing the missing period in user-visible warnings.
 
 ## Migration Guardrails
 - The existing `src/` runtime remains valid until the new architecture is feature-complete.

@@ -31,7 +31,11 @@ A broader investment and research platform for comparing B3 alternatives, runnin
 ### 🚀 Modern Technology Stack
 - **Backend**: Python 3.12+ with FastAPI, pandas, and Plotly
 - **Frontend**: React 18 + TypeScript with interactive visualizations
-- **Data**: Yahoo Finance integration with intelligent caching (Parquet format)
+- **Data**: calendar-aware Parquet caching with bounded stale-if-error fallback and atomic,
+  single-flight refreshes for Yahoo Finance market series
+- **Sparse BDR fallback**: when Yahoo returns an unusable BQUA39/BKXI39 history, comparisons use
+  the official underlying ETF multiplied by USD/BRL and disclose that BDR liquidity and
+  premium/discount are not reproduced
 - **Testing**: Comprehensive test suite with pytest and vitest
 
 ### 📈 Advanced Analytics

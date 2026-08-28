@@ -6,8 +6,69 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+import pandas as pd
+
 _FRESH_DAYS = 7
 _STALE_DAYS = 45
+
+
+def build_market_data_cache_warnings(series_cache: dict[str, pd.Series]) -> list[str]:
+    """Translate per-series cache receipts into concise comparison warnings."""
+    warnings: list[str] = []
+    publication_groups: dict[tuple[str, int, str], list[str]] = {}
+    for instrument_id, series in sorted(series_cache.items()):
+        receipt = series.attrs.get("market_data_cache")
+        if not isinstance(receipt, dict):
+            continue
+        usage = str(receipt.get("usage", ""))
+        if usage == "underlying_fx_proxy":
+            underlying = str(receipt.get("proxy_underlying_ticker", "ativo subjacente"))
+            fx = str(receipt.get("proxy_fx_ticker", "USD/BRL"))
+            listed_count = int(receipt.get("listed_observation_count", 0) or 0)
+            observations_label = "observação" if listed_count == 1 else "observações"
+            warnings.append(
+                f"{instrument_id} usou {underlying} × {fx} como proxy econômico porque a fonte "
+                f"do BDR retornou só {listed_count} {observations_label}; prêmio/desconto e "
+                "liquidez do BDR não são reproduzidos."
+            )
+            continue
+        trailing_count = int(receipt.get("trailing_missing_session_count", 0) or 0)
+        observed_end = receipt.get("observed_end")
+        if trailing_count <= 0 or not observed_end:
+            continue
+        missing_unit = str(receipt.get("missing_unit", "session"))
+        observed_timestamp = pd.Timestamp(str(observed_end))
+        date_label = observed_timestamp.strftime("%m/%Y" if missing_unit == "month" else "%d/%m/%Y")
+        if missing_unit == "month":
+            sessions_label = "mês" if trailing_count == 1 else "meses"
+        else:
+            sessions_label = "pregão" if trailing_count == 1 else "pregões"
+        if usage == "stale_if_error":
+            warnings.append(
+                f"{instrument_id} usou o histórico local até {date_label} porque a atualização "
+                f"externa falhou; faltam {trailing_count} {sessions_label} no fim do período."
+            )
+        elif usage in {"cache_hit_publication_lag", "refreshed_with_publication_lag"}:
+            publication_groups.setdefault((date_label, trailing_count, sessions_label), []).append(
+                instrument_id
+            )
+    for (date_label, trailing_count, sessions_label), instrument_ids in publication_groups.items():
+        instruments_label = _human_join(instrument_ids)
+        verb = "usou" if len(instrument_ids) == 1 else "usaram"
+        recent_label = "mais recente" if trailing_count == 1 else "mais recentes"
+        warnings.append(
+            f"{instruments_label} {verb} dados até {date_label}; a fonte ainda não disponibilizou "
+            f"{trailing_count} {sessions_label} {recent_label}."
+        )
+    return warnings
+
+
+def _human_join(values: list[str]) -> str:
+    if len(values) <= 1:
+        return values[0] if values else ""
+    if len(values) == 2:
+        return " e ".join(values)
+    return f"{', '.join(values[:-1])} e {values[-1]}"
 
 
 def build_investment_cache_status(

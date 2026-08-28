@@ -29,6 +29,8 @@ class InvestmentInstrument:
     proxy_kind: str | None = None
     fixed_rate_annual: float | None = None
     spread_rate_annual: float | None = None
+    underlying_proxy_ticker: str | None = None
+    underlying_proxy_fx_ticker: str | None = None
     components: tuple[tuple[str, float], ...] = ()
     notes: tuple[str, ...] = ()
 
@@ -497,6 +499,9 @@ INSTRUMENTS: tuple[InvestmentInstrument, ...] = (
         rationale="Aproxima a tese de empresas de alta qualidade negociadas fora do Brasil.",
         risk_label="Media",
         region_label="Internacional via B3",
+        underlying_proxy_ticker="QUAL",
+        underlying_proxy_fx_ticker="USDBRL=X",
+        notes=("Se a fonte do BDR vier quase vazia, a simulacao usa QUAL convertido por USD/BRL.",),
     ),
     InvestmentInstrument(
         instrument_id="BKXI39",
@@ -513,6 +518,9 @@ INSTRUMENTS: tuple[InvestmentInstrument, ...] = (
         ),
         risk_label="Media",
         region_label="Internacional via B3",
+        underlying_proxy_ticker="KXI",
+        underlying_proxy_fx_ticker="USDBRL=X",
+        notes=("Se a fonte do BDR vier quase vazia, a simulacao usa KXI convertido por USD/BRL.",),
     ),
     InvestmentInstrument(
         instrument_id="AAPL34",

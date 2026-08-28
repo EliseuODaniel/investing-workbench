@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { apiClient } from '../lib/api';
+import { getApiErrorDetail } from '../lib/apiError';
 import {
   InvestmentCatalogPayload,
   InvestmentCompareRequestPayload,
@@ -268,8 +269,13 @@ export function useInvestmentsComparison(onError: (message: string | null) => vo
       };
       const response = await apiClient.compareInvestments(payload);
       setComparison(response);
-    } catch {
-      onError('Não foi possível comparar os investimentos. Verifique a seleção e tente novamente.');
+    } catch (error) {
+      const detail = getApiErrorDetail(error);
+      onError(
+        detail
+          ? `Não foi possível comparar os investimentos. Motivo: ${detail}`
+          : 'Não foi possível comparar os investimentos. Verifique a seleção e tente novamente.'
+      );
     } finally {
       setIsComparing(false);
     }

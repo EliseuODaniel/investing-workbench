@@ -79,7 +79,9 @@ trades carry a small-sample warning.
 The retirement withdrawal study uses 5,000 reproducible monthly paths and standardized Student-t
 shocks with five degrees of freedom. It is conditioned on historically estimated return and
 volatility. It does not predict future distributions and does not model every tax, fee, liquidity,
-or regime change.
+or regime change. The implementation advances the 5,000 balances as vectorized monthly steps with
+an explicit PCG64 generator and stable per-instrument seed; numerical-anchor tests fix the current
+generator/method contract and detect future drift.
 
 ### Statistical diagnostics
 
@@ -106,6 +108,40 @@ The market-data cache identity includes source and interval. A cache created for
 ticker or timeframe is rejected instead of being silently reused. Metadata-less legacy caches are
 accepted only for daily compatibility and remain unverified unless a manifest is supplied.
 
+Daily cache coverage is evaluated against the exchange calendar with the provider's exclusive-end
+date semantics. A request beginning on a holiday no longer invalidates a cache whose first row is
+the next real session. Live-ended requests tolerate at most one unpublished session. If a refresh
+fails, an existing cache may be used for at most five missing sessions, only when it still covers
+the requested start; the response records a warning with its observed end date and missing-session
+count. `force_download=true` never falls back to stale data.
+
+Publication lag is source-specific rather than a generic freshness waiver. Daily SELIC accepts
+one current B3 session, monthly IPCA accepts the not-yet-published current month when the previous
+month exists, and public CDI/index quotes accept at most two current B3 sessions. These cases are
+returned with source, observed end, missing count, and unit (`pregão` or `mês`) so the UI can warn
+without repeatedly requesting data that the provider does not yet have. Historical requests keep
+zero publication-lag tolerance.
+
+Refreshes are single-flight per cache path inside the local process and publish Parquet plus
+identity metadata through atomic replacement. This prevents duplicate downloads and partially
+written files under concurrent comparisons. Optional benchmarks are isolated: an unavailable
+benchmark is omitted with a warning instead of invalidating otherwise usable investment results.
+Portfolio components may explicitly accept a leading inception gap, while directly selected
+assets retain strict-start validation.
+
+Yahoo currently returns almost empty histories for the low-liquidity BDRs BQUA39 and BKXI39 even
+though official B3 documents identify their underlying ETFs as QUAL and KXI. When fewer than five
+listed observations are available for a comparison of at least 20 weekdays, the investment loader
+uses adjusted underlying-ETF price multiplied by USD/BRL. The response records the two source
+tickers and listed observation count, and warns that this economic-exposure proxy does not
+reproduce BDR liquidity, bid/ask spread, or premium/discount. A sufficiently populated BDR series
+always takes precedence.
+
+These policies follow the bounded `stale-if-error` availability pattern from
+[RFC 5861](https://datatracker.ietf.org/doc/html/rfc5861), while expected sessions come from the
+versioned exchange calendar and can be reconciled with the official
+[B3 trading calendar](https://www.b3.com.br/en_us/solutions/platforms/puma-trading-system/for-members-and-traders/trading-calendar/holidays/).
+
 ## Research-promotion gate
 
 Every new run persists `iwb.research-readiness.v1`. The report distinguishes `exploratory`,
@@ -128,7 +164,11 @@ Automated tests cover deterministic breakout timing, gap-aware limit fills, ambi
 handling, fixed and square-root cost application, fill-calibration holdout, strict temporal-data
 receipts, B3 COTAHIST import, cross-interval cache rejection, split-adjusted strategy state,
 dividend/split total-return
-benchmarks, walk-forward cost parity, moving-block resampling, risk metrics, optimization
+benchmarks, calendar-aware cache boundaries, bounded stale-if-error behavior, concurrent
+single-flight refreshes, parallel refreshes for unrelated keys, corrupted-cache recovery,
+underlying-plus-FX BDR fallback, benchmark isolation, vectorized Monte Carlo numerical anchors,
+API capacity rejection, walk-forward cost parity, moving-block resampling,
+risk metrics, optimization
 trial-ledger/DSR/PBO diagnostics, run persistence/integrity, and legacy invalidation. The normal
 delivery gates are:
 
@@ -144,6 +184,8 @@ cd frontend && npm run lint && npm test -- --run && npm run build
 
 - The authoritative importer currently covers original B3 COTAHIST quotations, not a complete
   point-in-time corporate-action tape or survivorship-free universe for every instrument.
+- The BQUA39/BKXI39 underlying-plus-FX fallback estimates economic exposure, not executable BDR
+  prices; it omits local spread, premium/discount, liquidity, custody effects, and tracking noise.
 - OHLCV bars at any interval do not reveal event order inside a bar, queue position, spread path,
   hidden liquidity, or full order-book impact. The square-root model is sensitivity analysis.
 - Default liquidity remains unbounded unless `max_volume_participation` is configured; the

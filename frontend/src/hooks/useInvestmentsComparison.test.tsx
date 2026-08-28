@@ -483,4 +483,31 @@ describe('useInvestmentsComparison', () => {
 
     expect(result.current.savedPortfolios).toEqual([]);
   });
+
+  it('shows the actionable API detail when a comparison is rejected', async () => {
+    vi.mocked(apiClient.getInvestmentCatalog).mockResolvedValueOnce({
+      generated_at: '2026-08-28T12:00:00Z',
+      categories: [],
+      instruments: [],
+      presets: [],
+      benchmark_options: [],
+      notes: [],
+      sources: [],
+    } as any);
+    vi.mocked(apiClient.compareInvestments).mockRejectedValueOnce({
+      response: {
+        data: { detail: 'Nenhum ativo teve histórico suficiente para o período.' },
+      },
+    });
+    const onError = vi.fn();
+    const { result } = renderHook(() => useInvestmentsComparison(onError));
+
+    await act(async () => {
+      await result.current.compare();
+    });
+
+    expect(onError).toHaveBeenLastCalledWith(
+      'Não foi possível comparar os investimentos. Motivo: Nenhum ativo teve histórico suficiente para o período.'
+    );
+  });
 });

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Any, Callable
 
@@ -74,14 +75,29 @@ class InvestmentDataLoader:
             force_download=force_download,
             data_source=instrument.ticker,
             include_actions=True,
+            allow_partial_start=(
+                not strict_start or instrument.underlying_proxy_ticker is not None
+            ),
         )
         if data.empty:
             raise ValueError(f"{instrument.label} nao retornou dados para o periodo escolhido.")
 
-        price_column = "Adj Close" if "Adj Close" in data.columns else "Close"
-        series = data[price_column].dropna().astype(float)
-        series.index = pd.to_datetime(series.index).tz_localize(None)
-        series = series.sort_index()
+        series = self._price_series(data)
+        cache_receipt = data.attrs.get("market_data_cache")
+        if isinstance(cache_receipt, dict):
+            series.attrs["market_data_cache"] = dict(cache_receipt)
+        if instrument.underlying_proxy_ticker and self._needs_underlying_proxy(
+            series,
+            start_date=start_date,
+            end_date=end_date,
+        ):
+            series = self._load_underlying_brl_proxy(
+                instrument=instrument,
+                listed_series=series,
+                start_date=start_date,
+                end_date=end_date,
+                force_download=force_download,
+            )
         requested_start = pd.Timestamp(start_date)
         if strict_start and series.index.min() > requested_start + pd.Timedelta(days=10):
             raise ValueError(
@@ -90,6 +106,88 @@ class InvestmentDataLoader:
 
         series_cache[instrument.instrument_id] = series
         return series.copy()
+
+    @staticmethod
+    def _price_series(data: pd.DataFrame) -> pd.Series:
+        adjusted = data.get("Adj Close")
+        if adjusted is not None and adjusted.notna().any() and (adjusted != 0).any():
+            values = adjusted
+        else:
+            values = data["Close"]
+        series = values.dropna().astype(float)
+        series.index = pd.to_datetime(series.index).tz_localize(None)
+        return series.sort_index()
+
+    @staticmethod
+    def _needs_underlying_proxy(
+        series: pd.Series,
+        *,
+        start_date: str,
+        end_date: str,
+    ) -> bool:
+        """Detect a provider response too sparse to represent a long comparison."""
+        start = pd.Timestamp(start_date).normalize()
+        end = pd.Timestamp(end_date).normalize() - pd.Timedelta(days=1)
+        expected_weekdays = len(pd.bdate_range(start, end))
+        return expected_weekdays >= 20 and len(series) < 5
+
+    def _load_underlying_brl_proxy(
+        self,
+        *,
+        instrument,
+        listed_series: pd.Series,
+        start_date: str,
+        end_date: str,
+        force_download: bool,
+    ) -> pd.Series:
+        underlying_ticker = str(instrument.underlying_proxy_ticker)
+        fx_ticker = str(instrument.underlying_proxy_fx_ticker or "USDBRL=X")
+        underlying_data = self._get_data(
+            start=start_date,
+            end=end_date,
+            cache_path=str(self.data_dir / f"{self._cache_stem(underlying_ticker)}.parquet"),
+            force_download=force_download,
+            data_source=underlying_ticker,
+            include_actions=True,
+            allow_partial_start=False,
+        )
+        fx_data = self._get_data(
+            start=start_date,
+            end=end_date,
+            cache_path=str(self.data_dir / f"{self._cache_stem(fx_ticker)}.parquet"),
+            force_download=force_download,
+            data_source=fx_ticker,
+            include_actions=False,
+            allow_partial_start=False,
+        )
+        underlying = self._price_series(underlying_data).rename("underlying")
+        fx = self._price_series(fx_data).rename("fx")
+        aligned = pd.concat([underlying, fx], axis=1, join="inner").dropna()
+        if aligned.empty:
+            raise ValueError(
+                f"{instrument.label} tem historico local insuficiente e seu proxy "
+                f"{underlying_ticker} x {fx_ticker} nao retornou datas em comum."
+            )
+
+        proxy = (aligned["underlying"] * aligned["fx"]).rename(instrument.instrument_id)
+        proxy.attrs["market_data_cache"] = {
+            "usage": "underlying_fx_proxy",
+            "data_source": instrument.ticker,
+            "observed_start": proxy.index.min().date().isoformat(),
+            "observed_end": proxy.index.max().date().isoformat(),
+            "leading_missing_session_count": 0,
+            "trailing_missing_session_count": 0,
+            "listed_observation_count": len(listed_series),
+            "proxy_underlying_ticker": underlying_ticker,
+            "proxy_fx_ticker": fx_ticker,
+            "underlying_cache": underlying_data.attrs.get("market_data_cache"),
+            "fx_cache": fx_data.attrs.get("market_data_cache"),
+        }
+        return proxy
+
+    @staticmethod
+    def _cache_stem(ticker: str) -> str:
+        return re.sub(r"[^a-z0-9]+", "_", ticker.lower()).strip("_")
 
     def load_fixed_income_index_series(
         self,
@@ -112,6 +210,9 @@ class InvestmentDataLoader:
             end_date=end_date,
         )
         series = quotes.set_index("date")["close"].astype(float).sort_index()
+        cache_receipt = quotes.attrs.get("market_data_cache")
+        if isinstance(cache_receipt, dict):
+            series.attrs["market_data_cache"] = dict(cache_receipt)
         requested_start = pd.Timestamp(start_date)
         if strict_start and series.index.min() > requested_start + pd.Timedelta(days=5):
             raise ValueError(

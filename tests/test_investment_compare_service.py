@@ -93,8 +93,9 @@ def test_compare_builds_cross_asset_payload(monkeypatch: Any, tmp_path: Any) -> 
         force_download: bool,
         data_source: str,
         include_actions: bool,
+        allow_partial_start: bool,
     ) -> pd.DataFrame:
-        del cache_path, force_download, include_actions
+        del cache_path, force_download, include_actions, allow_partial_start
         mapping = {
             "PETR4": _fake_market_frame(start, end, 20.0, 0.2),
             "BOVA11": _fake_market_frame(start, end, 100.0, 0.1),
@@ -237,6 +238,7 @@ def test_compare_builds_cross_asset_payload(monkeypatch: Any, tmp_path: Any) -> 
         item["scenario_id"] == "real_monthly_withdrawal"
         for item in payload["portfolio_lifecycle"]["scenario_cards"]
     )
+
     assert (
         payload["portfolio_lifecycle"]["withdrawal_plan"]["title"] == "Plano didatico de retirada"
     )
@@ -285,6 +287,99 @@ def test_compare_builds_cross_asset_payload(monkeypatch: Any, tmp_path: Any) -> 
     assert any(
         point["selic_cash"] is not None and point["PETR4"] is not None
         for point in payload["chart"]["points"]
+    )
+
+
+def test_compare_continues_when_an_optional_benchmark_is_unavailable(
+    monkeypatch: Any,
+    tmp_path: Any,
+) -> None:
+    monkeypatch.setattr(
+        "src.investing_workbench.application.investments.service.get_data",
+        lambda **_: (_ for _ in ()).throw(ValueError("fonte de mercado indisponivel")),
+    )
+    monkeypatch.setattr(
+        "src.investing_workbench.application.investments.service.get_or_create_daily_selic_data",
+        lambda **_: pd.DataFrame({"rate": [0.0001]}),
+    )
+    monkeypatch.setattr(
+        "src.investing_workbench.application.investments.service.get_daily_rate",
+        lambda *_args, **_kwargs: 0.0001,
+    )
+    monkeypatch.setattr(
+        "src.investing_workbench.application.investments.service.get_or_create_ipca_data",
+        lambda **_: _stub_ipca(),
+    )
+    monkeypatch.setattr(
+        "src.investing_workbench.application.investments.service.get_monthly_ipca_rate",
+        lambda *_args, **_kwargs: 0.004,
+    )
+
+    service = InvestmentComparisonService(data_dir=tmp_path / "investments")
+    payload = service.compare(
+        asset_ids=["SELIC_PROXY"],
+        start_date="2021-01-04",
+        end_date="2021-03-31",
+        initial_capital=10000.0,
+        monthly_contribution=1000.0,
+        benchmark_ids=["selic_cash", "bova11"],
+    )
+
+    assert [item["benchmark_id"] for item in payload["benchmarks"]] == ["selic_cash"]
+    assert any(
+        "Referência bova11 indisponível" in warning and "estudo continuou" in warning
+        for warning in payload["warnings"]
+    )
+
+
+def test_compare_exposes_stale_cache_receipts_as_warnings(
+    monkeypatch: Any,
+    tmp_path: Any,
+) -> None:
+    def fake_get_data(**kwargs: Any) -> pd.DataFrame:
+        frame = _fake_market_frame(kwargs["start"], kwargs["end"], 20.0, 0.2)
+        frame.attrs["market_data_cache"] = {
+            "usage": "stale_if_error",
+            "observed_end": "2021-03-26",
+            "expected_end": "2021-03-30",
+            "trailing_missing_session_count": 2,
+        }
+        return frame
+
+    monkeypatch.setattr(
+        "src.investing_workbench.application.investments.service.get_data",
+        fake_get_data,
+    )
+    monkeypatch.setattr(
+        "src.investing_workbench.application.investments.service.get_or_create_daily_selic_data",
+        lambda **_: pd.DataFrame({"rate": [0.0001]}),
+    )
+    monkeypatch.setattr(
+        "src.investing_workbench.application.investments.service.get_daily_rate",
+        lambda *_args, **_kwargs: 0.0001,
+    )
+    monkeypatch.setattr(
+        "src.investing_workbench.application.investments.service.get_or_create_ipca_data",
+        lambda **_: _stub_ipca(),
+    )
+    monkeypatch.setattr(
+        "src.investing_workbench.application.investments.service.get_monthly_ipca_rate",
+        lambda *_args, **_kwargs: 0.004,
+    )
+
+    service = InvestmentComparisonService(data_dir=tmp_path / "investments")
+    payload = service.compare(
+        asset_ids=["PETR4"],
+        start_date="2021-01-04",
+        end_date="2021-03-31",
+        initial_capital=10000.0,
+        monthly_contribution=1000.0,
+        benchmark_ids=[],
+    )
+
+    assert any(
+        "PETR4 usou o histórico local até 26/03/2021" in warning and "2 pregões" in warning
+        for warning in payload["warnings"]
     )
 
 
@@ -338,8 +433,9 @@ def test_compare_supports_guided_model_portfolios(monkeypatch: Any, tmp_path: An
         force_download: bool,
         data_source: str,
         include_actions: bool,
+        allow_partial_start: bool,
     ) -> pd.DataFrame:
-        del cache_path, force_download, include_actions
+        del cache_path, force_download, include_actions, allow_partial_start
         base_map = {
             "IMAB11": 100.0,
             "IRFM11": 95.0,
@@ -512,8 +608,9 @@ def test_compare_allows_guided_portfolio_components_with_late_history(
         force_download: bool,
         data_source: str,
         include_actions: bool,
+        allow_partial_start: bool,
     ) -> pd.DataFrame:
-        del cache_path, force_download, include_actions
+        del cache_path, force_download, include_actions, allow_partial_start
         base_map = {
             "IMAB11": 100.0,
             "IRFM11": 95.0,
@@ -583,8 +680,9 @@ def test_compare_supports_custom_portfolios_and_rate_proxies(
         force_download: bool,
         data_source: str,
         include_actions: bool,
+        allow_partial_start: bool,
     ) -> pd.DataFrame:
-        del cache_path, force_download, include_actions
+        del cache_path, force_download, include_actions, allow_partial_start
         mapping = {
             "WEGE3": _fake_market_frame(start, end, 40.0, 0.15),
             "BOVA11": _fake_market_frame(start, end, 100.0, 0.08),

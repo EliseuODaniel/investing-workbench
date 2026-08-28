@@ -265,31 +265,35 @@ class MartingaleStrategy(BaseStrategy):
 ```python
 def get_data(start: str = None, end: str = None,
              force_download: bool = False) -> pd.DataFrame:
-    """Download and cache Bitcoin price data"""
+    """Load one identity-scoped market series."""
 
-    # 1. Check cache validity
+    # 1. Check source/interval identity and exchange-session coverage.
     if cache_exists and not force_download:
-        cached_data = load_from_cache()
-        if date_range_valid(cached_data, start, end):
+        cached_data, receipt = load_calendar_aware_cache()
+        if receipt.usable:
             return cached_data
 
-    # 2. Download from Yahoo Finance
-    try:
-        data = yf.download("BTC-BRL", start=start, end=end, progress=False)
-    except Exception:
-        data = yf.download("BTC-USD", start=start, end=end, progress=False)
+    # 2. Only one caller refreshes a cache key at a time.
+    with single_flight(cache_path):
+        try:
+            data = download_with_timeout(source, start=start, end=end)
+        except TransientSourceError:
+            data = bounded_stale_if_error(max_missing_sessions=5)
 
-    # 3. Save to cache (Parquet format)
-    save_to_cache(data)
+    # 3. Publish Parquet and identity metadata atomically.
+    atomic_save(data)
 
     return data
 ```
 
 **Caching Strategy**
 - **Format**: Parquet for efficient storage and retrieval
-- **Validation**: Date range checking before cache usage
-- **Fallback**: BTC-USD if BTC-BRL unavailable
-- **Performance**: Eliminates repeated network calls
+- **Validation**: Source/interval identity plus BVMF, XNYS, 24/5, or 24/7 sessions
+- **Fallback**: Bounded and visible stale-if-error; BTC-BRL supports the synthetic USD path, and
+  explicitly configured sparse BDRs can use an auditable underlying-ETF × USD/BRL return proxy
+- **Concurrency**: Single-flight refresh per path and atomic file replacement
+- **Performance**: Source-specific live publication lags (market/SELIC, IPCA, and CDI/index
+  quotes) prevent cold-start requests for observations that are not published yet
 
 ### 2. Frontend Architecture
 

@@ -87,6 +87,7 @@ def simulate_selic_proxy(
         start_date=start_date,
         end_date=end_date,
     )
+    cache_receipt = selic_data.attrs.get("market_data_cache")
     schedule = build_contribution_schedule(
         index=index,
         initial_capital=initial_capital,
@@ -107,7 +108,7 @@ def simulate_selic_proxy(
         equity *= 1.0 + float(daily_rate)
         equity_values.append(equity)
         flow_values.append(flow)
-    return (
-        pd.Series(equity_values, index=index, dtype=float),
-        pd.Series(flow_values, index=index, dtype=float),
-    )
+    equity_series = pd.Series(equity_values, index=index, dtype=float)
+    if isinstance(cache_receipt, dict):
+        equity_series.attrs["market_data_cache"] = dict(cache_receipt)
+    return equity_series, pd.Series(flow_values, index=index, dtype=float)

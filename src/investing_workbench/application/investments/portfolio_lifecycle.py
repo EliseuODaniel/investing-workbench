@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
-import random
 from typing import Any, TypedDict
+
+import numpy as np
+from numpy.typing import NDArray
 
 from .smart_contributions import build_smart_contributions_plan
 
@@ -600,48 +602,52 @@ def _build_stochastic_monthly_monte_carlo(
     simulation_count = 5_000
     degrees_of_freedom = 5.0
     seed = _stable_seed(seed_label)
-    rng = random.Random(seed)
-    paths: list[dict[str, Any]] = []
-    for index in range(simulation_count):
-        balance = max(0.0, capital)
-        exhaustion_month: int | None = None
-        worst_balance = balance
-        for month in range(1, horizon_months + 1):
-            # A standardized Student-t shock keeps the requested volatility
-            # while representing materially heavier tails than a Gaussian.
-            normal_draw = rng.gauss(0.0, 1.0)
-            chi_squared_draw = rng.gammavariate(degrees_of_freedom / 2.0, 2.0)
-            student_t_draw = normal_draw / ((chi_squared_draw / degrees_of_freedom) ** 0.5)
-            standardized_draw = (
-                student_t_draw * ((degrees_of_freedom - 2.0) / degrees_of_freedom) ** 0.5
-            )
-            shock = standardized_draw * monthly_volatility
-            monthly_return = max(-0.80, min(monthly_base_return + shock, 0.80))
-            balance = max(0.0, balance * (1.0 + monthly_return) - monthly_withdrawal)
-            worst_balance = min(worst_balance, balance)
-            if balance <= 0:
-                exhaustion_month = month
-                break
-        paths.append(
-            {
-                "path_index": index + 1,
-                "final_balance": balance,
-                "lowest_balance": worst_balance,
-                "exhaustion_month": exhaustion_month,
-                "survived_horizon": exhaustion_month is None,
-            }
-        )
+    rng = np.random.Generator(np.random.PCG64(seed))
+    balances: NDArray[np.float64] = np.full(simulation_count, max(0.0, capital), dtype=np.float64)
+    lowest_balances = balances.copy()
+    exhaustion: NDArray[np.int16] = np.zeros(simulation_count, dtype=np.int16)
+    variance_normalizer = ((degrees_of_freedom - 2.0) / degrees_of_freedom) ** 0.5
 
-    success_count = sum(1 for path in paths if path["survived_horizon"] is True)
-    final_balances = sorted(float(path["final_balance"]) for path in paths)
-    exhaustion_months = sorted(
-        int(path["exhaustion_month"]) for path in paths if path["exhaustion_month"] is not None
-    )
+    # Each month is one vector operation over all paths. This preserves the
+    # Student-t distribution and 5,000-path contract without 1.8M Python loops.
+    for month in range(1, horizon_months + 1):
+        standardized_draws = (
+            rng.standard_t(degrees_of_freedom, size=simulation_count) * variance_normalizer
+        )
+        monthly_returns = np.clip(
+            monthly_base_return + standardized_draws * monthly_volatility,
+            -0.80,
+            0.80,
+        )
+        balances = np.maximum(
+            0.0,
+            balances * (1.0 + monthly_returns) - monthly_withdrawal,
+        )
+        lowest_balances = np.minimum(lowest_balances, balances)
+        newly_exhausted = (balances <= 0.0) & (exhaustion == 0)
+        exhaustion[newly_exhausted] = month
+
+    survived = exhaustion == 0
+    success_count = int(np.count_nonzero(survived))
+    final_balances = np.sort(balances).tolist()
+    exhaustion_months = np.sort(exhaustion[~survived]).astype(int).tolist()
+    sample_paths = [
+        {
+            "path_index": index + 1,
+            "final_balance": float(balances[index]),
+            "lowest_balance": float(lowest_balances[index]),
+            "exhaustion_month": (None if exhaustion[index] == 0 else int(exhaustion[index])),
+            "survived_horizon": bool(survived[index]),
+        }
+        for index in range(5)
+    ]
     return {
         "title": "Monte Carlo estocastico mensal",
         "simulation_count": simulation_count,
         "shock_distribution": "student_t",
         "degrees_of_freedom": degrees_of_freedom,
+        "random_generator": "pcg64",
+        "implementation": "vectorized_month_steps",
         "seed": seed,
         "success_count": success_count,
         "success_rate": success_count / simulation_count,
@@ -658,7 +664,7 @@ def _build_stochastic_monthly_monte_carlo(
             if exhaustion_months
             else None
         ),
-        "sample_paths": paths[:5],
+        "sample_paths": sample_paths,
         "methodology": (
             "Simula choques mensais Student-t com caudas pesadas em torno do retorno real "
             "historico. E deterministico pela seed e continua condicionado as premissas "

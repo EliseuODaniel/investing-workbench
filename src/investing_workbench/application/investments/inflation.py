@@ -166,7 +166,24 @@ def get_or_create_ipca_data(
         start = pd.Timestamp(start_date or "2020-01-01").replace(day=1)
         end = pd.Timestamp(end_date or pd.Timestamp.utcnow()).replace(day=1)
         available = pd.to_datetime(dict(year=ipca_data["year"], month=ipca_data["month"], day=1))
-        if available.min() <= start and available.max() >= end:
+        available_end = pd.Timestamp(available.max()).normalize()
+        current_month = (
+            pd.Timestamp.now(tz="America/Sao_Paulo").tz_localize(None).normalize().replace(day=1)
+        )
+        missing_months = max(
+            0,
+            (end.year - available_end.year) * 12 + end.month - available_end.month,
+        )
+        live_publication_lag = end >= current_month and missing_months <= 1
+        if available.min() <= start and (available_end >= end or live_publication_lag):
+            if available_end < end:
+                ipca_data.attrs["market_data_cache"] = {
+                    "usage": "cache_hit_publication_lag",
+                    "data_source": "IPCA mensal (BCB SGS 433)",
+                    "observed_end": available_end.date().isoformat(),
+                    "trailing_missing_session_count": missing_months,
+                    "missing_unit": "month",
+                }
             _MONTHLY_CACHE[cache_key] = ipca_data.copy()
             return ipca_data
 
