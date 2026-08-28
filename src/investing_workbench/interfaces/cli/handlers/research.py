@@ -33,6 +33,7 @@ COMMANDS = {
     "montecarlo-list",
     "montecarlo-show",
     "montecarlo-results",
+    "execution-calibrate",
 }
 
 
@@ -51,6 +52,14 @@ def handle(args: argparse.Namespace, services: CliServices) -> None:
                     f"{record['experiment_id']} | {record['experiment_type']} | "
                     f"{record['created_at']} | strategies={strategy_count}"
                 )
+        elif args.command == "execution-calibrate":
+            profile = services.execution_calibration_service.calibrate(
+                fills_path=args.fills_path,
+                output_path=args.output,
+                minimum_samples=args.minimum_samples,
+                overwrite=args.overwrite,
+            )
+            print(json.dumps(profile, indent=2, sort_keys=True))
         elif args.command == "experiments-show":
             experiment_payload = services.experiment_registry_service.get_experiment(
                 experiment_type=args.experiment_type,

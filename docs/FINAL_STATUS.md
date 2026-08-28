@@ -235,6 +235,14 @@ Local verification on `2026-05-04`:
 - Dataset import, supported refresh flows, richer validation diagnostics, and research drilldowns are now available.
 - Dataset provenance and event history are now persisted for managed datasets.
 - Supported datasets now expose persisted refresh policies, due-state tracking, and manual batch refresh execution.
+- Strict runs can now require point-in-time or authoritative point-in-time data receipts. The B3
+  COTAHIST importer preserves the original archive checksum and explicitly flags missing
+  point-in-time corporate actions.
+- Execution now supports a square-root spread/volatility/volume sensitivity model, chronological
+  observed-fill calibration, interval-aware cache identities, and a persisted promotion gate that
+  stays non-execution-grade without sealed holdout and paper/live evidence.
+- Opt-in remote serving now requires HTTPS, an exact host allowlist and Basic authentication;
+  loopback remains the safe default and multi-user authorization remains out of scope.
 - The frontend now includes a didactic interpretation layer for reading strategy results with explicit return-vs-risk guidance.
 - The frontend quick actions now export a complete JSON project bundle for the current run.
 - The frontend now includes saved research workspaces, executive snapshots, report exports, and a server-backed report view.

@@ -10,6 +10,7 @@ from starlette.staticfiles import StaticFiles
 from starlette.types import Receive, Scope, Send
 
 from src.api.main import app as api_app
+from src.investing_workbench.interfaces.api.remote_access import RemoteAccessMiddleware
 
 
 class _SpaStaticFiles(StaticFiles):
@@ -61,8 +62,8 @@ class WorkbenchWebApplication:
         await self.static(scope, receive, send)
 
 
-def create_web_app(static_dir: Path | str = "frontend/dist") -> WorkbenchWebApplication:
-    return WorkbenchWebApplication(static_dir)
+def create_web_app(static_dir: Path | str = "frontend/dist") -> RemoteAccessMiddleware:
+    return RemoteAccessMiddleware(WorkbenchWebApplication(static_dir))
 
 
 app = create_web_app()

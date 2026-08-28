@@ -76,6 +76,11 @@ def test_run_service_persists_manifest_and_response(tmp_path: Path) -> None:
     assert data_profile["row_count"] > 0
     assert data_profile["calendar"]["name"] == "24/7"
     assert data_profile["calendar"]["coverage_ratio"] == 1.0
+    readiness = data_profile["research_readiness"]
+    assert readiness["level"] == "exploratory"
+    assert readiness["promotion_allowed"] is False
+    assert "live_or_paper_reconciliation" in readiness["blocking_checks"]
+    assert response_payload["run_info"]["research_readiness"] == readiness
     assert repository.verify_run_integrity(run_id)["verified"] is True
     assert len(repository.get_data_snapshot(run_id)) == data_profile["row_count"]
     assert run_id in report_html

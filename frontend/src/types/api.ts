@@ -2010,6 +2010,13 @@ export interface ExecutionEvent {
   fill_price?: number | null;
   fees: number;
   slippage: number;
+  base_slippage?: number;
+  half_spread?: number;
+  market_impact?: number;
+  participation_rate?: number | null;
+  volatility_used?: number | null;
+  impact_fallback_used?: boolean;
+  execution_cost_model?: 'fixed' | 'square_root' | string;
   message: string;
 }
 
@@ -2022,6 +2029,11 @@ export interface ExecutionSummary {
   liquidity_constrained: boolean;
   requested_quantity_total: number;
   filled_quantity_total: number;
+  execution_cost_model?: 'fixed' | 'square_root' | string;
+  base_slippage_cost_total?: number;
+  spread_cost_total?: number;
+  market_impact_cost_total?: number;
+  impact_fallback_count?: number;
 }
 
 export interface StrategyResult {
@@ -2063,6 +2075,7 @@ export interface BacktestRequest {
   take_profit?: number;
   max_layers?: number;
   data_source?: string;
+  data_interval?: string;
   cache_path?: string;
   force_download?: boolean;
   apply_cash_yield?: boolean;
@@ -2074,6 +2087,14 @@ export interface BacktestRequest {
   fixed_fee?: number;
   buy_slippage?: number;
   sell_slippage?: number;
+  execution_cost_model?: 'fixed' | 'square_root';
+  spread_bps?: number;
+  impact_coefficient?: number;
+  impact_fallback_bps?: number;
+  max_impact_bps?: number;
+  default_daily_volatility?: number;
+  execution_volatility_window?: number;
+  execution_calibration_path?: string;
   max_volume_participation?: number;
   allow_partial_fills?: boolean;
   min_fill_quantity?: number;
@@ -2081,6 +2102,11 @@ export interface BacktestRequest {
   benchmarks?: string[];
   include_selic_benchmark?: boolean;
   include_buy_hold_benchmark?: boolean;
+  data_manifest_path?: string;
+  data_assurance_requirement?:
+    | 'best_available'
+    | 'point_in_time'
+    | 'authoritative_point_in_time';
 }
 
 export interface Wege3RegraARunRequestPayload {
@@ -2166,6 +2192,16 @@ export interface BacktestResponse {
     response_path?: string;
     config_snapshot_path?: string;
     data_profile_path?: string;
+    execution_cost_model?: 'fixed' | 'square_root' | string;
+    data_assurance?: DataAssuranceReport;
+    execution_calibration?: {
+      calibration_id: string;
+      profile_path: string;
+      profile_sha256: string;
+      sample_count: number;
+      validation: Record<string, unknown>;
+    } | null;
+    research_readiness?: ResearchReadinessReport;
   };
   data_info: {
     start_date: string;
@@ -2195,12 +2231,28 @@ export interface RunConfigSnapshot {
     start_date: string;
     end_date?: string | null;
     data_source: string;
+    data_interval?: string;
     cache_path: string;
     output_dir: string;
     apply_cash_yield?: boolean;
     benchmarks?: BenchmarkConfigSnapshot[] | null;
     include_selic_benchmark?: boolean;
     include_buy_hold_benchmark?: boolean;
+    execution_cost_model?: 'fixed' | 'square_root' | string;
+    spread_bps?: number;
+    impact_coefficient?: number;
+    impact_fallback_bps?: number;
+    max_impact_bps?: number;
+    default_daily_volatility?: number;
+    execution_volatility_window?: number;
+    execution_calibration_path?: string | null;
+    max_volume_participation?: number | null;
+    data_manifest_path?: string | null;
+    data_assurance_requirement?:
+      | 'best_available'
+      | 'point_in_time'
+      | 'authoritative_point_in_time'
+      | string;
   };
   strategies: StrategyConfigSnapshot[];
   plotting?: Record<string, unknown> | null;
@@ -2208,6 +2260,7 @@ export interface RunConfigSnapshot {
 
 export interface RunDataProfile {
   asset: string;
+  interval?: string;
   cache_path: string;
   row_count: number;
   columns: string[];
@@ -2216,6 +2269,8 @@ export interface RunDataProfile {
   end_timestamp: string;
   data_fingerprint: string;
   snapshot_format?: string;
+  assurance?: DataAssuranceReport;
+  research_readiness?: ResearchReadinessReport;
   calendar?: {
     name: string;
     expected_session_count: number;
@@ -2238,6 +2293,40 @@ export interface RunDataProfile {
       }
     >;
   };
+}
+
+export interface ResearchReadinessReport {
+  schema_version: string;
+  level: 'exploratory' | 'controlled_backtest' | 'calibrated_backtest' | string;
+  promotion_allowed: boolean;
+  execution_grade: boolean;
+  checks: Array<{
+    check_id: string;
+    passed: boolean;
+    evidence: string;
+  }>;
+  blocking_checks: string[];
+  next_required_actions: string[];
+}
+
+export interface DataAssuranceReport {
+  status: 'passed' | 'warning' | 'failed' | string;
+  requirement: string;
+  observed_level:
+    | 'unverified'
+    | 'vendor_current'
+    | 'point_in_time'
+    | 'authoritative_point_in_time'
+    | string;
+  requirement_met: boolean;
+  manifest_path?: string | null;
+  checks: Array<{
+    check_id: string;
+    status: string;
+    message: string;
+    details?: Record<string, unknown>;
+  }>;
+  limitations: string[];
 }
 
 export interface RunSummary {

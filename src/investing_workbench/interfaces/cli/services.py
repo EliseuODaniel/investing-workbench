@@ -11,6 +11,7 @@ from src.investing_workbench.application.backtest_jobs import (
     load_backtest_job_settings_from_env,
 )
 from src.investing_workbench.application.datasets import DatasetCatalogService
+from src.investing_workbench.application.execution import ExecutionCalibrationService
 from src.investing_workbench.application.experiments import ExperimentRegistryService
 from src.investing_workbench.application.investments import InvestmentComparisonService
 from src.investing_workbench.application.montecarlo import MonteCarloSimulationService
@@ -34,6 +35,7 @@ class CliServices:
     dataset_service: DatasetCatalogService
     investment_comparison_service: InvestmentComparisonService
     experiment_registry_service: ExperimentRegistryService
+    execution_calibration_service: ExecutionCalibrationService
     research_workspace_service: ResearchWorkspaceService
     optimization_planner: OptimizationPlanningService
     optimization_service: OptimizationExecutionService
@@ -83,6 +85,7 @@ def build_services() -> CliServices:
         dataset_service=dataset_service,
         investment_comparison_service=InvestmentComparisonService(),
         experiment_registry_service=experiment_registry_service,
+        execution_calibration_service=ExecutionCalibrationService(),
         research_workspace_service=research_workspace_service,
         optimization_planner=OptimizationPlanningService(),
         optimization_service=OptimizationExecutionService(),

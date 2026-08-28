@@ -144,6 +144,7 @@ class WalkForwardValidationService:
                 end=config.backtest.end_date,
                 cache_path=config.backtest.cache_path,
                 data_source=config.backtest.data_source,
+                interval=config.backtest.data_interval,
             )
         for line in stdout_buffer.getvalue().splitlines():
             logger.info("walkforward-market-data: %s", line)
@@ -174,6 +175,15 @@ class WalkForwardValidationService:
             fixed_fee=config.backtest.fixed_fee,
             buy_slippage=config.backtest.buy_slippage,
             sell_slippage=config.backtest.sell_slippage,
+            execution_cost_model=config.backtest.execution_cost_model,
+            spread_bps=config.backtest.spread_bps,
+            impact_coefficient=config.backtest.impact_coefficient,
+            impact_fallback_bps=config.backtest.impact_fallback_bps,
+            max_impact_bps=config.backtest.max_impact_bps,
+            default_daily_volatility=config.backtest.default_daily_volatility,
+            execution_volatility_window=config.backtest.execution_volatility_window,
+            asset=config.backtest.data_source,
+            timeframe=config.backtest.data_interval,
             max_volume_participation=config.backtest.max_volume_participation,
             allow_partial_fills=config.backtest.allow_partial_fills,
             min_fill_quantity=config.backtest.min_fill_quantity,

@@ -100,11 +100,20 @@ app = FastAPI(
 - **Canonical sessions**: B3 proxies and dataset coverage use the BVMF calendar from
   `exchange-calendars`; crypto uses a 24/7 calendar. Coverage gaps and unexpected observations are
   persisted with the result instead of being silently treated as ordinary sessions.
+- **Temporal data boundary**: strict backtests verify a sidecar market-data manifest before the
+  strategy runs. The application checks file checksum, ticker, interval, coverage, availability,
+  revision/survivorship policy, and authoritative source receipt. The B3 COTAHIST adapter owns
+  fixed-width import while the domain owns assurance levels and checks.
+- **Execution evidence**: the domain selects fixed or square-root bar-cost policies; the
+  application calibrates profiles from observed fills on a chronological holdout. Every result
+  persists cost decomposition and an explicit research-readiness gate.
 - **Research audit trail**: optimization results retain every attempted trial, including failures,
   with ordered timestamps and fingerprints. DSR and CSCV/PBO diagnostics are persisted alongside
   the ranking; Monte Carlo resamples normalized trade returns rather than nominal currency PnL.
-- **Local-first API guard**: remote clients are rejected unless explicitly enabled, Host headers
-  are allowlisted, request bodies default to 2 MiB, and CPU-heavy synchronous routes run in the
+- **Local-first API guard**: remote clients are rejected unless explicitly enabled. Supported
+  remote mode requires HTTPS, exact allowed hosts, constant-time Basic-auth credential checks,
+  bounded failed attempts, same-origin unsafe requests, and browser security headers. Request
+  bodies default to 2 MiB, and CPU-heavy synchronous routes run in the
   worker pool behind a bounded two-request capacity gate. Correlation IDs flow into logs and
   responses; low-cardinality request counts and latency are available at `/system/metrics`.
 

@@ -37,17 +37,44 @@ def handle(args: argparse.Namespace) -> None:
 
 def _handle_serve(args: argparse.Namespace) -> None:
     host = str(args.host)
+    if bool(args.tls_certfile) != bool(args.tls_keyfile):
+        print("TLS requires both --tls-certfile and --tls-keyfile", file=sys.stderr)
+        raise SystemExit(2)
     if not _is_loopback_host(host) and not args.allow_remote:
         print("Refusing a non-loopback bind without --allow-remote", file=sys.stderr)
         raise SystemExit(2)
     if args.allow_remote:
-        os.environ["IWB_ALLOW_REMOTE"] = "true"
-        if not os.getenv("IWB_ALLOWED_HOSTS"):
+        allowed_hosts = [
+            item.strip() for item in os.getenv("IWB_ALLOWED_HOSTS", "").split(",") if item.strip()
+        ]
+        if not allowed_hosts or any("*" in allowed_host for allowed_host in allowed_hosts):
             print(
-                "Remote mode requires IWB_ALLOWED_HOSTS with the exact trusted host names",
+                "Remote mode requires IWB_ALLOWED_HOSTS with exact trusted host names (no '*')",
                 file=sys.stderr,
             )
             raise SystemExit(2)
+        username = os.getenv("IWB_REMOTE_USERNAME", "")
+        password = os.getenv("IWB_REMOTE_PASSWORD", "")
+        if not username or ":" in username or len(password) < 16:
+            print(
+                "Remote mode requires IWB_REMOTE_USERNAME and IWB_REMOTE_PASSWORD "
+                "with at least 16 characters",
+                file=sys.stderr,
+            )
+            raise SystemExit(2)
+        if not args.tls_certfile or not args.tls_keyfile:
+            print(
+                "Remote mode requires --tls-certfile and --tls-keyfile; plaintext HTTP is refused",
+                file=sys.stderr,
+            )
+            raise SystemExit(2)
+        for label, value in (
+            ("TLS certificate", args.tls_certfile),
+            ("TLS private key", args.tls_keyfile),
+        ):
+            if not Path(value).is_file():
+                print(f"{label} not found: {value}", file=sys.stderr)
+                raise SystemExit(2)
 
     frontend_dir = Path("frontend")
     if not frontend_dir.joinpath("package.json").exists():
@@ -61,18 +88,35 @@ def _handle_serve(args: argparse.Namespace) -> None:
             print(f"Frontend build failed: {exc}", file=sys.stderr)
             raise SystemExit(1) from exc
 
-    url = f"http://{host}:{args.port}"
+    scheme = "https" if args.tls_certfile and args.tls_keyfile else "http"
+    url = f"{scheme}://{host}:{args.port}"
     if args.open:
         threading.Timer(1.0, lambda: webbrowser.open(url)).start()
     print(f"Investing Workbench ready at {url}")
     import uvicorn
 
-    uvicorn.run(
-        "src.investing_workbench.interfaces.web.app:app",
-        host=host,
-        port=int(args.port),
-        reload=False,
-    )
+    remote_environment = ("IWB_ALLOW_REMOTE", "IWB_REMOTE_TLS")
+    previous_environment = {name: os.environ.get(name) for name in remote_environment}
+    if args.allow_remote:
+        os.environ["IWB_ALLOW_REMOTE"] = "true"
+        os.environ["IWB_REMOTE_TLS"] = "true"
+    try:
+        uvicorn.run(
+            "src.investing_workbench.interfaces.web.app:app",
+            host=host,
+            port=int(args.port),
+            reload=False,
+            ssl_certfile=args.tls_certfile,
+            ssl_keyfile=args.tls_keyfile,
+            ssl_keyfile_password=os.getenv("IWB_TLS_KEYFILE_PASSWORD"),
+            server_header=False,
+        )
+    finally:
+        for name, previous in previous_environment.items():
+            if previous is None:
+                os.environ.pop(name, None)
+            else:
+                os.environ[name] = previous
 
 
 def _is_loopback_host(host: str) -> bool:

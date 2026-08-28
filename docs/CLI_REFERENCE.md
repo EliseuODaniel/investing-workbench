@@ -26,13 +26,14 @@ Use the hierarchical form for new scripts. Existing flat commands such as `runs-
 | Backtests | `backtest run` |
 | Persisted runs | `runs list`, `show`, `config`, `data-profile`, `export` |
 | Async jobs | `jobs list`, `show`, `worker` |
-| Datasets | `datasets list`, `show`, `import`, `refresh`, `policy`, `due` |
+| Datasets | `datasets list`, `show`, `import`, `refresh`, `policy`, `due`, `audit`, `manifest-template`, `import-cotahist` |
 | Investments | `investments catalog`, `compare`, `rankings` |
 | Experiments | `research experiments list`, `show` |
 | Workspaces | `research workspaces list`, `show`, `export` |
 | Optimization | `research optimize plan`, `run`, `list`, `show`, `results` |
 | Walk-forward | `research walk-forward run`, `list`, `show`, `results` |
 | Monte Carlo | `research monte-carlo run`, `list`, `show`, `results` |
+| Execution research | `research execution calibrate` |
 | Allocation | `allocation plan` |
 | Pairs universes | `pairs universes list`, `pairs universe resolve` |
 | IBOV snapshots | `pairs snapshots list`, `show`, `backfill` |
@@ -50,8 +51,20 @@ uv run iwb system serve --no-build
 ```
 
 The default bind is `127.0.0.1:8001`; the SPA and `/api` share the same origin. Remote binds are
-rejected unless `--allow-remote` is combined with an explicit `IWB_ALLOWED_HOSTS` environment
-allowlist.
+rejected unless `--allow-remote` is combined with an exact `IWB_ALLOWED_HOSTS` allowlist, TLS
+certificate/key, and Basic-auth credentials. The password must contain at least 16 characters:
+
+```bash
+export IWB_ALLOWED_HOSTS='workbench.example.test'
+export IWB_REMOTE_USERNAME='researcher'
+export IWB_REMOTE_PASSWORD='use-a-long-secret-from-a-secret-manager'
+uv run iwb system serve --allow-remote --host 0.0.0.0 \
+  --tls-certfile /secure/path/fullchain.pem \
+  --tls-keyfile /secure/path/privkey.pem
+```
+
+The built-in mode is intended for controlled single-user access. Put a supported internet-facing
+deployment behind an operational reverse proxy and secret manager.
 
 ## First useful workflows
 
@@ -127,7 +140,23 @@ uv run iwb jobs worker --once
 uv run iwb datasets list --limit 20
 uv run iwb datasets due
 uv run iwb datasets due --execute
+
+# Import one ticker from an untouched official B3 COTAHIST archive.
+uv run iwb datasets import-cotahist \
+  --archive-path downloads/COTAHIST_A2025.ZIP \
+  --ticker PETR4 \
+  --output-path data/PETR4-cotahist.parquet
+
+# Enforce the exact ticker, interval, and strongest data-evidence level.
+uv run iwb datasets audit \
+  --data-path data/PETR4-cotahist.parquet \
+  --asset PETR4 --interval 1d \
+  --require authoritative_point_in_time
 ```
+
+Create an explicitly unverified starting manifest for another local dataset with
+`iwb datasets manifest-template --data-path <file>`. Filling labels without verifiable source and
+temporal receipts does not promote its assurance level.
 
 Run robustness research:
 
@@ -142,6 +171,11 @@ uv run iwb research monte-carlo run \
   --method moving_block_bootstrap \
   --block-size 5
 uv run iwb research experiments list --limit 20
+
+# Fit a bar-level cost profile from observed fills and validate its last 20% untouched.
+uv run iwb research execution calibrate \
+  --fills-path private/fills.csv \
+  --output private/execution-profile.json
 ```
 
 `moving_block_bootstrap` is the default and preserves short contiguous trade sequences. Omit

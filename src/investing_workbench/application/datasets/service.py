@@ -22,6 +22,9 @@ from src.investing_workbench.domain.datasets import (
 )
 from src.investing_workbench.infrastructure.market_data import load_market_data as get_data
 
+from .assurance import MarketDataAssuranceService
+from .cotahist import B3CotahistImportService
+
 
 class DatasetCatalogService:
     """Discover local datasets and expose lightweight metadata for the product."""
@@ -30,6 +33,56 @@ class DatasetCatalogService:
         self.data_dir = Path(data_dir)
         self.metadata_dir = self.data_dir / ".catalog"
         self.benchmark_data = BenchmarkData(cache_dir=str(self.data_dir))
+        self.assurance = MarketDataAssuranceService()
+        self.cotahist = B3CotahistImportService(self.assurance)
+
+    def import_b3_cotahist(
+        self,
+        *,
+        archive_path: str,
+        ticker: str,
+        output_path: str | None = None,
+        overwrite: bool = False,
+    ) -> dict[str, Any]:
+        """Import one ticker from an original official B3 COTAHIST archive."""
+        return self.cotahist.import_archive(
+            archive_path=archive_path,
+            ticker=ticker,
+            output_path=output_path,
+            overwrite=overwrite,
+        )
+
+    def audit_assurance(
+        self,
+        *,
+        data_path: str,
+        manifest_path: str | None = None,
+        requirement: str = "best_available",
+        expected_interval: str | None = None,
+        expected_asset: str | None = None,
+    ) -> dict[str, Any]:
+        """Audit one exact dataset against its temporal evidence manifest."""
+        return self.assurance.audit_path(
+            data_path=data_path,
+            manifest_path=manifest_path,
+            requirement=requirement,
+            expected_interval=expected_interval,
+            expected_asset=expected_asset,
+        )
+
+    def create_assurance_manifest_template(
+        self,
+        *,
+        data_path: str,
+        output_path: str | None = None,
+        overwrite: bool = False,
+    ) -> dict[str, Any]:
+        """Create an unverified manifest template beside a dataset."""
+        return self.assurance.write_template(
+            data_path=data_path,
+            output_path=output_path,
+            overwrite=overwrite,
+        )
 
     def list_datasets(self) -> list[dict[str, object]]:
         """List known local datasets ordered by name."""

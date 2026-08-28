@@ -3,12 +3,23 @@
 from __future__ import annotations
 
 import logging
+import math
+from collections import deque
 from typing import Any, Optional
 
 import pandas as pd
 
 from src.investing_workbench.domain.backtest.models import Layer, State, Trade
-from src.investing_workbench.domain.execution import OrderFill, OrderRequest, OrderSide
+from src.investing_workbench.domain.execution import (
+    ExecutionCostBreakdown,
+    ExecutionCostContext,
+    ExecutionCostModel,
+    ExecutionCostModelName,
+    ExecutionCostParameters,
+    OrderFill,
+    OrderRequest,
+    OrderSide,
+)
 from src.investing_workbench.domain.market_data import (
     CashYieldDataProvider,
     CorporateActionEvent,
@@ -42,6 +53,13 @@ class BacktestCoreEngine:
         fixed_fee: float = 0.0,
         buy_slippage: float = 0.0,
         sell_slippage: float = 0.0,
+        execution_cost_model: str = "fixed",
+        spread_bps: float = 0.0,
+        impact_coefficient: float = 0.5,
+        impact_fallback_bps: float = 10.0,
+        max_impact_bps: float = 500.0,
+        default_daily_volatility: float = 0.02,
+        execution_volatility_window: int = 20,
         max_volume_participation: float | None = None,
         allow_partial_fills: bool = True,
         min_fill_quantity: float = 0.0,
@@ -62,6 +80,32 @@ class BacktestCoreEngine:
         self.fixed_fee = fixed_fee
         self.buy_slippage = buy_slippage
         self.sell_slippage = sell_slippage
+        try:
+            resolved_cost_model = ExecutionCostModelName(execution_cost_model)
+        except ValueError as exc:
+            supported = ", ".join(model.value for model in ExecutionCostModelName)
+            raise ValueError(f"execution_cost_model must be one of: {supported}") from exc
+        if execution_volatility_window < 2:
+            raise ValueError("execution_volatility_window must be at least 2")
+        self.execution_cost_model = resolved_cost_model.value
+        self.spread_bps = spread_bps
+        self.impact_coefficient = impact_coefficient
+        self.impact_fallback_bps = impact_fallback_bps
+        self.max_impact_bps = max_impact_bps
+        self.default_daily_volatility = default_daily_volatility
+        self.execution_volatility_window = execution_volatility_window
+        self._execution_costs = ExecutionCostModel(
+            ExecutionCostParameters(
+                model=resolved_cost_model,
+                buy_slippage=buy_slippage,
+                sell_slippage=sell_slippage,
+                spread_bps=spread_bps,
+                impact_coefficient=impact_coefficient,
+                impact_fallback_bps=impact_fallback_bps,
+                max_impact_bps=max_impact_bps,
+                default_daily_volatility=default_daily_volatility,
+            )
+        )
         self.max_volume_participation = max_volume_participation
         self.allow_partial_fills = allow_partial_fills
         self.min_fill_quantity = min_fill_quantity
@@ -76,6 +120,8 @@ class BacktestCoreEngine:
         self._current_bar_timestamp: pd.Timestamp | None = None
         self._bar_volume_limit: float | None = None
         self._bar_volume_used: float = 0.0
+        self._prior_closes: deque[float] = deque(maxlen=execution_volatility_window + 1)
+        self._trailing_daily_volatility: float | None = None
         self.selic_data = None
 
         if self.cash_yield_timing not in {"start_of_bar", "end_of_bar"}:
@@ -201,6 +247,8 @@ class BacktestCoreEngine:
         self._current_bar_timestamp = None
         self._bar_volume_limit = None
         self._bar_volume_used = 0.0
+        self._prior_closes.clear()
+        self._trailing_daily_volatility = None
 
         if data.empty:
             return self._get_results()
@@ -220,6 +268,7 @@ class BacktestCoreEngine:
             if self.cash_yield_timing == "end_of_bar":
                 self._apply_cash_yield(timestamp)
             self._record_snapshot(timestamp=timestamp, market_price=bar.close)
+            self._update_execution_history(bar.close)
 
         if data.shape[0] > 0 and self.close_positions_at_end:
             last_timestamp = data.index[-1]
@@ -453,7 +502,13 @@ class BacktestCoreEngine:
         if executable_quantity <= 0:
             return None
 
-        effective_fill_price = self._resolve_fill_price(order.side, fill_price)
+        cost_breakdown = self._quote_execution_costs(
+            side=order.side,
+            requested_price=fill_price,
+            quantity=executable_quantity,
+            market_volume=market_volume,
+        )
+        effective_fill_price = cost_breakdown.fill_price
         if order.side == OrderSide.BUY:
             gross_value = effective_fill_price * executable_quantity
             total_cost = gross_value + self._calculate_fees(gross_value)
@@ -462,7 +517,7 @@ class BacktestCoreEngine:
 
         gross_value = effective_fill_price * executable_quantity
         fees = self._calculate_fees(gross_value)
-        slippage = abs(effective_fill_price - fill_price)
+        slippage = cost_breakdown.total_slippage
         self._consume_bar_liquidity(executable_quantity)
         return OrderFill(
             order_id=order.order_id,
@@ -474,6 +529,12 @@ class BacktestCoreEngine:
             fees=fees,
             slippage=slippage,
             requested_quantity=order.quantity,
+            base_slippage=cost_breakdown.base_slippage,
+            half_spread=cost_breakdown.half_spread,
+            market_impact=cost_breakdown.market_impact,
+            participation_rate=cost_breakdown.participation_rate,
+            volatility_used=cost_breakdown.volatility_used,
+            impact_fallback_used=cost_breakdown.used_fallback,
         )
 
     def _set_current_bar(self, *, timestamp: pd.Timestamp, bar: MarketBar) -> None:
@@ -498,7 +559,7 @@ class BacktestCoreEngine:
 
         if market_volume is not None and self.max_volume_participation is not None:
             volume_cap = max(market_volume, 0.0) * min(max(self.max_volume_participation, 0.0), 1.0)
-            available_quantity = max(volume_cap, 0.0)
+            available_quantity = max(volume_cap - self._bar_volume_used, 0.0)
         elif self._bar_volume_limit is not None:
             available_quantity = max(self._bar_volume_limit - self._bar_volume_used, 0.0)
         else:
@@ -539,6 +600,12 @@ class BacktestCoreEngine:
             fill_price=fill.fill_price,
             fees=fill.fees,
             slippage=fill.slippage,
+            base_slippage=fill.base_slippage,
+            half_spread=fill.half_spread,
+            market_impact=fill.market_impact,
+            participation_rate=fill.participation_rate,
+            volatility_used=fill.volatility_used,
+            impact_fallback_used=fill.impact_fallback_used,
             message=message,
         )
 
@@ -554,6 +621,12 @@ class BacktestCoreEngine:
         fill_price: float | None = None,
         fees: float = 0.0,
         slippage: float = 0.0,
+        base_slippage: float = 0.0,
+        half_spread: float = 0.0,
+        market_impact: float = 0.0,
+        participation_rate: float | None = None,
+        volatility_used: float | None = None,
+        impact_fallback_used: bool = False,
         message: str,
     ) -> None:
         fill_ratio = (filled_quantity / requested_quantity) if requested_quantity > 0 else 0.0
@@ -569,14 +642,73 @@ class BacktestCoreEngine:
                 "fill_price": fill_price,
                 "fees": fees,
                 "slippage": slippage,
+                "base_slippage": base_slippage,
+                "half_spread": half_spread,
+                "market_impact": market_impact,
+                "participation_rate": participation_rate,
+                "volatility_used": volatility_used,
+                "impact_fallback_used": impact_fallback_used,
+                "execution_cost_model": self.execution_cost_model,
                 "message": message,
             }
         )
 
-    def _resolve_fill_price(self, side: OrderSide, requested_price: float) -> float:
-        if side == OrderSide.BUY:
-            return requested_price * (1.0 + self.buy_slippage)
-        return requested_price * (1.0 - self.sell_slippage)
+    def _quote_execution_costs(
+        self,
+        *,
+        side: OrderSide,
+        requested_price: float,
+        quantity: float,
+        market_volume: float | None = None,
+    ) -> ExecutionCostBreakdown:
+        resolved_volume = market_volume
+        if resolved_volume is None and self._current_bar is not None:
+            resolved_volume = self._current_bar.volume
+        aggregate_quantity = quantity
+        if resolved_volume is not None and self._bar_volume_limit is not None:
+            aggregate_quantity += self._bar_volume_used
+        return self._execution_costs.quote(
+            ExecutionCostContext(
+                side=side,
+                reference_price=requested_price,
+                quantity=aggregate_quantity,
+                market_volume=resolved_volume,
+                trailing_volatility=self._trailing_daily_volatility,
+            )
+        )
+
+    def _resolve_fill_price(
+        self,
+        side: OrderSide,
+        requested_price: float,
+        quantity: float = 0.0,
+    ) -> float:
+        return self._quote_execution_costs(
+            side=side,
+            requested_price=requested_price,
+            quantity=quantity,
+        ).fill_price
+
+    def _update_execution_history(self, close: float) -> None:
+        if close <= 0 or not math.isfinite(close):
+            return
+        self._prior_closes.append(close)
+        if len(self._prior_closes) < 3:
+            self._trailing_daily_volatility = None
+            return
+        returns = [
+            math.log(current / previous)
+            for previous, current in zip(
+                self._prior_closes, list(self._prior_closes)[1:], strict=False
+            )
+            if previous > 0 and current > 0
+        ]
+        if len(returns) < 2:
+            self._trailing_daily_volatility = None
+            return
+        mean = sum(returns) / len(returns)
+        variance = sum((value - mean) ** 2 for value in returns) / (len(returns) - 1)
+        self._trailing_daily_volatility = math.sqrt(max(variance, 0.0))
 
     def _calculate_fees(self, gross_value: float) -> float:
         if gross_value <= 0:
@@ -584,25 +716,38 @@ class BacktestCoreEngine:
         return gross_value * self.fee_rate + self.fixed_fee
 
     def estimate_buy_total_cost(self, requested_price: float, quantity: float) -> float:
-        fill_price = self._resolve_fill_price(OrderSide.BUY, requested_price)
+        fill_price = self._resolve_fill_price(OrderSide.BUY, requested_price, quantity)
         gross_value = fill_price * quantity
         return gross_value + self._calculate_fees(gross_value)
 
     def estimate_sell_net_proceeds(self, requested_price: float, quantity: float) -> float:
-        fill_price = self._resolve_fill_price(OrderSide.SELL, requested_price)
+        fill_price = self._resolve_fill_price(OrderSide.SELL, requested_price, quantity)
         gross_value = fill_price * quantity
         return gross_value - self._calculate_fees(gross_value)
 
     def quantity_for_buy_budget(self, requested_price: float, budget: float) -> float:
         if budget <= 0:
             return 0.0
-        fill_price = self._resolve_fill_price(OrderSide.BUY, requested_price)
-        denominator = fill_price * (1.0 + self.fee_rate)
-        if denominator <= 0:
-            return 0.0
         safety_margin = max(1e-9, budget * 1e-12)
         usable_budget = max(budget - self.fixed_fee - safety_margin, 0.0)
-        return usable_budget / denominator
+        if usable_budget <= 0:
+            return 0.0
+        if self.execution_cost_model == ExecutionCostModelName.FIXED.value:
+            fill_price = self._resolve_fill_price(OrderSide.BUY, requested_price)
+            denominator = fill_price * (1.0 + self.fee_rate)
+            return usable_budget / denominator if denominator > 0 else 0.0
+
+        lower = 0.0
+        upper = usable_budget / requested_price
+        for _ in range(60):
+            candidate = (lower + upper) / 2.0
+            fill_price = self._resolve_fill_price(OrderSide.BUY, requested_price, candidate)
+            total = fill_price * candidate * (1.0 + self.fee_rate)
+            if total <= usable_budget:
+                lower = candidate
+            else:
+                upper = candidate
+        return lower
 
     def _build_execution_summary(self) -> dict[str, Any]:
         events = self.state.execution_log
@@ -612,6 +757,21 @@ class BacktestCoreEngine:
         rejected_sells = sum(1 for event in events if event["event_type"] == "sell_rejected")
         total_requested = sum(float(event["requested_quantity"]) for event in events)
         total_filled = sum(float(event["filled_quantity"]) for event in events)
+        total_base_slippage = sum(
+            float(event.get("base_slippage", 0.0)) * float(event["filled_quantity"])
+            for event in events
+        )
+        total_spread_cost = sum(
+            float(event.get("half_spread", 0.0)) * float(event["filled_quantity"])
+            for event in events
+        )
+        total_market_impact = sum(
+            float(event.get("market_impact", 0.0)) * float(event["filled_quantity"])
+            for event in events
+        )
+        impact_fallback_count = sum(
+            1 for event in events if bool(event.get("impact_fallback_used", False))
+        )
 
         return {
             "fill_count": fills,
@@ -622,6 +782,11 @@ class BacktestCoreEngine:
             "liquidity_constrained": partial_fills > 0 or rejected_sells > 0 or rejected_buys > 0,
             "requested_quantity_total": total_requested,
             "filled_quantity_total": total_filled,
+            "execution_cost_model": self.execution_cost_model,
+            "base_slippage_cost_total": total_base_slippage,
+            "spread_cost_total": total_spread_cost,
+            "market_impact_cost_total": total_market_impact,
+            "impact_fallback_count": impact_fallback_count,
         }
 
     def _build_execution_warnings(self, summary: dict[str, Any]) -> list[str]:
@@ -652,6 +817,16 @@ class BacktestCoreEngine:
             warnings.append(
                 "No market-volume participation cap is configured; fills assume unlimited "
                 "liquidity at the modeled price."
+            )
+        if self.execution_cost_model == ExecutionCostModelName.SQUARE_ROOT.value:
+            if summary["impact_fallback_count"] > 0:
+                warnings.append(
+                    "Square-root market impact used the configured fallback because bar volume "
+                    "was unavailable for one or more fills."
+                )
+            warnings.append(
+                "Square-root impact is a calibrated bar-based sensitivity model, not a replay "
+                "of spread, queue position, or intraday order-book dynamics."
             )
         return warnings
 
@@ -700,6 +875,13 @@ class BacktestCoreEngine:
             "fixed_fee": self.fixed_fee,
             "buy_slippage": self.buy_slippage,
             "sell_slippage": self.sell_slippage,
+            "execution_cost_model": self.execution_cost_model,
+            "spread_bps": self.spread_bps,
+            "impact_coefficient": self.impact_coefficient,
+            "impact_fallback_bps": self.impact_fallback_bps,
+            "max_impact_bps": self.max_impact_bps,
+            "default_daily_volatility": self.default_daily_volatility,
+            "execution_volatility_window": self.execution_volatility_window,
             "max_volume_participation": self.max_volume_participation,
             "allow_partial_fills": self.allow_partial_fills,
             "min_fill_quantity": self.min_fill_quantity,

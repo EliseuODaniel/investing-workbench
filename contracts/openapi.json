@@ -918,6 +918,44 @@
             "description": "Path to config file",
             "title": "Config Path"
           },
+          "data_assurance_requirement": {
+            "anyOf": [
+              {
+                "pattern": "^(best_available|point_in_time|authoritative_point_in_time)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Minimum independently auditable data-assurance level",
+            "title": "Data Assurance Requirement"
+          },
+          "data_interval": {
+            "anyOf": [
+              {
+                "pattern": "^(1m|2m|5m|15m|30m|60m|90m|1h|1d|5d|1wk|1mo|3mo)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Source bar interval",
+            "title": "Data Interval"
+          },
+          "data_manifest_path": {
+            "anyOf": [
+              {
+                "maxLength": 1024,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Manifest Path"
+          },
           "data_source": {
             "anyOf": [
               {
@@ -929,6 +967,19 @@
             ],
             "description": "Logical data source name",
             "title": "Data Source"
+          },
+          "default_daily_volatility": {
+            "anyOf": [
+              {
+                "maximum": 10.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Daily Volatility"
           },
           "drop_step": {
             "anyOf": [
@@ -955,6 +1006,44 @@
               }
             ],
             "title": "End Date"
+          },
+          "execution_calibration_path": {
+            "anyOf": [
+              {
+                "maxLength": 1024,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Execution Calibration Path"
+          },
+          "execution_cost_model": {
+            "anyOf": [
+              {
+                "pattern": "^(fixed|square_root)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Execution-cost model",
+            "title": "Execution Cost Model"
+          },
+          "execution_volatility_window": {
+            "anyOf": [
+              {
+                "maximum": 2000.0,
+                "minimum": 2.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Execution Volatility Window"
           },
           "fee_rate": {
             "anyOf": [
@@ -996,6 +1085,32 @@
             "description": "Force data download",
             "title": "Force Download"
           },
+          "impact_coefficient": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Impact Coefficient"
+          },
+          "impact_fallback_bps": {
+            "anyOf": [
+              {
+                "maximum": 10000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Impact Fallback Bps"
+          },
           "include_buy_hold_benchmark": {
             "anyOf": [
               {
@@ -1033,6 +1148,19 @@
             ],
             "description": "Initial capital",
             "title": "Initial Capital"
+          },
+          "max_impact_bps": {
+            "anyOf": [
+              {
+                "maximum": 10000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Impact Bps"
           },
           "max_layers": {
             "anyOf": [
@@ -1141,6 +1269,20 @@
             ],
             "description": "Negative sell slippage",
             "title": "Sell Slippage"
+          },
+          "spread_bps": {
+            "anyOf": [
+              {
+                "maximum": 10000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Quoted full spread",
+            "title": "Spread Bps"
           },
           "start_date": {
             "anyOf": [
@@ -1726,8 +1868,18 @@
       },
       "ExecutionEvent": {
         "properties": {
+          "base_slippage": {
+            "default": 0.0,
+            "title": "Base Slippage",
+            "type": "number"
+          },
           "event_type": {
             "title": "Event Type",
+            "type": "string"
+          },
+          "execution_cost_model": {
+            "default": "fixed",
+            "title": "Execution Cost Model",
             "type": "string"
           },
           "fees": {
@@ -1754,9 +1906,35 @@
             "title": "Filled Quantity",
             "type": "number"
           },
+          "half_spread": {
+            "default": 0.0,
+            "title": "Half Spread",
+            "type": "number"
+          },
+          "impact_fallback_used": {
+            "default": false,
+            "title": "Impact Fallback Used",
+            "type": "boolean"
+          },
+          "market_impact": {
+            "default": 0.0,
+            "title": "Market Impact",
+            "type": "number"
+          },
           "message": {
             "title": "Message",
             "type": "string"
+          },
+          "participation_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Participation Rate"
           },
           "requested_price": {
             "title": "Requested Price",
@@ -1779,6 +1957,17 @@
             "format": "date-time",
             "title": "Timestamp",
             "type": "string"
+          },
+          "volatility_used": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volatility Used"
           }
         },
         "required": [
@@ -1796,6 +1985,16 @@
       },
       "ExecutionSummary": {
         "properties": {
+          "base_slippage_cost_total": {
+            "default": 0.0,
+            "title": "Base Slippage Cost Total",
+            "type": "number"
+          },
+          "execution_cost_model": {
+            "default": "fixed",
+            "title": "Execution Cost Model",
+            "type": "string"
+          },
           "fill_count": {
             "default": 0,
             "title": "Fill Count",
@@ -1806,10 +2005,20 @@
             "title": "Filled Quantity Total",
             "type": "number"
           },
+          "impact_fallback_count": {
+            "default": 0,
+            "title": "Impact Fallback Count",
+            "type": "integer"
+          },
           "liquidity_constrained": {
             "default": false,
             "title": "Liquidity Constrained",
             "type": "boolean"
+          },
+          "market_impact_cost_total": {
+            "default": 0.0,
+            "title": "Market Impact Cost Total",
+            "type": "number"
           },
           "partial_fill_count": {
             "default": 0,
@@ -1834,6 +2043,11 @@
           "requested_quantity_total": {
             "default": 0.0,
             "title": "Requested Quantity Total",
+            "type": "number"
+          },
+          "spread_cost_total": {
+            "default": 0.0,
+            "title": "Spread Cost Total",
             "type": "number"
           }
         },

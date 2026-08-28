@@ -21,14 +21,36 @@ Last updated: `2026-08-28T00:00:00-03:00`
 
 ## Highest-Value Next Work
 
-1. Integrate authoritative point-in-time and survivorship-free market/corporate-action data.
-2. Add untouched holdout and forward/paper validation with explicit research-promotion gates.
+1. Expand the authoritative point-in-time pipeline beyond official B3 COTAHIST, especially
+   survivorship-free universes and point-in-time corporate actions.
+2. Implement sealed strategy holdouts and forward paper/broker reconciliation receipts; the
+   explicit promotion gate is now present and intentionally remains blocked without them.
 3. Profile the remaining Investments hotspots and large research jobs before further decomposition
    or execution-topology changes.
 4. Complete generated-client adoption for non-critical frontend calls and define a deliberate
    breaking-contract policy.
-5. Add authentication and deployment hardening only if a supported non-loopback mode becomes a
-   concrete product requirement.
+5. Package the authenticated TLS remote mode behind a reverse proxy only if multi-user deployment
+   becomes a supported product requirement.
+
+## Evidence And Execution Hardening (Delivered 2026-08-28)
+
+- Added independently auditable market-data manifests with checksum, identity, interval,
+  coverage, availability timestamps, revision/survivorship policies, and strict point-in-time or
+  authoritative point-in-time gates before a simulation starts.
+- Added a safe official B3 COTAHIST ZIP importer that preserves the source archive receipt and
+  marks raw-price/corporate-action limitations instead of claiming total-return authority.
+- Added interval-aware cache identities so one asset or timeframe cannot silently reuse another
+  cache, while preserving compatibility for legacy daily caches.
+- Added fixed and square-root execution-cost models with spread, trailing volatility, volume
+  participation, impact caps, detailed cost decomposition, and conservative fallbacks.
+- Added observed-fill calibration with chronological 80/20 holdout and mandatory improvement over
+  a fixed-cost baseline before a profile can be applied.
+- Added a versioned research-readiness report. It classifies exploratory, controlled, and
+  calibrated backtests but never promotes a run to execution-grade without sealed strategy
+  holdout and paper/live reconciliation receipts.
+- Added opt-in non-loopback serving with HTTPS, HTTP Basic authentication, strict host/origin
+  checks, bounded authentication failures, and browser security headers. Loopback remains the
+  default.
 
 ## Implemented In The 2026-08-27 SOTA Slice
 

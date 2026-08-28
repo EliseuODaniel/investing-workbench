@@ -2056,10 +2056,24 @@ export interface components {
              */
             config_path?: string | null;
             /**
+             * Data Assurance Requirement
+             * @description Minimum independently auditable data-assurance level
+             */
+            data_assurance_requirement?: string | null;
+            /**
+             * Data Interval
+             * @description Source bar interval
+             */
+            data_interval?: string | null;
+            /** Data Manifest Path */
+            data_manifest_path?: string | null;
+            /**
              * Data Source
              * @description Logical data source name
              */
             data_source?: string | null;
+            /** Default Daily Volatility */
+            default_daily_volatility?: number | null;
             /**
              * Drop Step
              * @description Price drop step
@@ -2067,6 +2081,15 @@ export interface components {
             drop_step?: number | null;
             /** End Date */
             end_date?: string | null;
+            /** Execution Calibration Path */
+            execution_calibration_path?: string | null;
+            /**
+             * Execution Cost Model
+             * @description Execution-cost model
+             */
+            execution_cost_model?: string | null;
+            /** Execution Volatility Window */
+            execution_volatility_window?: number | null;
             /**
              * Fee Rate
              * @description Percentage trade fee
@@ -2083,6 +2106,10 @@ export interface components {
              * @default false
              */
             force_download?: boolean | null;
+            /** Impact Coefficient */
+            impact_coefficient?: number | null;
+            /** Impact Fallback Bps */
+            impact_fallback_bps?: number | null;
             /**
              * Include Buy Hold Benchmark
              * @description Include buy and hold
@@ -2099,6 +2126,8 @@ export interface components {
              * @description Initial capital
              */
             initial_capital?: number | null;
+            /** Max Impact Bps */
+            max_impact_bps?: number | null;
             /**
              * Max Layers
              * @description Maximum number of layers
@@ -2139,6 +2168,11 @@ export interface components {
              * @description Negative sell slippage
              */
             sell_slippage?: number | null;
+            /**
+             * Spread Bps
+             * @description Quoted full spread
+             */
+            spread_bps?: number | null;
             /** Start Date */
             start_date?: string | null;
             /**
@@ -2385,8 +2419,18 @@ export interface components {
         };
         /** ExecutionEvent */
         ExecutionEvent: {
+            /**
+             * Base Slippage
+             * @default 0
+             */
+            base_slippage?: number;
             /** Event Type */
             event_type: string;
+            /**
+             * Execution Cost Model
+             * @default fixed
+             */
+            execution_cost_model?: string;
             /**
              * Fees
              * @default 0
@@ -2398,8 +2442,25 @@ export interface components {
             fill_ratio: number;
             /** Filled Quantity */
             filled_quantity: number;
+            /**
+             * Half Spread
+             * @default 0
+             */
+            half_spread?: number;
+            /**
+             * Impact Fallback Used
+             * @default false
+             */
+            impact_fallback_used?: boolean;
+            /**
+             * Market Impact
+             * @default 0
+             */
+            market_impact?: number;
             /** Message */
             message: string;
+            /** Participation Rate */
+            participation_rate?: number | null;
             /** Requested Price */
             requested_price: number;
             /** Requested Quantity */
@@ -2416,9 +2477,21 @@ export interface components {
              * Format: date-time
              */
             timestamp: string;
+            /** Volatility Used */
+            volatility_used?: number | null;
         };
         /** ExecutionSummary */
         ExecutionSummary: {
+            /**
+             * Base Slippage Cost Total
+             * @default 0
+             */
+            base_slippage_cost_total?: number;
+            /**
+             * Execution Cost Model
+             * @default fixed
+             */
+            execution_cost_model?: string;
             /**
              * Fill Count
              * @default 0
@@ -2430,10 +2503,20 @@ export interface components {
              */
             filled_quantity_total?: number;
             /**
+             * Impact Fallback Count
+             * @default 0
+             */
+            impact_fallback_count?: number;
+            /**
              * Liquidity Constrained
              * @default false
              */
             liquidity_constrained?: boolean;
+            /**
+             * Market Impact Cost Total
+             * @default 0
+             */
+            market_impact_cost_total?: number;
             /**
              * Partial Fill Count
              * @default 0
@@ -2459,6 +2542,11 @@ export interface components {
              * @default 0
              */
             requested_quantity_total?: number;
+            /**
+             * Spread Cost Total
+             * @default 0
+             */
+            spread_cost_total?: number;
         };
         /** HTTPValidationError */
         HTTPValidationError: {

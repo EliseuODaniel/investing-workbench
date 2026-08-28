@@ -24,6 +24,7 @@ class BacktestConfig:
     start_date: str = "2020-01-01"
     end_date: str = None  # None means today
     data_source: str = "BTC-BRL"
+    data_interval: str = "1d"
     cache_path: str = "data/btc_brl.parquet"
     output_dir: str = "reports"
     apply_cash_yield: bool = False
@@ -36,12 +37,22 @@ class BacktestConfig:
     fixed_fee: float = 0.0
     buy_slippage: float = 0.0
     sell_slippage: float = 0.0
+    execution_cost_model: str = "fixed"
+    spread_bps: float = 0.0
+    impact_coefficient: float = 0.5
+    impact_fallback_bps: float = 10.0
+    max_impact_bps: float = 500.0
+    default_daily_volatility: float = 0.02
+    execution_volatility_window: int = 20
+    execution_calibration_path: str | None = None
     max_volume_participation: float | None = None
     allow_partial_fills: bool = True
     min_fill_quantity: float = 0.0
     benchmarks: List[BenchmarkConfig] = None
     include_selic_benchmark: bool = False
     include_buy_hold_benchmark: bool = True
+    data_manifest_path: str | None = None
+    data_assurance_requirement: str = "best_available"
 
 
 @dataclass
@@ -125,6 +136,7 @@ class AppConfig:
                 "start_date": self.backtest.start_date,
                 "end_date": self.backtest.end_date,
                 "data_source": self.backtest.data_source,
+                "data_interval": self.backtest.data_interval,
                 "cache_path": self.backtest.cache_path,
                 "output_dir": self.backtest.output_dir,
                 "apply_cash_yield": self.backtest.apply_cash_yield,
@@ -137,6 +149,14 @@ class AppConfig:
                 "fixed_fee": self.backtest.fixed_fee,
                 "buy_slippage": self.backtest.buy_slippage,
                 "sell_slippage": self.backtest.sell_slippage,
+                "execution_cost_model": self.backtest.execution_cost_model,
+                "spread_bps": self.backtest.spread_bps,
+                "impact_coefficient": self.backtest.impact_coefficient,
+                "impact_fallback_bps": self.backtest.impact_fallback_bps,
+                "max_impact_bps": self.backtest.max_impact_bps,
+                "default_daily_volatility": self.backtest.default_daily_volatility,
+                "execution_volatility_window": self.backtest.execution_volatility_window,
+                "execution_calibration_path": self.backtest.execution_calibration_path,
                 "max_volume_participation": self.backtest.max_volume_participation,
                 "allow_partial_fills": self.backtest.allow_partial_fills,
                 "min_fill_quantity": self.backtest.min_fill_quantity,
@@ -150,6 +170,8 @@ class AppConfig:
                 ],
                 "include_selic_benchmark": self.backtest.include_selic_benchmark,
                 "include_buy_hold_benchmark": self.backtest.include_buy_hold_benchmark,
+                "data_manifest_path": self.backtest.data_manifest_path,
+                "data_assurance_requirement": self.backtest.data_assurance_requirement,
             },
             "strategies": [
                 {

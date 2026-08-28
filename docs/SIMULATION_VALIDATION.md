@@ -19,8 +19,11 @@ New persisted backtests use methodology version `causal-execution-v2` and execut
   strategy accepts only one conservative event. It never assumes a favorable round trip.
 - Scheduled contributions and unconditional initial allocations execute at the candle open.
 - Fees, fixed costs, slippage, liquidity caps, partial fills, and rejected orders are applied by
-  the central engine. A legacy strategy slippage parameter is ignored when central slippage is
-  already configured, preventing double charging.
+  the central engine. The default `fixed` cost model preserves earlier behavior. The optional
+  `square_root` model adds half-spread and adverse impact proportional to trailing volatility and
+  the square root of bar-volume participation, with explicit fallback and impact caps. A legacy
+  strategy slippage parameter is ignored when central slippage is already configured, preventing
+  double charging.
 - The buy-and-hold reference is a total-return portfolio built with the same portfolio ledger as
   the strategies. It invests all initial capital at the first close, adjusts quantity on stock
   splits, credits cash dividends on the ex-date, and reports cash and marked-to-market equity
@@ -33,6 +36,26 @@ The production BTC presets use a research execution profile of 0.10% proportiona
 slippage on each side. These are explicit assumptions, not a universal estimate for every broker,
 asset, order size, or market regime. A run warns when both costs are zero or when no volume
 participation cap is configured.
+
+An observed-fill calibration profile may replace those assumptions. Calibration sorts fills by
+timestamp, fits only the first 80%, evaluates the final 20% without refitting, and is rejected
+unless it improves mean absolute cost error over a fixed-cost baseline. The profile records the
+exact source-fill checksum. This validates a bar-level sensitivity model for the supplied broker,
+asset, size, and period; it does not reconstruct an order book or guarantee future costs.
+
+## Market-data assurance
+
+Every strict run can require `point_in_time` or `authoritative_point_in_time`. A sidecar manifest
+must match the exact dataset checksum, asset, bar interval, coverage, revision policy,
+survivorship policy, and observation-availability timestamps. An authoritative receipt must also
+reference the original official archive or an identified licensed-vendor delivery whose checksum
+still verifies. Failure occurs before strategy execution.
+
+`iwb datasets import-cotahist` imports one ticker from an original B3 COTAHIST ZIP without
+extracting it, persists exact OHLCV observations plus availability evidence, and writes an
+authoritative manifest. COTAHIST prices are raw: without point-in-time corporate-action events,
+the importer explicitly records that the data alone is insufficient for complete economic
+returns.
 
 ## Robustness workflows
 
@@ -79,6 +102,20 @@ Pairs runs persist one snapshot and fingerprint per ticker. Bundles are atomical
 an `integrity.json` SHA-256 receipt makes later mutation detectable. This protects reproducibility,
 but does not certify the upstream vendor's historical corrections as economically correct.
 
+The market-data cache identity includes source and interval. A cache created for a different
+ticker or timeframe is rejected instead of being silently reused. Metadata-less legacy caches are
+accepted only for daily compatibility and remain unverified unless a manifest is supplied.
+
+## Research-promotion gate
+
+Every new run persists `iwb.research-readiness.v1`. The report distinguishes `exploratory`,
+`controlled_backtest`, and `calibrated_backtest` evidence using point-in-time data, bounded
+liquidity, complete-return/corporate-action evidence, variable execution costs, and observed-fill
+calibration. `promotion_allowed` and
+`execution_grade` remain false until an independently sealed strategy holdout and forward
+paper/live reconciliation receipt exist. The UI shows the compact level; detailed blockers stay
+behind a tooltip and in the persisted artifact.
+
 ## Artifact compatibility
 
 Persisted runs without the current methodology version are reported as `legacy_unverified`. They
@@ -88,7 +125,9 @@ methodology version and execution policy so a result can be audited later.
 ## What is validated
 
 Automated tests cover deterministic breakout timing, gap-aware limit fills, ambiguous-candle
-handling, cost/slippage application, split-adjusted strategy state, dividend/split total-return
+handling, fixed and square-root cost application, fill-calibration holdout, strict temporal-data
+receipts, B3 COTAHIST import, cross-interval cache rejection, split-adjusted strategy state,
+dividend/split total-return
 benchmarks, walk-forward cost parity, moving-block resampling, risk metrics, optimization
 trial-ledger/DSR/PBO diagnostics, run persistence/integrity, and legacy invalidation. The normal
 delivery gates are:
@@ -103,16 +142,17 @@ cd frontend && npm run lint && npm test -- --run && npm run build
 
 ## Residual limits
 
-- Historical listed-asset data is not an exchange-authoritative point-in-time tape for every
-  instrument. Data quality and survivorship depend on the selected dataset.
-- Daily OHLCV bars do not reveal intrabar event order, queue position, spread path, or market
-  impact. Conservative rules reduce optimism but cannot reconstruct them.
-- Default liquidity is unbounded unless `max_volume_participation` is configured.
-- Cost presets have not been calibrated against the user's broker statements or live fills.
+- The authoritative importer currently covers original B3 COTAHIST quotations, not a complete
+  point-in-time corporate-action tape or survivorship-free universe for every instrument.
+- OHLCV bars at any interval do not reveal event order inside a bar, queue position, spread path,
+  hidden liquidity, or full order-book impact. The square-root model is sensitivity analysis.
+- Default liquidity remains unbounded unless `max_volume_participation` is configured; the
+  readiness report flags this explicitly.
+- Cost presets are assumptions unless the run references an observed-fill calibration receipt.
 - Tax and product rules are intentionally partial and didactic; they require current legal and
   product validation before a real decision.
-- No independent live paper-trading reconciliation has been completed. Results are therefore
-  research-grade, not execution-grade or decision-grade.
+- No independent sealed strategy holdout or live paper-trading reconciliation receipt has been
+  completed. The promotion gate therefore keeps results non-execution-grade and non-decision-grade.
 
 Use sensitivity analysis across costs, dates, universes, and parameters. Treat a result as useful
 only when its conclusion survives those changes and remains credible out of sample.

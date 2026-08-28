@@ -231,11 +231,12 @@ The main product direction has shifted from “backtest a strategy” to:
 The cross-cutting reliability plan in `PLANS.md` is implemented. The next work should be
 evidence-led rather than another broad refactor:
 
-1. authoritative point-in-time and survivorship-free data
-2. untouched holdout and forward/paper validation
+1. expand the official B3 COTAHIST receipts to survivorship-free universes and point-in-time
+   corporate actions
+2. supply the new promotion gate with sealed strategy holdouts and forward paper/broker receipts
 3. measured decomposition of the remaining Investments hotspots
 4. full generated-client adoption outside the critical job workflows
-5. authentication only if a supported remote deployment mode is introduced
+5. multi-user authorization/reverse-proxy packaging only if remote deployment becomes supported
 
 ## Exact Resume Point
 
@@ -280,24 +281,28 @@ The current product architecture already supports comparison, but the next valua
 
 ## Recommended Next Backlog
 
-1. Integrate authoritative point-in-time data with survivorship and revision policy.
-2. Add untouched holdout, forward/paper replay, and research promotion gates.
+1. Expand authoritative point-in-time data beyond COTAHIST quotations to survivorship-free
+   universes and point-in-time corporate actions.
+2. Add sealed strategy holdout and forward/paper replay receipts to the existing promotion gate.
 3. Profile the remaining frontend/backend hotspots before extracting the next cohesive modules.
 4. Complete generated API-client adoption and define an intentional breaking-change policy.
-5. Add authentication, authorization and deployment hardening only with a supported remote mode.
-6. Add execution-grade intraday/market-impact models only when higher-resolution evidence exists.
+5. Add multi-user authorization and reverse-proxy packaging only with a supported remote mode;
+   the built-in opt-in server already enforces TLS, exact hosts and Basic authentication.
+6. Add order-book execution models only when higher-resolution evidence exists; current intraday
+   bars and square-root costs remain sensitivity analysis.
 
 ## Validation Snapshot
 
-Final reliability-cycle validation on `2026-08-28`:
+Latest evidence/execution-hardening validation on `2026-08-28`:
 
-- `uv run pytest -q`: 358 passed; one upstream TestClient deprecation warning
+- `uv run pytest -q`: 387 passed; one upstream TestClient deprecation warning
 - Ruff, Black and mypy passed over the canonical backend scopes
 - committed OpenAPI and generated TypeScript contracts passed drift verification (76 paths)
 - complete frontend validation and production build passed (2,420 transformed modules)
 - 12 desktop/mobile Playwright journeys, deep links and WCAG A/AA audits passed
 - `npm audit --audit-level=high` and `pip-audit` reported no known dependency vulnerabilities
-- single-process smoke checks passed for `/`, an SPA deep link and `/api/system/status`
+- single-process smoke checks passed for an SPA deep link and `/api/system/status`; the opt-in
+  HTTPS mode separately proved unauthenticated `401`, authenticated `200`, HSTS and `no-store`
 
 The latest fixed-income cycle passed with:
 

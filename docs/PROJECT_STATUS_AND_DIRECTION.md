@@ -99,17 +99,16 @@ This means the next improvements should prioritize:
 
 ## Recommended Near-Term Sequence
 
-1. Acquire or integrate survivorship-free, point-in-time market and corporate-action data;
-   the current evidence is reproducible, but reproducibility cannot improve the authority of
-   the upstream source.
-2. Add untouched holdout and forward/paper validation workflows around the new DSR/PBO
-   diagnostics. These diagnostics identify selection risk; they do not certify a strategy.
+1. Expand the new authoritative B3 COTAHIST receipt pipeline to survivorship-free universes and
+   point-in-time corporate actions. Exact source authority still depends on the selected dataset.
+2. Supply the new explicit promotion gate with independently sealed strategy holdouts and
+   forward paper/broker reconciliation receipts.
 3. Continue incremental decomposition of the Investments frontend and backend hotspots,
    moving one cohesive behavior at a time behind explicit application contracts.
 4. Migrate remaining hand-written, non-critical frontend calls onto the generated API
    client and introduce deliberate contract-version negotiation before a breaking API.
-5. Add authentication and a reverse-proxy deployment profile only if the product is moved
-   beyond its current single-user, loopback-first trust boundary.
+5. Add a reverse-proxy deployment profile and multi-user authorization only if the product moves
+   beyond its current single-user boundary; authenticated TLS remote access is now available.
 6. Benchmark large datasets and searches, then introduce a bounded process pool or durable
    external queue only where measurements show the current threaded local runtime is
    insufficient.
@@ -123,10 +122,11 @@ This means the next improvements should prioritize:
 - Over-ranking: a historical winner should not be framed as an automatic current recommendation.
 - File-size drift: the current investment frontend and backend service are already beyond their ideal size.
 - Documentation drift: several older docs still describe the repository as a crypto/martingale-first research system.
-- False certainty: exact snapshots and stronger diagnostics improve auditability, but daily-bar
-  simulations still do not model order-book impact, survivorship bias, or future performance.
-- Remote exposure: the built-in server is designed for loopback use and intentionally has no
-  user authentication; remote use requires explicit opt-in and an external security boundary.
+- False certainty: exact snapshots and stronger diagnostics improve auditability, but bar
+  simulations still do not reconstruct an order book or future performance; the readiness gate
+  makes that boundary machine-readable.
+- Remote exposure: the built-in server remains loopback-first. Its opt-in remote mode requires
+  TLS, exact hosts and authentication, but it is not a multi-user authorization platform.
 
 ## What Not To Do Next
 

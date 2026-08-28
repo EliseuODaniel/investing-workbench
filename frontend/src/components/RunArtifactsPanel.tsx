@@ -28,6 +28,36 @@ export default function RunArtifactsPanel({
 
   const integrity = dataProfile?.artifact_integrity;
   const integrityOk = integrity?.status === 'verified';
+  const assurance = dataProfile?.assurance;
+  const assuranceVerified = assurance?.status === 'passed' && assurance.requirement_met;
+  const assuranceLabel =
+    assurance?.observed_level === 'authoritative_point_in_time'
+      ? 'PIT com recibo'
+      : assurance?.observed_level === 'point_in_time'
+        ? 'Point-in-time'
+        : assurance?.observed_level === 'vendor_current'
+          ? 'Histórico atual'
+          : 'Não verificada';
+  const executionModel = configSnapshot?.backtest.execution_cost_model ?? 'fixed';
+  const readiness = dataProfile?.research_readiness;
+  const readinessLabel =
+    readiness?.level === 'calibrated_backtest'
+      ? 'Calibrada'
+      : readiness?.level === 'controlled_backtest'
+        ? 'Controlada'
+        : 'Exploratória';
+  const readinessBlockers = readiness?.blocking_checks.map((check) => {
+    const labels: Record<string, string> = {
+      point_in_time_data: 'dados históricos verificáveis',
+      complete_return_data: 'proventos e desdobramentos históricos',
+      bounded_liquidity: 'limite de volume',
+      variable_execution_costs: 'custos variáveis',
+      observed_fill_calibration: 'calibração com ordens observadas',
+      untouched_strategy_holdout: 'período de teste intocado',
+      live_or_paper_reconciliation: 'validação futura em conta simulada ou real',
+    };
+    return labels[check] ?? check;
+  });
 
   return (
     <div className="card">
@@ -102,6 +132,66 @@ export default function RunArtifactsPanel({
                     </div>
                   </DefinitionTooltip>
                 ) : null}
+                {assurance ? (
+                  <DefinitionTooltip
+                    label={
+                      assuranceVerified
+                        ? `Checksum, cobertura e políticas temporais passaram. ${
+                            assurance.limitations[0]
+                              ? `Limite: ${assurance.limitations[0]}`
+                              : 'Nenhuma limitação adicional foi registrada.'
+                          }`
+                        : assurance.limitations[0] ??
+                          'A base não possui evidência temporal suficiente para certificação.'
+                    }
+                  >
+                    <div
+                      className={`rounded-lg p-2 ${
+                        assuranceVerified
+                          ? 'bg-emerald-50 dark:bg-emerald-950'
+                          : 'bg-amber-50 dark:bg-amber-950'
+                      }`}
+                      tabIndex={0}
+                    >
+                      <div className="flex items-center gap-1 text-gray-500 dark:text-gray-400">
+                        {assuranceVerified ? (
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                        ) : (
+                          <ShieldAlert className="h-3.5 w-3.5" />
+                        )}{' '}
+                        Dados
+                      </div>
+                      <div className="font-medium text-gray-900 dark:text-gray-100">
+                        {assuranceLabel}
+                      </div>
+                    </div>
+                  </DefinitionTooltip>
+                ) : null}
+                {readiness ? (
+                  <DefinitionTooltip
+                    label={
+                      readiness.promotion_allowed
+                        ? 'Todos os gates de promoção configurados foram atendidos.'
+                        : `Ainda não representa execução real. Falta: ${readinessBlockers?.join(', ')}.`
+                    }
+                  >
+                    <div
+                      className={`rounded-lg p-2 ${
+                        readiness.level === 'exploratory'
+                          ? 'bg-amber-50 dark:bg-amber-950'
+                          : 'bg-sky-50 dark:bg-sky-950'
+                      }`}
+                      tabIndex={0}
+                    >
+                      <div className="flex items-center gap-1 text-gray-500 dark:text-gray-400">
+                        <ShieldAlert className="h-3.5 w-3.5" /> Evidência
+                      </div>
+                      <div className="font-medium text-gray-900 dark:text-gray-100">
+                        {readinessLabel}
+                      </div>
+                    </div>
+                  </DefinitionTooltip>
+                ) : null}
                 <div>
                   <div className="text-gray-500 dark:text-gray-400">Linhas</div>
                   <div className="font-medium text-gray-900 dark:text-gray-100">
@@ -149,6 +239,20 @@ export default function RunArtifactsPanel({
                     {configSnapshot.strategies.length}
                   </div>
                 </div>
+                <DefinitionTooltip
+                  label={
+                    executionModel === 'square_root'
+                      ? 'Custos variam com spread, volatilidade e participação no volume. É uma sensibilidade diária calibrável.'
+                      : 'Custos usam taxas e slippage fixos configurados para cada lado.'
+                  }
+                >
+                  <div className="rounded-lg bg-gray-50 p-2 dark:bg-gray-800" tabIndex={0}>
+                    <div className="text-gray-500 dark:text-gray-400">Execução</div>
+                    <div className="font-medium text-gray-900 dark:text-gray-100">
+                      {executionModel === 'square_root' ? 'Impacto por volume' : 'Custos fixos'}
+                    </div>
+                  </div>
+                </DefinitionTooltip>
               </div>
               <div className="mt-3 flex flex-wrap gap-1">
                 {configSnapshot.strategies.map((strategy) => (

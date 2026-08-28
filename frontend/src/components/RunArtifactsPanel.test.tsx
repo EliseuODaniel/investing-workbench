@@ -17,6 +17,24 @@ describe('RunArtifactsPanel', () => {
           start_timestamp: '2025-08-28T00:00:00Z',
           end_timestamp: '2026-08-28T00:00:00Z',
           data_fingerprint: 'sha256:example',
+          assurance: {
+            status: 'passed',
+            requirement: 'authoritative_point_in_time',
+            observed_level: 'authoritative_point_in_time',
+            requirement_met: true,
+            manifest_path: 'data/PETR4.parquet.manifest.json',
+            checks: [],
+            limitations: [],
+          },
+          research_readiness: {
+            schema_version: 'iwb.research-readiness.v1',
+            level: 'controlled_backtest',
+            promotion_allowed: false,
+            execution_grade: false,
+            checks: [],
+            blocking_checks: ['observed_fill_calibration', 'live_or_paper_reconciliation'],
+            next_required_actions: [],
+          },
           calendar: {
             name: 'BVMF',
             expected_session_count: 251,
@@ -38,6 +56,8 @@ describe('RunArtifactsPanel', () => {
 
     expect(screen.getByText('Íntegra')).toBeInTheDocument();
     expect(screen.getByText('BVMF · 99,6%')).toBeInTheDocument();
+    expect(screen.getByText('PIT com recibo')).toBeInTheDocument();
+    expect(screen.getByText('Controlada')).toBeInTheDocument();
     expect(screen.getByText('Detalhes técnicos')).toBeInTheDocument();
     expect(screen.queryByText('sha256:example')).not.toBeInTheDocument();
   });

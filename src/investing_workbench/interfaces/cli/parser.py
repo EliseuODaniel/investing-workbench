@@ -171,7 +171,13 @@ def _add_core_commands(subparsers: _ParserRegistry) -> None:
     serve_parser.add_argument(
         "--allow-remote",
         action="store_true",
-        help="Permit a non-loopback bind; also requires explicit API host configuration",
+        help="Permit authenticated HTTPS access from non-loopback clients",
+    )
+    serve_parser.add_argument(
+        "--tls-certfile", default=None, help="PEM certificate required by remote mode"
+    )
+    serve_parser.add_argument(
+        "--tls-keyfile", default=None, help="PEM private key required by remote mode"
     )
     serve_parser.add_argument(
         "--open", action="store_true", help="Open the local URL in the default browser"
@@ -381,6 +387,44 @@ def _add_dataset_commands(
         default=None,
         help="Optional cap on due datasets to display or refresh",
     )
+
+    datasets_audit_parser = subparsers.add_parser(
+        "datasets-audit",
+        help="Audit point-in-time, survivorship, source, coverage, and checksum evidence",
+    )
+    datasets_audit_parser.add_argument("--data-path", required=True, help="CSV or Parquet path")
+    datasets_audit_parser.add_argument(
+        "--manifest-path", default=None, help="Evidence manifest; defaults beside the dataset"
+    )
+    datasets_audit_parser.add_argument(
+        "--require",
+        choices=("best_available", "point_in_time", "authoritative_point_in_time"),
+        default="best_available",
+        help="Minimum accepted assurance level",
+    )
+    datasets_audit_parser.add_argument(
+        "--interval", default=None, help="Optional expected source bar interval"
+    )
+    datasets_audit_parser.add_argument(
+        "--asset", default=None, help="Optional expected ticker or series identity"
+    )
+
+    datasets_manifest_parser = subparsers.add_parser(
+        "datasets-manifest-template",
+        help="Create an explicitly unverified temporal evidence manifest template",
+    )
+    datasets_manifest_parser.add_argument("--data-path", required=True, help="CSV or Parquet path")
+    datasets_manifest_parser.add_argument("--output-path", default=None)
+    datasets_manifest_parser.add_argument("--overwrite", action="store_true")
+
+    datasets_cotahist_parser = subparsers.add_parser(
+        "datasets-import-cotahist",
+        help="Import one ticker from an original official B3 COTAHIST ZIP",
+    )
+    datasets_cotahist_parser.add_argument("--archive-path", required=True)
+    datasets_cotahist_parser.add_argument("--ticker", required=True)
+    datasets_cotahist_parser.add_argument("--output-path", default=None)
+    datasets_cotahist_parser.add_argument("--overwrite", action="store_true")
 
 
 def _add_run_commands(subparsers: _ParserRegistry) -> None:
@@ -602,6 +646,21 @@ def _add_investment_profile_args(parser: argparse.ArgumentParser) -> None:
 
 
 def _add_research_commands(subparsers: _ParserRegistry) -> None:
+    execution_calibrate_parser = subparsers.add_parser(
+        "execution-calibrate",
+        help="Fit and holdout-test a square-root cost profile from observed fills",
+    )
+    execution_calibrate_parser.add_argument(
+        "--fills-path", required=True, help="CSV or Parquet observed-fill dataset"
+    )
+    execution_calibrate_parser.add_argument(
+        "--output", default=None, help="Optional JSON calibration profile path"
+    )
+    execution_calibrate_parser.add_argument(
+        "--minimum-samples", type=int, default=30, help="Minimum valid fill observations"
+    )
+    execution_calibrate_parser.add_argument("--overwrite", action="store_true")
+
     experiments_list_parser = subparsers.add_parser(
         "experiments-list",
         help="List normalized experiment records across runs and research jobs",

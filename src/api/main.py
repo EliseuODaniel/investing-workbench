@@ -10,6 +10,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from ..investing_workbench.infrastructure.logging import configure_logging
 from ..investing_workbench.interfaces.api import services as api_services
 from ..investing_workbench.interfaces.api.middleware import ApiGuardMiddleware
+from ..investing_workbench.interfaces.api.remote_access import RemoteAccessMiddleware
 from ..investing_workbench.interfaces.api.routers.allocations import router as allocations_router
 from ..investing_workbench.interfaces.api.routers.datasets import router as datasets_router
 from ..investing_workbench.interfaces.api.routers.investments import router as investments_router
@@ -70,6 +71,7 @@ app.add_middleware(
     max_body_bytes=int(os.getenv("IWB_MAX_REQUEST_BODY_BYTES", str(2 * 1024 * 1024))),
     max_expensive_requests=int(os.getenv("IWB_MAX_EXPENSIVE_REQUESTS", "2")),
 )
+app.add_middleware(RemoteAccessMiddleware)
 
 for router in (
     system_router,

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import inspect
+import json
 import re
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -82,7 +83,9 @@ def _normalize_required_columns(df: pd.DataFrame) -> pd.DataFrame:
     for column in required_columns + ["Adj Close", "Dividends", "Stock Splits", "Volume"]:
         df[column] = pd.to_numeric(df[column], errors="coerce")
 
-    return df[required_columns + ["Adj Close", "Dividends", "Stock Splits"]]
+    normalized_columns = required_columns + ["Adj Close", "Dividends", "Stock Splits"]
+    evidence_columns = [column for column in df.columns if column not in normalized_columns]
+    return df[normalized_columns + evidence_columns]
 
 
 def _resolve_end_date(end: Optional[str]) -> str:
@@ -92,9 +95,51 @@ def _resolve_end_date(end: Optional[str]) -> str:
     return end
 
 
-def _load_cached_data(path: Path, start: str, end: str) -> Optional[pd.DataFrame]:
+def _cache_metadata_path(path: Path) -> Path:
+    return path.with_suffix(f"{path.suffix}.metadata.json")
+
+
+def _cache_matches_request(path: Path, *, data_source: str, interval: str) -> bool:
+    metadata_path = _cache_metadata_path(path)
+    if not metadata_path.exists():
+        return interval == "1d"
+    try:
+        metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return False
+    return metadata.get("data_source") == data_source and metadata.get("interval") == interval
+
+
+def _write_cache_metadata(path: Path, *, data_source: str, interval: str) -> None:
+    metadata_path = _cache_metadata_path(path)
+    temporary = metadata_path.with_suffix(f"{metadata_path.suffix}.tmp")
+    temporary.write_text(
+        json.dumps(
+            {
+                "schema_version": "iwb.market-cache.v1",
+                "data_source": data_source,
+                "interval": interval,
+            },
+            indent=2,
+            sort_keys=True,
+        ),
+        encoding="utf-8",
+    )
+    temporary.replace(metadata_path)
+
+
+def _load_cached_data(
+    path: Path,
+    start: str,
+    end: str,
+    *,
+    data_source: str = "BTC-BRL",
+    interval: str = "1d",
+) -> Optional[pd.DataFrame]:
     """Load cached data if it fully covers the requested period."""
-    if not path.exists():
+    if not path.exists() or not _cache_matches_request(
+        path, data_source=data_source, interval=interval
+    ):
         return None
 
     try:
@@ -113,9 +158,13 @@ def _load_cached_data(path: Path, start: str, end: str) -> Optional[pd.DataFrame
     return None
 
 
-def _load_cached_data_any(path: Path) -> Optional[pd.DataFrame]:
+def _load_cached_data_any(
+    path: Path, *, data_source: str = "BTC-BRL", interval: str = "1d"
+) -> Optional[pd.DataFrame]:
     """Load one cache file without enforcing full date coverage."""
-    if not path.exists():
+    if not path.exists() or not _cache_matches_request(
+        path, data_source=data_source, interval=interval
+    ):
         return None
     try:
         cached = pd.read_parquet(path)
@@ -238,7 +287,13 @@ def _build_btc_brl_synthetic(
     synthetic_cache.parent.mkdir(parents=True, exist_ok=True)
 
     if not force_download:
-        cached = _load_cached_data(synthetic_cache, start, requested_end)
+        cached = _load_cached_data(
+            synthetic_cache,
+            start,
+            requested_end,
+            data_source="BTC-BRL-SYNTH",
+            interval=interval,
+        )
         if cached is not None and not cached.empty:
             print(f"Using cached synthetic BTC-BRL data from {synthetic_cache}")
             return cached, ["cached synthetic BTC-BRL"], None
@@ -273,6 +328,7 @@ def _build_btc_brl_synthetic(
     synthetic["Stock Splits"] = 0.0
     synthetic = _normalize_required_columns(synthetic)
     synthetic.to_parquet(synthetic_cache)
+    _write_cache_metadata(synthetic_cache, data_source="BTC-BRL-SYNTH", interval=interval)
     print(
         "Built synthetic BTC-BRL data from BTC-USD and FX fallback "
         f"and cached it to {synthetic_cache}"
@@ -308,9 +364,15 @@ def get_data(
     if cache_path is not None:
         cache_file = Path(cache_path)
         cache_file.parent.mkdir(parents=True, exist_ok=True)
-        partial_cached = _load_cached_data_any(cache_file)
+        partial_cached = _load_cached_data_any(cache_file, data_source=source, interval=interval)
         if not force_download:
-            cached = _load_cached_data(cache_file, start, requested_end)
+            cached = _load_cached_data(
+                cache_file,
+                start,
+                requested_end,
+                data_source=source,
+                interval=interval,
+            )
             if cached is not None and not cached.empty:
                 print(f"Using cached data from {cache_path}")
                 return cached
@@ -381,6 +443,7 @@ def get_data(
     if cache_path is not None:
         cache_file = Path(cache_path)
         downloaded.to_parquet(cache_file)
+        _write_cache_metadata(cache_file, data_source=source, interval=interval)
         print(f"Data cached to {cache_path}")
 
     return downloaded.loc[start_dt:end_dt]

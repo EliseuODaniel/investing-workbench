@@ -99,7 +99,6 @@ class ApiGuardMiddleware:
         self.app = app
         self.max_body_bytes = max_body_bytes
         self.expensive_capacity = asyncio.Semaphore(max(1, max_expensive_requests))
-        self.allow_remote = os.getenv("IWB_ALLOW_REMOTE", "false").lower() == "true"
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
@@ -133,7 +132,8 @@ class ApiGuardMiddleware:
             await send(message)
 
         try:
-            if not self.allow_remote and not self._is_local_client(scope):
+            allow_remote = os.getenv("IWB_ALLOW_REMOTE", "false").lower() == "true"
+            if not allow_remote and not self._is_local_client(scope):
                 status = 403
                 await self._json_response(observable_send, 403, "Remote access is disabled")
                 return

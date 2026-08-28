@@ -200,6 +200,21 @@ class RunResponseSerializer:
                     ),
                     fees=float(event.get("fees", 0.0)),
                     slippage=float(event.get("slippage", 0.0)),
+                    base_slippage=float(event.get("base_slippage", 0.0)),
+                    half_spread=float(event.get("half_spread", 0.0)),
+                    market_impact=float(event.get("market_impact", 0.0)),
+                    participation_rate=(
+                        float(event["participation_rate"])
+                        if event.get("participation_rate") is not None
+                        else None
+                    ),
+                    volatility_used=(
+                        float(event["volatility_used"])
+                        if event.get("volatility_used") is not None
+                        else None
+                    ),
+                    impact_fallback_used=bool(event.get("impact_fallback_used", False)),
+                    execution_cost_model=str(event.get("execution_cost_model", "fixed")),
                     message=str(event["message"]),
                 )
             )
@@ -216,6 +231,11 @@ class RunResponseSerializer:
             liquidity_constrained=bool(payload.get("liquidity_constrained", False)),
             requested_quantity_total=float(payload.get("requested_quantity_total", 0.0)),
             filled_quantity_total=float(payload.get("filled_quantity_total", 0.0)),
+            execution_cost_model=str(payload.get("execution_cost_model", "fixed")),
+            base_slippage_cost_total=float(payload.get("base_slippage_cost_total", 0.0)),
+            spread_cost_total=float(payload.get("spread_cost_total", 0.0)),
+            market_impact_cost_total=float(payload.get("market_impact_cost_total", 0.0)),
+            impact_fallback_count=int(payload.get("impact_fallback_count", 0)),
         )
 
     def serialize_benchmark(

@@ -12,6 +12,8 @@ import yaml
 
 from src.benchmarks import get_benchmark_data, get_selic_benchmark
 from src.config import AppConfig, load_strategy
+from src.investing_workbench.application.datasets import MarketDataAssuranceService
+from src.investing_workbench.application.execution import ExecutionCalibrationService
 from src.investing_workbench.domain.optimizations import (
     OptimizationDirection,
     OptimizationMode,
@@ -30,6 +32,14 @@ def run_backtest(
     verbose: bool = True,
 ) -> dict:
     """Run backtest for configured strategies."""
+    execution_calibration = None
+    if config.backtest.execution_calibration_path:
+        calibration_service = ExecutionCalibrationService()
+        execution_calibration = calibration_service.load_profile(
+            config.backtest.execution_calibration_path
+        )
+        calibration_service.apply_profile(config.backtest, execution_calibration)
+
     strategies_to_run = config.strategies
     if strategy_names:
         strategies_to_run = [s for s in config.strategies if s.name in strategy_names]
@@ -48,12 +58,30 @@ def run_backtest(
             end=config.backtest.end_date,
             cache_path=config.backtest.cache_path,
             data_source=config.backtest.data_source,
+            interval=config.backtest.data_interval,
         )
         if verbose:
             print(f"Loaded {len(data)} days of data")
     except Exception as exc:
         print(f"Error loading data: {exc}")
         return {}
+
+    assurance = MarketDataAssuranceService().audit_frame(
+        dataframe=data,
+        data_path=config.backtest.cache_path,
+        manifest_path=config.backtest.data_manifest_path,
+        requirement=config.backtest.data_assurance_requirement,
+        expected_interval=config.backtest.data_interval,
+        expected_asset=config.backtest.data_source,
+    )
+    if not assurance.requirement_met:
+        print(
+            f"Error: data assurance requirement '{assurance.requirement}' was not met "
+            f"(observed '{assurance.observed_level}')"
+        )
+        return {}
+    if verbose and assurance.status != "passed":
+        print(f"Data assurance: {assurance.observed_level} ({assurance.status})")
 
     results = {}
     for strategy_config in strategies_to_run:
@@ -74,6 +102,15 @@ def run_backtest(
                 fixed_fee=config.backtest.fixed_fee,
                 buy_slippage=config.backtest.buy_slippage,
                 sell_slippage=config.backtest.sell_slippage,
+                execution_cost_model=config.backtest.execution_cost_model,
+                spread_bps=config.backtest.spread_bps,
+                impact_coefficient=config.backtest.impact_coefficient,
+                impact_fallback_bps=config.backtest.impact_fallback_bps,
+                max_impact_bps=config.backtest.max_impact_bps,
+                default_daily_volatility=config.backtest.default_daily_volatility,
+                execution_volatility_window=config.backtest.execution_volatility_window,
+                asset=config.backtest.data_source,
+                timeframe=config.backtest.data_interval,
                 max_volume_participation=config.backtest.max_volume_participation,
                 allow_partial_fills=config.backtest.allow_partial_fills,
                 min_fill_quantity=config.backtest.min_fill_quantity,
@@ -82,6 +119,8 @@ def run_backtest(
             result["strategy_name"] = strategy_config.name
             result["start_price"] = data.iloc[0]["Close"]
             result["end_price"] = data.iloc[-1]["Close"]
+            result["data_assurance"] = assurance.to_dict()
+            result["execution_calibration"] = execution_calibration
             results[strategy_config.name] = result
 
             if verbose:

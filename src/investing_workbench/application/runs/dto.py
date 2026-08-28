@@ -30,6 +30,7 @@ class BacktestRunInput:
     take_profit: float | None = None
     max_layers: int | None = None
     data_source: str | None = None
+    data_interval: str | None = None
     cache_path: str | None = None
     force_download: bool = False
     apply_cash_yield: bool | None = None
@@ -41,12 +42,22 @@ class BacktestRunInput:
     fixed_fee: float | None = None
     buy_slippage: float | None = None
     sell_slippage: float | None = None
+    execution_cost_model: str | None = None
+    spread_bps: float | None = None
+    impact_coefficient: float | None = None
+    impact_fallback_bps: float | None = None
+    max_impact_bps: float | None = None
+    default_daily_volatility: float | None = None
+    execution_volatility_window: int | None = None
+    execution_calibration_path: str | None = None
     max_volume_participation: float | None = None
     allow_partial_fills: bool | None = None
     min_fill_quantity: float | None = None
     benchmarks: list[str] | None = None
     include_selic_benchmark: bool | None = None
     include_buy_hold_benchmark: bool | None = None
+    data_manifest_path: str | None = None
+    data_assurance_requirement: str | None = None
 
     def to_request_payload(self) -> dict[str, Any]:
         """Serialize the input into a compact, persistence-friendly payload."""

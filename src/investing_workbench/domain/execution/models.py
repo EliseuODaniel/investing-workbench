@@ -57,6 +57,12 @@ class OrderFill:
     fees: float = 0.0
     slippage: float = 0.0
     requested_quantity: float | None = None
+    base_slippage: float = 0.0
+    half_spread: float = 0.0
+    market_impact: float = 0.0
+    participation_rate: float | None = None
+    volatility_used: float | None = None
+    impact_fallback_used: bool = False
 
     @property
     def gross_value(self) -> float:

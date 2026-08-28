@@ -15,6 +15,9 @@ COMMANDS = {
     "datasets-refresh",
     "datasets-set-refresh-policy",
     "datasets-refresh-due",
+    "datasets-audit",
+    "datasets-manifest-template",
+    "datasets-import-cotahist",
 }
 
 
@@ -63,6 +66,32 @@ def handle(args: argparse.Namespace, services: CliServices) -> None:
                 if args.limit is not None:
                     due_datasets = due_datasets[: args.limit]
                 print(json.dumps(due_datasets, indent=2, sort_keys=True))
+        elif args.command == "datasets-audit":
+            report = services.dataset_service.audit_assurance(
+                data_path=args.data_path,
+                manifest_path=args.manifest_path,
+                requirement=args.require,
+                expected_interval=args.interval,
+                expected_asset=args.asset,
+            )
+            print(json.dumps(report, indent=2, sort_keys=True))
+            if not report["requirement_met"]:
+                raise SystemExit(2)
+        elif args.command == "datasets-manifest-template":
+            result = services.dataset_service.create_assurance_manifest_template(
+                data_path=args.data_path,
+                output_path=args.output_path,
+                overwrite=args.overwrite,
+            )
+            print(json.dumps(result, indent=2, sort_keys=True))
+        elif args.command == "datasets-import-cotahist":
+            result = services.dataset_service.import_b3_cotahist(
+                archive_path=args.archive_path,
+                ticker=args.ticker,
+                output_path=args.output_path,
+                overwrite=args.overwrite,
+            )
+            print(json.dumps(result, indent=2, sort_keys=True))
     except Exception as exc:
         print(f"Failed to process dataset command: {exc}")
         sys.exit(1)

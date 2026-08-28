@@ -19,6 +19,8 @@ import yaml
 
 from src.benchmarks import get_benchmark_data, get_selic_benchmark
 from src.config import AppConfig, BenchmarkConfig, load_strategy
+from src.investing_workbench.application.datasets import MarketDataAssuranceService
+from src.investing_workbench.application.execution import ExecutionCalibrationService
 from src.investing_workbench.domain.runs import RunManifest
 from src.investing_workbench.infrastructure.backtesting import BacktestEngine
 from src.investing_workbench.infrastructure.market_data import inspect_calendar_coverage
@@ -30,6 +32,7 @@ from src.investing_workbench.infrastructure.reporting import PersistedRunHTMLRep
 from .contracts import BacktestResponse, ConfigInfo
 from .dto import BacktestRunInput
 from .quality import inspect_run_quality
+from .readiness import build_research_readiness
 from .request_adapter import to_backtest_run_input
 from .serializers import RunResponseSerializer, build_config_info
 
@@ -42,8 +45,17 @@ CancellationProbe = Callable[[], bool]
 class RunBacktestService:
     """Service layer for API and CLI orchestration."""
 
-    def __init__(self, runs_repository: LocalRunsRepository | None = None) -> None:
+    def __init__(
+        self,
+        runs_repository: LocalRunsRepository | None = None,
+        data_assurance_service: MarketDataAssuranceService | None = None,
+        execution_calibration_service: ExecutionCalibrationService | None = None,
+    ) -> None:
         self.runs_repository = runs_repository or LocalRunsRepository()
+        self.data_assurance_service = data_assurance_service or MarketDataAssuranceService()
+        self.execution_calibration_service = (
+            execution_calibration_service or ExecutionCalibrationService()
+        )
         self.report_builder = PersistedRunHTMLReportBuilder()
         self.response_serializer = RunResponseSerializer()
 
@@ -103,6 +115,15 @@ class RunBacktestService:
         should_cancel: CancellationProbe | None = None,
     ) -> BacktestResponse:
         """Run a backtest from a resolved config and persist the artifacts."""
+        if force_download and (
+            config.backtest.data_manifest_path
+            or config.backtest.data_assurance_requirement != "best_available"
+        ):
+            raise ValueError(
+                "force_download cannot overwrite a receipted dataset; refresh or import the "
+                "source first, then issue a new assurance manifest"
+            )
+        execution_calibration = self._apply_execution_calibration(config)
         strategies_to_run = self._resolve_strategies(config, strategy_names)
         self._raise_if_cancelled(should_cancel)
         self._emit_progress(
@@ -112,9 +133,38 @@ class RunBacktestService:
             percent=10.0,
         )
         data = self._load_market_data(config, force_download=force_download)
+        data_assurance = self.data_assurance_service.audit_frame(
+            dataframe=data,
+            data_path=config.backtest.cache_path,
+            manifest_path=config.backtest.data_manifest_path,
+            requirement=config.backtest.data_assurance_requirement,
+            expected_interval=config.backtest.data_interval,
+            expected_asset=config.backtest.data_source,
+        )
+        if not data_assurance.requirement_met:
+            failed = ", ".join(
+                check.check_id
+                for check in data_assurance.checks
+                if check.status in {"failed", "missing"}
+            )
+            raise ValueError(
+                f"Data assurance requirement '{data_assurance.requirement}' was not met "
+                f"(observed '{data_assurance.observed_level}'; checks: {failed or 'level'})."
+            )
         run_id = self._build_run_id()
         config_snapshot = self._build_config_snapshot(config)
-        data_profile = self._build_data_profile(config, data)
+        research_readiness = build_research_readiness(
+            data_assurance=data_assurance.to_dict(),
+            execution_cost_model=config.backtest.execution_cost_model,
+            max_volume_participation=config.backtest.max_volume_participation,
+            execution_calibration=execution_calibration,
+        )
+        data_profile = self._build_data_profile(
+            config,
+            data,
+            data_assurance=data_assurance.to_dict(),
+            research_readiness=research_readiness,
+        )
         provenance = build_runtime_provenance()
         self._emit_progress(
             progress_callback,
@@ -131,12 +181,19 @@ class RunBacktestService:
             progress_callback=progress_callback,
             should_cancel=should_cancel,
         )
+        response.warnings.extend(
+            f"Data assurance: {limitation}" for limitation in data_assurance.limitations
+        )
         response.run_info = {
             "run_id": run_id,
             "artifact_dir": str(self.runs_repository.base_dir / run_id),
             "data_fingerprint": data_profile["data_fingerprint"],
             "methodology_version": "causal-execution-v2",
             "execution_policy": "next_open_for_close_signals_and_gap_aware_limits",
+            "execution_cost_model": config.backtest.execution_cost_model,
+            "data_assurance": data_assurance.to_dict(),
+            "execution_calibration": execution_calibration,
+            "research_readiness": research_readiness,
             "config_fingerprint": self._fingerprint_json(config_snapshot),
             "provenance": provenance,
         }
@@ -305,8 +362,15 @@ class RunBacktestService:
             config.backtest.initial_capital = request.initial_capital
         if request.data_source is not None:
             config.backtest.data_source = request.data_source
+        if request.data_interval is not None:
+            config.backtest.data_interval = request.data_interval
         if request.cache_path is not None:
             config.backtest.cache_path = request.cache_path
+        elif request.data_source is not None or request.data_interval is not None:
+            config.backtest.cache_path = self._request_cache_path(
+                data_source=config.backtest.data_source,
+                interval=config.backtest.data_interval,
+            )
         if request.apply_cash_yield is not None:
             config.backtest.apply_cash_yield = request.apply_cash_yield
         if request.selic_rate_annual is not None:
@@ -325,12 +389,32 @@ class RunBacktestService:
             config.backtest.buy_slippage = request.buy_slippage
         if request.sell_slippage is not None:
             config.backtest.sell_slippage = request.sell_slippage
+        if request.execution_cost_model is not None:
+            config.backtest.execution_cost_model = request.execution_cost_model
+        if request.spread_bps is not None:
+            config.backtest.spread_bps = request.spread_bps
+        if request.impact_coefficient is not None:
+            config.backtest.impact_coefficient = request.impact_coefficient
+        if request.impact_fallback_bps is not None:
+            config.backtest.impact_fallback_bps = request.impact_fallback_bps
+        if request.max_impact_bps is not None:
+            config.backtest.max_impact_bps = request.max_impact_bps
+        if request.default_daily_volatility is not None:
+            config.backtest.default_daily_volatility = request.default_daily_volatility
+        if request.execution_volatility_window is not None:
+            config.backtest.execution_volatility_window = request.execution_volatility_window
+        if request.execution_calibration_path is not None:
+            config.backtest.execution_calibration_path = request.execution_calibration_path
         if request.max_volume_participation is not None:
             config.backtest.max_volume_participation = request.max_volume_participation
         if request.allow_partial_fills is not None:
             config.backtest.allow_partial_fills = request.allow_partial_fills
         if request.min_fill_quantity is not None:
             config.backtest.min_fill_quantity = request.min_fill_quantity
+        if request.data_manifest_path is not None:
+            config.backtest.data_manifest_path = request.data_manifest_path
+        if request.data_assurance_requirement is not None:
+            config.backtest.data_assurance_requirement = request.data_assurance_requirement
 
         if request.benchmarks is not None:
             config.backtest.benchmarks = [
@@ -366,6 +450,33 @@ class RunBacktestService:
 
         return config
 
+    @staticmethod
+    def _request_cache_path(*, data_source: str, interval: str) -> str:
+        """Avoid reusing a config cache after transport-level source overrides."""
+        source_slug = "_".join(
+            part
+            for part in "".join(
+                character.lower() if character.isalnum() else " " for character in data_source
+            ).split()
+            if part
+        )
+        interval_slug = "".join(character.lower() for character in interval if character.isalnum())
+        return f"data/{source_slug or 'market'}_{interval_slug or 'bars'}.parquet"
+
+    def _apply_execution_calibration(self, config: AppConfig) -> dict[str, Any] | None:
+        path = config.backtest.execution_calibration_path
+        if not path:
+            return None
+        profile = self.execution_calibration_service.load_profile(path)
+        self.execution_calibration_service.apply_profile(config.backtest, profile)
+        return {
+            "calibration_id": profile["calibration_id"],
+            "profile_path": profile["profile_path"],
+            "profile_sha256": profile["profile_sha256"],
+            "sample_count": profile["source"]["sample_count"],
+            "validation": profile["validation"],
+        }
+
     def _resolve_strategies(
         self,
         config: AppConfig,
@@ -381,14 +492,15 @@ class RunBacktestService:
         return strategies_to_run
 
     def _load_market_data(self, config: AppConfig, force_download: bool = False) -> pd.DataFrame:
-        cache_path = None if force_download else config.backtest.cache_path
         stdout_buffer = io.StringIO()
         with redirect_stdout(stdout_buffer):
             data = get_data(
                 start=config.backtest.start_date,
                 end=config.backtest.end_date,
-                cache_path=cache_path,
+                cache_path=config.backtest.cache_path,
+                force_download=force_download,
                 data_source=config.backtest.data_source,
+                interval=config.backtest.data_interval,
             )
         for line in stdout_buffer.getvalue().splitlines():
             logger.info("market-data: %s", line)
@@ -404,11 +516,19 @@ class RunBacktestService:
         """Serialize the resolved config after request overrides are applied."""
         return asdict(config)
 
-    def _build_data_profile(self, config: AppConfig, data: pd.DataFrame) -> dict[str, Any]:
+    def _build_data_profile(
+        self,
+        config: AppConfig,
+        data: pd.DataFrame,
+        *,
+        data_assurance: dict[str, Any],
+        research_readiness: dict[str, Any],
+    ) -> dict[str, Any]:
         """Capture a lightweight, reproducible description of the dataset."""
         index_name = getattr(data.index, "name", None)
         return {
             "asset": config.backtest.data_source,
+            "interval": config.backtest.data_interval,
             "cache_path": config.backtest.cache_path,
             "row_count": len(data),
             "columns": list(data.columns),
@@ -417,6 +537,8 @@ class RunBacktestService:
             "end_timestamp": data.index[-1].isoformat(),
             "data_fingerprint": self._build_data_fingerprint(data),
             "snapshot_format": "parquet",
+            "assurance": data_assurance,
+            "research_readiness": research_readiness,
             "calendar": inspect_calendar_coverage(
                 data.index, asset=config.backtest.data_source
             ).to_dict(),
@@ -493,6 +615,15 @@ class RunBacktestService:
                 fixed_fee=config.backtest.fixed_fee,
                 buy_slippage=config.backtest.buy_slippage,
                 sell_slippage=config.backtest.sell_slippage,
+                execution_cost_model=config.backtest.execution_cost_model,
+                spread_bps=config.backtest.spread_bps,
+                impact_coefficient=config.backtest.impact_coefficient,
+                impact_fallback_bps=config.backtest.impact_fallback_bps,
+                max_impact_bps=config.backtest.max_impact_bps,
+                default_daily_volatility=config.backtest.default_daily_volatility,
+                execution_volatility_window=config.backtest.execution_volatility_window,
+                asset=config.backtest.data_source,
+                timeframe=config.backtest.data_interval,
                 max_volume_participation=config.backtest.max_volume_participation,
                 allow_partial_fills=config.backtest.allow_partial_fills,
                 min_fill_quantity=config.backtest.min_fill_quantity,

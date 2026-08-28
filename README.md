@@ -38,7 +38,10 @@ A broader investment and research platform for comparing B3 alternatives, runnin
 - **Performance Metrics**: CAGR, Sharpe ratio, maximum drawdown, hit rate, profit factor, and more
 - **Interactive Charts**: Equity curves, drawdown analysis, allocation heatmaps, and trade markers
 - **Risk Management**: Position sizing, layer management, and portfolio exposure tracking
-- **Realistic Execution**: Candle-level backtesting with fees, per-side slippage, optional liquidity caps, and auditable fills
+- **Auditable Execution**: Fixed or square-root bar-cost models with fees, spread, volatility,
+  volume participation, optional observed-fill calibration, liquidity caps, and auditable fills
+- **Temporal Data Receipts**: Strict point-in-time gates and an official B3 COTAHIST importer keep
+  data authority separate from reproducibility
 - **Cash Yield**: Optional SELIC-based yield on uninvested cash for more realistic returns
 - **Export Capabilities**: CSV downloads and HTML reports
 
@@ -130,6 +133,9 @@ uv run iwb system serve --open
 The command builds the frontend, serves it with the API in one loopback-only process, and uses the
 same-origin `/api` contract. Open **http://127.0.0.1:8001**. Use `--no-build` to reuse an existing
 `frontend/dist` during quick restarts.
+
+Non-loopback access is opt-in and requires an exact host allowlist, HTTPS certificate/key, and a
+long Basic-auth password. See [CLI reference](docs/CLI_REFERENCE.md) for the complete secure command.
 
 For frontend development with hot reload, run the API on the proxy's canonical port and Vite in a
 second terminal:
@@ -349,12 +355,18 @@ backtest:
   start_date: "2020-01-01"
   end_date: null  # Use current date
   data_source: "BTC-BRL"
+  data_interval: "1d"
   apply_cash_yield: false     # Optional: Enable SELIC cash yield
   selic_rate_annual: 0.13    # Annual SELIC rate (13%)
   yield_frequency: "monthly"  # Compounding frequency
   fee_rate: 0.0003            # Optional: percentage fee per trade
   buy_slippage: 0.0005        # Optional: buy-side execution slippage
   sell_slippage: 0.0005       # Optional: sell-side execution slippage
+  execution_cost_model: "square_root"  # Optional: fixed or square_root
+  spread_bps: 10.0             # Full quoted spread; the engine charges half per side
+  impact_coefficient: 0.5      # Volatility × sqrt(volume participation) sensitivity
+  impact_fallback_bps: 10.0    # Used when bar evidence is unavailable
+  max_impact_bps: 500.0        # Hard adverse-impact cap
   max_volume_participation: 0.10  # Optional: cap fill size to 10% of bar volume
   allow_partial_fills: true
 
@@ -470,6 +482,8 @@ The framework implements a conservative execution model to avoid look-ahead bias
 - **Causal Signals**: Close-dependent signals use only completed data and execute no earlier than the next candle open
 - **Known Orders**: Limit/stop levels known before a candle may fill at the target or a conservative gap-open price
 - **Transaction Costs**: Percentage fees and fixed fees can be applied directly in the engine
+- **Variable Impact**: Optional spread/volatility/participation costs decompose every fill and can
+  be calibrated from observed fills on a chronological holdout
 - **Liquidity Constraints**: Optional participation caps can limit how much of each bar volume is executable
 - **Partial Fill Support**: Orders can be partially filled or rejected when liquidity is insufficient
 - **Audit Trail**: Each fill, partial fill, and rejection is recorded in `execution_log`
@@ -484,6 +498,10 @@ The framework implements a conservative execution model to avoid look-ahead bias
 | `fixed_fee` | 0.0 | Fixed cash cost per executed order | Captures ticket-like fees |
 | `buy_slippage` | 0.0 | Positive slippage applied to buy executions | Avoids optimistic entry prices |
 | `sell_slippage` | 0.0 | Negative slippage applied to sell executions | Avoids optimistic exit prices |
+| `execution_cost_model` | `fixed` | `fixed` or bar-level `square_root` sensitivity | Selects the cost policy without changing strategy logic |
+| `spread_bps` | 0.0 | Full quoted spread in basis points | Charges half the spread on each fill |
+| `impact_coefficient` | 0.5 | Scale for volatility × square-root participation | Adds nonlinear adverse impact |
+| `execution_calibration_path` | `None` | Verified observed-fill calibration profile | Applies only when holdout error beats a fixed baseline |
 | `max_volume_participation` | `None` | Max share of bar volume available to the strategy | Enforces liquidity realism |
 | `allow_partial_fills` | `True` | Allows orders to fill only the executable quantity | Preserves liquidity constraints without forcing rejection |
 | `min_fill_quantity` | 0.0 | Minimum quantity required for a partial fill | Avoids dust fills |
@@ -492,8 +510,10 @@ The framework implements a conservative execution model to avoid look-ahead bias
 
 When `max_volume_participation` is configured, the engine uses bar volume to cap executable quantity. If the requested size exceeds available liquidity, the order is partially filled when `allow_partial_fills=True` and rejected otherwise. The resulting `execution_log`, `execution_summary`, and `warnings` make those assumptions explicit in every run artifact.
 
-This approach is deliberately conservative, but daily candles still cannot reconstruct intrabar
-order, spread, queue position, or market impact. See
+Each persisted run also receives an exploratory/controlled/calibrated evidence label. It remains
+non-execution-grade until sealed strategy holdout and forward paper/live reconciliation evidence
+exists. OHLCV bars still cannot reconstruct intrabar order, queue position, spread path, or an
+order book. See
 [`docs/SIMULATION_VALIDATION.md`](docs/SIMULATION_VALIDATION.md) for the complete methodology,
 validation scope, and residual limits.
 

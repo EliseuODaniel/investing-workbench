@@ -22,6 +22,11 @@ class BacktestRequest(BaseModel):
     take_profit: float | None = Field(None, ge=0, le=10, description="Take profit percentage")
     max_layers: int | None = Field(None, ge=1, le=1000, description="Maximum number of layers")
     data_source: str | None = Field(None, description="Logical data source name")
+    data_interval: str | None = Field(
+        None,
+        pattern=r"^(1m|2m|5m|15m|30m|60m|90m|1h|1d|5d|1wk|1mo|3mo)$",
+        description="Source bar interval",
+    )
     cache_path: str | None = Field(None, description="Local dataset cache path to use")
     force_download: bool | None = Field(False, description="Force data download")
     apply_cash_yield: bool | None = Field(None, description="Enable cash yield based on SELIC rate")
@@ -33,6 +38,16 @@ class BacktestRequest(BaseModel):
     fixed_fee: float | None = Field(None, ge=0, description="Fixed fee applied to each trade")
     buy_slippage: float | None = Field(None, ge=0, le=1, description="Positive buy slippage")
     sell_slippage: float | None = Field(None, ge=0, le=1, description="Negative sell slippage")
+    execution_cost_model: str | None = Field(
+        None, pattern=r"^(fixed|square_root)$", description="Execution-cost model"
+    )
+    spread_bps: float | None = Field(None, ge=0, le=10_000, description="Quoted full spread")
+    impact_coefficient: float | None = Field(None, ge=0, le=100)
+    impact_fallback_bps: float | None = Field(None, ge=0, le=10_000)
+    max_impact_bps: float | None = Field(None, ge=0, le=10_000)
+    default_daily_volatility: float | None = Field(None, ge=0, le=10)
+    execution_volatility_window: int | None = Field(None, ge=2, le=2_000)
+    execution_calibration_path: str | None = Field(None, max_length=1024)
     max_volume_participation: float | None = Field(
         None, gt=0, le=1, description="Optional share of bar volume available per bar"
     )
@@ -41,6 +56,12 @@ class BacktestRequest(BaseModel):
     benchmarks: list[str] | None = Field(None, max_length=50, description="Benchmarks to include")
     include_selic_benchmark: bool | None = Field(None, description="Include SELIC benchmark")
     include_buy_hold_benchmark: bool | None = Field(True, description="Include buy and hold")
+    data_manifest_path: str | None = Field(None, max_length=1024)
+    data_assurance_requirement: str | None = Field(
+        None,
+        pattern=r"^(best_available|point_in_time|authoritative_point_in_time)$",
+        description="Minimum independently auditable data-assurance level",
+    )
 
 
 class Trade(BaseModel):
@@ -93,6 +114,13 @@ class ExecutionEvent(BaseModel):
     fill_price: float | None = None
     fees: float = 0.0
     slippage: float = 0.0
+    base_slippage: float = 0.0
+    half_spread: float = 0.0
+    market_impact: float = 0.0
+    participation_rate: float | None = None
+    volatility_used: float | None = None
+    impact_fallback_used: bool = False
+    execution_cost_model: str = "fixed"
     message: str
 
 
@@ -105,6 +133,11 @@ class ExecutionSummary(BaseModel):
     liquidity_constrained: bool = False
     requested_quantity_total: float = 0.0
     filled_quantity_total: float = 0.0
+    execution_cost_model: str = "fixed"
+    base_slippage_cost_total: float = 0.0
+    spread_cost_total: float = 0.0
+    market_impact_cost_total: float = 0.0
+    impact_fallback_count: int = 0
 
 
 class StrategyResult(BaseModel):

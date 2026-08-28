@@ -16,6 +16,16 @@ from src.investing_workbench.interfaces.cli.parser import build_parser
         (["config", "validate"], ["validate"], "validate"),
         (["datasets", "list"], ["datasets-list"], "datasets-list"),
         (
+            ["datasets", "audit", "--data-path", "x.csv"],
+            ["datasets-audit", "--data-path", "x.csv"],
+            "datasets-audit",
+        ),
+        (
+            ["research", "execution", "calibrate", "--fills-path", "fills.csv"],
+            ["execution-calibrate", "--fills-path", "fills.csv"],
+            "execution-calibrate",
+        ),
+        (
             ["research", "monte-carlo", "list"],
             ["montecarlo-list"],
             "montecarlo-list",
@@ -71,5 +81,50 @@ def test_serve_starts_single_process_distribution_without_rebuilding(capsys) -> 
 def test_serve_refuses_remote_bind_without_explicit_authorization() -> None:
     with pytest.raises(SystemExit) as exc_info:
         main(["system", "serve", "--no-build", "--host", "0.0.0.0"])
+
+    assert exc_info.value.code == 2
+
+
+def test_serve_remote_mode_requires_and_passes_tls_credentials(
+    tmp_path, monkeypatch, capsys
+) -> None:
+    certificate = tmp_path / "certificate.pem"
+    private_key = tmp_path / "private-key.pem"
+    certificate.write_text("test certificate", encoding="utf-8")
+    private_key.write_text("test private key", encoding="utf-8")
+    monkeypatch.setenv("IWB_ALLOWED_HOSTS", "workbench.example")
+    monkeypatch.setenv("IWB_REMOTE_USERNAME", "researcher")
+    monkeypatch.setenv("IWB_REMOTE_PASSWORD", "a-strong-local-password")
+
+    with patch("uvicorn.run") as run_server:
+        main(
+            [
+                "system",
+                "serve",
+                "--no-build",
+                "--host",
+                "0.0.0.0",
+                "--allow-remote",
+                "--tls-certfile",
+                str(certificate),
+                "--tls-keyfile",
+                str(private_key),
+            ]
+        )
+
+    assert "https://0.0.0.0:8001" in capsys.readouterr().out
+    kwargs = run_server.call_args.kwargs
+    assert kwargs["ssl_certfile"] == str(certificate)
+    assert kwargs["ssl_keyfile"] == str(private_key)
+    assert kwargs["server_header"] is False
+
+
+def test_serve_remote_mode_rejects_wildcard_hosts(monkeypatch) -> None:
+    monkeypatch.setenv("IWB_ALLOWED_HOSTS", "*.example.test")
+    monkeypatch.setenv("IWB_REMOTE_USERNAME", "researcher")
+    monkeypatch.setenv("IWB_REMOTE_PASSWORD", "a-strong-local-password")
+
+    with pytest.raises(SystemExit) as exc_info:
+        main(["system", "serve", "--no-build", "--allow-remote"])
 
     assert exc_info.value.code == 2
