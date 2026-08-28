@@ -181,8 +181,9 @@ Parser composition and compatibility routing live in `interfaces/cli/parser.py` 
 full user and automation contract is documented in [CLI_REFERENCE.md](CLI_REFERENCE.md).
 
 `uv run iwb system serve` is the complete local distribution: it builds `frontend/dist`, serves
-SPA deep links and the namespaced `/api` from one loopback-only Uvicorn process. `--no-build`
-reuses the existing bundle. A non-loopback bind requires both `--allow-remote` and an explicit
+SPA deep links and the namespaced `/api` from one loopback-only Uvicorn process. Its build pins
+`VITE_API_BASE=/api`, independently of local Vite development overrides. `--no-build` reuses the
+existing bundle. A non-loopback bind requires both `--allow-remote` and an explicit
 `IWB_ALLOWED_HOSTS` allowlist.
 
 ### Research Workspace Contracts

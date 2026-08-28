@@ -132,7 +132,8 @@ uv run iwb system serve --open
 
 The command builds the frontend, serves it with the API in one loopback-only process, and uses the
 same-origin `/api` contract. Open **http://127.0.0.1:8001**. Use `--no-build` to reuse an existing
-`frontend/dist` during quick restarts.
+`frontend/dist` during quick restarts. The unified build pins `VITE_API_BASE=/api`, so a local Vite
+development override cannot redirect the published interface to another backend port.
 
 Non-loopback access is opt-in and requires an exact host allowlist, HTTPS certificate/key, and a
 long Basic-auth password. See [CLI reference](docs/CLI_REFERENCE.md) for the complete secure command.
@@ -147,7 +148,7 @@ cd frontend && npm run dev
 
 `frontend/.env` is intentionally ignored. Keep only non-secret local settings there and update
 `frontend/.env.example` whenever a required frontend variable is introduced. Set `VITE_API_BASE`
-only when intentionally changing the same-origin/proxy contract.
+only for a separate Vite development session; `iwb system serve` always uses the same-origin API.
 
 If you want heavy async jobs to run outside the API process, start the backend in detached mode and
 run a dedicated worker:

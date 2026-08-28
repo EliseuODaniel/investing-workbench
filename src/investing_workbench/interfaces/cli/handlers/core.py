@@ -83,7 +83,14 @@ def _handle_serve(args: argparse.Namespace) -> None:
     if not args.no_build:
         print("Building the web interface...")
         try:
-            subprocess.run(["npm", "run", "build"], cwd=frontend_dir, check=True)
+            build_environment = os.environ.copy()
+            build_environment["VITE_API_BASE"] = "/api"
+            subprocess.run(
+                ["npm", "run", "build"],
+                cwd=frontend_dir,
+                check=True,
+                env=build_environment,
+            )
         except (OSError, subprocess.CalledProcessError) as exc:
             print(f"Frontend build failed: {exc}", file=sys.stderr)
             raise SystemExit(1) from exc

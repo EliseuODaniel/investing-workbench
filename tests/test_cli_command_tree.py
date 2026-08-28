@@ -78,6 +78,16 @@ def test_serve_starts_single_process_distribution_without_rebuilding(capsys) -> 
     run_server.assert_called_once()
 
 
+def test_serve_build_forces_same_origin_api_base(monkeypatch) -> None:
+    monkeypatch.setenv("VITE_API_BASE", "http://127.0.0.1:18001")
+
+    with patch("subprocess.run") as run_build, patch("uvicorn.run"):
+        main(["system", "serve"])
+
+    run_build.assert_called_once()
+    assert run_build.call_args.kwargs["env"]["VITE_API_BASE"] == "/api"
+
+
 def test_serve_refuses_remote_bind_without_explicit_authorization() -> None:
     with pytest.raises(SystemExit) as exc_info:
         main(["system", "serve", "--no-build", "--host", "0.0.0.0"])

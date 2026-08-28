@@ -50,9 +50,11 @@ uv run iwb system serve --open
 uv run iwb system serve --no-build
 ```
 
-The default bind is `127.0.0.1:8001`; the SPA and `/api` share the same origin. Remote binds are
-rejected unless `--allow-remote` is combined with an exact `IWB_ALLOWED_HOSTS` allowlist, TLS
-certificate/key, and Basic-auth credentials. The password must contain at least 16 characters:
+The default bind is `127.0.0.1:8001`; the SPA and `/api` share the same origin. During a build, the
+command pins `VITE_API_BASE=/api` so local Vite environment overrides cannot redirect the bundled
+SPA to another port. Remote binds are rejected unless `--allow-remote` is combined with an exact
+`IWB_ALLOWED_HOSTS` allowlist, TLS certificate/key, and Basic-auth credentials. The password must
+contain at least 16 characters:
 
 ```bash
 export IWB_ALLOWED_HOSTS='workbench.example.test'
