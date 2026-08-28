@@ -3,8 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { pathForAdvancedTool } from '../app/navigation';
 import { apiClient } from '../lib/api';
 import {
-  PAIRS_SETUP_HANDOFF_STORAGE_KEY,
   type PairsSetupHandoff,
+  writePairsSetupHandoff,
 } from '../lib/pairsPayload';
 import {
   buildPairsDraftFromPlan,
@@ -177,7 +177,7 @@ export function useStrategySetupExecution() {
       created_at: new Date().toISOString(),
       draft: buildPairsDraftFromPlan(plan),
     };
-    window.localStorage.setItem(PAIRS_SETUP_HANDOFF_STORAGE_KEY, JSON.stringify(handoff));
+    writePairsSetupHandoff(handoff);
     navigate(pathForAdvancedTool('pairs'));
     setHandoffMessages((current) => ({
       ...current,

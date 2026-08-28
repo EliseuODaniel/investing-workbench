@@ -5,201 +5,36 @@ from typing import Any, Dict, List, Optional
 
 from pydantic import BaseModel, Field
 
-
-class BacktestRequest(BaseModel):
-    """Request model for backtest endpoint."""
-
-    config_path: Optional[str] = Field(None, description="Path to config file")
-    strategies: Optional[List[str]] = Field(None, description="Strategy names to run")
-    start_date: Optional[str] = Field(None, description="Start date (YYYY-MM-DD)")
-    end_date: Optional[str] = Field(None, description="End date (YYYY-MM-DD)")
-    initial_capital: Optional[float] = Field(None, description="Initial capital")
-    base_bet: Optional[float] = Field(None, description="Base bet size")
-    multiplier: Optional[float] = Field(None, description="Bet multiplier")
-    drop_step: Optional[float] = Field(None, description="Price drop step")
-    take_profit: Optional[float] = Field(None, description="Take profit percentage")
-    max_layers: Optional[int] = Field(None, description="Maximum number of layers")
-    data_source: Optional[str] = Field(None, description="Logical data source name")
-    cache_path: Optional[str] = Field(None, description="Local dataset cache path to use")
-    force_download: Optional[bool] = Field(False, description="Force data download")
-    apply_cash_yield: Optional[bool] = Field(
-        None, description="Enable cash yield based on SELIC rate"
-    )
-    selic_rate_annual: Optional[float] = Field(
-        None, description="Annual SELIC rate (e.g., 0.13 for 13%)"
-    )
-    use_real_selic: Optional[bool] = Field(
-        None, description="Use real monthly SELIC rates from file/download"
-    )
-    selic_path: Optional[str] = Field(None, description="Path to SELIC data file")
-    selic_fallback_rate: Optional[float] = Field(
-        None, description="Annual fallback rate when real data unavailable"
-    )
-    fee_rate: Optional[float] = Field(None, description="Percentage fee applied to each trade")
-    fixed_fee: Optional[float] = Field(None, description="Fixed fee applied to each trade")
-    buy_slippage: Optional[float] = Field(
-        None, description="Positive slippage applied to buy executions"
-    )
-    sell_slippage: Optional[float] = Field(
-        None, description="Negative slippage applied to sell executions"
-    )
-    max_volume_participation: Optional[float] = Field(
-        None,
-        description="Optional share of bar volume the strategy may consume per bar",
-    )
-    allow_partial_fills: Optional[bool] = Field(
-        None,
-        description="Allow partial fills when liquidity is insufficient",
-    )
-    min_fill_quantity: Optional[float] = Field(
-        None,
-        description="Minimum executable quantity for a valid partial fill",
-    )
-
-    # Benchmark fields
-    benchmarks: Optional[List[str]] = Field(
-        None,
-        description="Benchmark tickers to include (e.g., ['^BVSP', 'SPY'])",
-    )
-    include_selic_benchmark: Optional[bool] = Field(
-        None, description="Include SELIC as a benchmark"
-    )
-    include_buy_hold_benchmark: Optional[bool] = Field(
-        True, description="Include BTC Buy & Hold benchmark"
-    )
-
-
-class Trade(BaseModel):
-    """Trade information."""
-
-    timestamp: datetime
-    action: str
-    price: float
-    quantity: float
-    cost: Optional[float] = None
-    pnl: Optional[float] = None
-    layer: Optional[int] = None
-    requested_quantity: Optional[float] = None
-    fill_ratio: Optional[float] = None
-
-
-class EquityPoint(BaseModel):
-    """Equity data point."""
-
-    timestamp: datetime
-    equity: float
-    cash: float
-
-
-class StrategyMetrics(BaseModel):
-    """Strategy performance metrics."""
-
-    total_return: float
-    cagr: float
-    sharpe_ratio: float
-    sortino_ratio: float
-    max_drawdown: float
-    hit_rate: float
-    profit_factor: float
-    total_trades: int
-    avg_trade_pnl: float
-    volatility: float
-    total_interest_earned: float = 0.0
-    total_fees_paid: float = 0.0
-    total_dividends_received: float = 0.0
-    return_observations: int = 0
-    return_skewness: float = 0.0
-    return_kurtosis: float = 3.0
-    probabilistic_sharpe_ratio: float = 0.5
-    selic_rates_used: Optional[List[Dict[str, Any]]] = Field(
-        None,
-        description="SELIC rates used when real SELIC is enabled",
-    )
-
-
-class ExecutionEvent(BaseModel):
-    """Detailed execution event captured during backtest order handling."""
-
-    timestamp: datetime
-    event_type: str
-    side: str
-    requested_quantity: float
-    filled_quantity: float
-    fill_ratio: float
-    requested_price: float
-    fill_price: Optional[float] = None
-    fees: float = 0.0
-    slippage: float = 0.0
-    message: str
-
-
-class ExecutionSummary(BaseModel):
-    """Aggregate execution diagnostics for one strategy run."""
-
-    fill_count: int = 0
-    partial_fill_count: int = 0
-    rejected_buy_count: int = 0
-    rejected_sell_count: int = 0
-    rejected_order_count: int = 0
-    liquidity_constrained: bool = False
-    requested_quantity_total: float = 0.0
-    filled_quantity_total: float = 0.0
-
-
-class StrategyResult(BaseModel):
-    """Results for a single strategy."""
-
-    strategy_name: str
-    equity: List[EquityPoint]
-    trades: List[Trade]
-    metrics: StrategyMetrics
-    start_price: float
-    end_price: float
-    execution_log: List[ExecutionEvent] = Field(default_factory=list)
-    execution_summary: ExecutionSummary = Field(default_factory=ExecutionSummary)
-    warnings: List[str] = Field(default_factory=list)
-
-
-class BenchmarkResult(BaseModel):
-    """Results for a benchmark."""
-
-    name: str = Field(description="Benchmark display name")
-    ticker: str = Field(description="Benchmark ticker symbol")
-    equity: List[EquityPoint] = Field(description="Equity curve for the benchmark")
-    metrics: StrategyMetrics = Field(description="Performance metrics for the benchmark")
-
-
-class BacktestResponse(BaseModel):
-    """Response model for backtest endpoint."""
-
-    results: Dict[str, StrategyResult]
-    buy_hold_equity: List[EquityPoint]
-    benchmarks: Optional[Dict[str, BenchmarkResult]] = Field(
-        None,
-        description="Benchmark results",
-    )
-    run_info: Optional[Dict[str, Any]] = Field(
-        None,
-        description="Information about the persisted run artifacts",
-    )
-    data_info: Dict[str, Any] = Field(description="Information about the data used")
-    warnings: List[str] = Field(default_factory=list)
-    run_quality: Optional[Dict[str, Any]] = Field(
-        None,
-        description="Quality diagnostics for persisted runs that should not be trusted as-is",
-    )
-
-
-class ConfigInfo(BaseModel):
-    """Configuration file information."""
-
-    name: str
-    path: str
-    display_name: str
-    strategies: List[str] = Field(
-        default_factory=list,
-        description="Available strategies in this config",
-    )
+from src.investing_workbench.application.runs.contracts import (
+    BacktestRequest as BacktestRequest,
+)
+from src.investing_workbench.application.runs.contracts import (
+    BacktestResponse as BacktestResponse,
+)
+from src.investing_workbench.application.runs.contracts import (
+    BenchmarkResult as BenchmarkResult,
+)
+from src.investing_workbench.application.runs.contracts import (
+    ConfigInfo as ConfigInfo,
+)
+from src.investing_workbench.application.runs.contracts import (
+    EquityPoint as EquityPoint,
+)
+from src.investing_workbench.application.runs.contracts import (
+    ExecutionEvent as ExecutionEvent,
+)
+from src.investing_workbench.application.runs.contracts import (
+    ExecutionSummary as ExecutionSummary,
+)
+from src.investing_workbench.application.runs.contracts import (
+    StrategyMetrics as StrategyMetrics,
+)
+from src.investing_workbench.application.runs.contracts import (
+    StrategyResult as StrategyResult,
+)
+from src.investing_workbench.application.runs.contracts import (
+    Trade as Trade,
+)
 
 
 class ArtifactCountsModel(BaseModel):
@@ -264,6 +99,7 @@ class BacktestJobModel(BaseModel):
     started_at: Optional[datetime] = None
     finished_at: Optional[datetime] = None
     attempt_count: int = 1
+    idempotency_key: Optional[str] = None
     cancel_requested: bool = False
     request_payload: Dict[str, Any] = Field(default_factory=dict)
     config_path: Optional[str] = None
@@ -287,6 +123,7 @@ class PairsBacktestJobModel(BaseModel):
     started_at: Optional[datetime] = None
     finished_at: Optional[datetime] = None
     attempt_count: int = 1
+    idempotency_key: Optional[str] = None
     cancel_requested: bool = False
     request_payload: Dict[str, Any] = Field(default_factory=dict)
     batch_mode: bool = False
@@ -326,7 +163,9 @@ class PairsUniverseResolveRequestModel(BaseModel):
     """Request model for resolving a B3 pairs-trading universe."""
 
     preset_id: str = Field(default="ibov_proxy", description="Curated universe preset")
-    tickers: List[str] = Field(default_factory=list, description="Optional custom B3 tickers")
+    tickers: List[str] = Field(
+        default_factory=list, max_length=100, description="Optional custom B3 tickers"
+    )
     sector_overrides: Dict[str, str] = Field(
         default_factory=dict,
         description="Optional sector/group overrides for custom or known tickers",
@@ -362,9 +201,9 @@ class PairsUniverseResolveRequestModel(BaseModel):
 class PairsScreenRequestModel(PairsUniverseResolveRequestModel):
     """Request model for screening candidate B3 pairs."""
 
-    formation_window: int = Field(default=252, ge=30)
-    test_window: int = Field(default=21, ge=1)
-    max_pairs: int = Field(default=3, ge=1)
+    formation_window: int = Field(default=252, ge=30, le=5000)
+    test_window: int = Field(default=21, ge=1, le=1000)
+    max_pairs: int = Field(default=3, ge=1, le=100)
     top_n: int = Field(default=20, ge=1, le=100)
     min_return_corr: float = Field(default=0.25, ge=-1.0, le=1.0)
     min_level_corr: float = Field(default=0.10, ge=-1.0, le=1.0)
@@ -429,7 +268,7 @@ class PairsBacktestRequestModel(PairsScreenRequestModel):
 class PairsBatchRequestModel(PairsBacktestRequestModel):
     """Request model for running a multi-scenario pairs-trading batch."""
 
-    scenario_variants: List[PairsScenarioVariantModel] = Field(default_factory=list)
+    scenario_variants: List[PairsScenarioVariantModel] = Field(default_factory=list, max_length=20)
 
 
 class PairsIbovBackfillRequestModel(BaseModel):
@@ -614,6 +453,7 @@ class InvestmentCustomPortfolioRequestModel(BaseModel):
     components: List[InvestmentPortfolioComponentRequestModel] = Field(
         default_factory=list,
         min_length=1,
+        max_length=50,
     )
 
 
@@ -631,13 +471,15 @@ class InvestmentDecisionProfileRequestModel(BaseModel):
 class InvestmentCompareRequestModel(BaseModel):
     """Request model for comparing historical B3 investment alternatives."""
 
-    asset_ids: List[str] = Field(default_factory=list)
-    custom_portfolios: List[InvestmentCustomPortfolioRequestModel] = Field(default_factory=list)
+    asset_ids: List[str] = Field(default_factory=list, max_length=50)
+    custom_portfolios: List[InvestmentCustomPortfolioRequestModel] = Field(
+        default_factory=list, max_length=20
+    )
     start_date: str = Field(default="2021-01-01")
     end_date: Optional[str] = Field(default=None)
     initial_capital: float = Field(default=10000.0, gt=0.0)
     monthly_contribution: float = Field(default=0.0, ge=0.0)
-    benchmark_ids: List[str] = Field(default_factory=list)
+    benchmark_ids: List[str] = Field(default_factory=list, max_length=20)
     fixed_income_study_mode: str = Field(default="auto")
     fixed_income_tax_treatment: str = Field(default="gross")
     fixed_income_window_frequency: str = Field(default="monthly")
@@ -651,12 +493,12 @@ class InvestmentMarketRankingsRequestModel(BaseModel):
     """Request model for a market-rankings snapshot over a preset or custom universe."""
 
     preset_id: str = Field(default="first_steps")
-    asset_ids: List[str] = Field(default_factory=list)
+    asset_ids: List[str] = Field(default_factory=list, max_length=100)
     start_date: str = Field(default="2021-01-01")
     end_date: Optional[str] = Field(default=None)
     initial_capital: float = Field(default=10000.0, gt=0.0)
     monthly_contribution: float = Field(default=0.0, ge=0.0)
-    benchmark_ids: List[str] = Field(default_factory=lambda: ["selic_cash"])
+    benchmark_ids: List[str] = Field(default_factory=lambda: ["selic_cash"], max_length=20)
     decision_profile: InvestmentDecisionProfileRequestModel = Field(
         default_factory=InvestmentDecisionProfileRequestModel
     )
@@ -1069,7 +911,9 @@ class OptimizationPlanRequest(BaseModel):
         description="Per-strategy search-space overrides",
     )
     mode: str = Field(default="grid", description="Optimization mode: grid or random")
-    max_trials: Optional[int] = Field(None, description="Optional cap on generated trials")
+    max_trials: Optional[int] = Field(
+        100, ge=1, le=500, description="Bounded cap on generated trials"
+    )
     random_seed: int = Field(default=42, description="Random seed for deterministic planning")
     objective: str = Field(default="sharpe_ratio", description="Metric used for ranking")
     direction: str = Field(default="maximize", description="maximize or minimize")
@@ -1083,9 +927,9 @@ class WalkForwardRequestModel(BaseModel):
         None,
         description="Strategy names to include in validation",
     )
-    train_window_days: int = Field(default=90, description="Rows per training window")
-    test_window_days: int = Field(default=30, description="Rows per test window")
-    step_days: int = Field(default=30, description="Rows to advance between windows")
+    train_window_days: int = Field(default=90, ge=2, le=10000)
+    test_window_days: int = Field(default=30, ge=1, le=5000)
+    step_days: int = Field(default=30, ge=1, le=5000)
 
 
 class MonteCarloRequestModel(BaseModel):
@@ -1097,7 +941,7 @@ class MonteCarloRequestModel(BaseModel):
         None,
         description="Strategy names to include in the analysis",
     )
-    simulation_count: int = Field(default=500, description="Number of Monte Carlo simulations")
+    simulation_count: int = Field(default=500, ge=1, le=20000)
     random_seed: int = Field(default=42, description="Random seed for deterministic sampling")
     method: str = Field(
         default="moving_block_bootstrap",

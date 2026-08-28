@@ -2,12 +2,17 @@
 
 from __future__ import annotations
 
+import hashlib
 from datetime import UTC, datetime
 from typing import Any
 
+import pandas as pd
+
+from src.investing_workbench.infrastructure.market_data import inspect_calendar_coverage
 from src.investing_workbench.infrastructure.persistence.pairs_repo import (
     LocalPairsBacktestsRepository,
 )
+from src.investing_workbench.infrastructure.provenance import build_runtime_provenance
 
 from .contracts import PairsContext
 from .dto import PairsBacktestManifest, PairsBacktestResults
@@ -54,6 +59,14 @@ class PairsArtifactsService:
     ) -> dict[str, Any]:
         """Persist one normalized pairs manifest plus results payload."""
         created_at = datetime.now(UTC).isoformat()
+        artifact_dir = self.repository.base_dir / backtest_id
+        data_fingerprints = {
+            ticker: self._fingerprint(data) for ticker, data in context.data_by_ticker.items()
+        }
+        calendar_coverage = {
+            ticker: inspect_calendar_coverage(data.index, asset=f"{ticker}.SA").to_dict()
+            for ticker, data in context.data_by_ticker.items()
+        }
         manifest = PairsBacktestManifest(
             pairs_backtest_id=backtest_id,
             created_at=created_at,
@@ -76,6 +89,10 @@ class PairsArtifactsService:
             benchmark_ids=benchmark_ids,
             candidate_pair_count=len(candidate_pairs),
             reconstitution_segment_count=len(reconstitution_plan),
+            data_fingerprints=data_fingerprints,
+            calendar_coverage=calendar_coverage,
+            provenance=build_runtime_provenance(),
+            artifact_integrity_path=str(artifact_dir / "integrity.json"),
             warnings=warnings,
         ).to_dict()
         results = PairsBacktestResults(
@@ -102,5 +119,11 @@ class PairsArtifactsService:
             backtest_id=backtest_id,
             manifest=manifest,
             results=results,
+            data_snapshots=context.data_by_ticker,
         )
         return results
+
+    @staticmethod
+    def _fingerprint(data: pd.DataFrame) -> str:
+        hashed = pd.util.hash_pandas_object(data, index=True)
+        return hashlib.sha256(hashed.values.tobytes()).hexdigest()

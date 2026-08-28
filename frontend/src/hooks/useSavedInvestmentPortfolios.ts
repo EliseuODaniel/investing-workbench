@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import { apiClient } from '../lib/api';
+import { readVersionedStorage, writeVersionedStorage } from '../lib/versionedStorage';
 import {
   InvestmentCustomPortfolioRequestPayload,
   SavedInvestmentPortfolioPayload,
 } from '../types/api';
 
-const STORAGE_KEY = 'investing-workbench.saved-investment-portfolios.v1';
+const STORAGE_KEY = 'investing-workbench.saved-investment-portfolios.v2';
+const LEGACY_STORAGE_KEY = 'investing-workbench.saved-investment-portfolios.v1';
+const STORAGE_VERSION = 2;
 
 export function useSavedInvestmentPortfolios() {
   const [savedPortfolios, setSavedPortfolios] = useState<SavedInvestmentPortfolioPayload[]>([]);
@@ -103,31 +106,32 @@ function mergePortfolios(
 }
 
 function readSavedPortfolios(): SavedInvestmentPortfolioPayload[] {
-  if (typeof window === 'undefined') {
-    return [];
-  }
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      return [];
-    }
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) {
-      return [];
-    }
-    return parsed.filter(isSavedPortfolio).sort((left, right) =>
+  return (readVersionedStorage({
+    key: STORAGE_KEY,
+    legacyKeys: [LEGACY_STORAGE_KEY],
+    schemaVersion: STORAGE_VERSION,
+    parse: parseSavedPortfolios,
+  }) ?? []).sort((left, right) =>
       right.updated_at.localeCompare(left.updated_at)
     );
-  } catch {
-    return [];
-  }
 }
 
 function writeSavedPortfolios(portfolios: SavedInvestmentPortfolioPayload[]) {
-  if (typeof window === 'undefined') {
-    return;
+  writeVersionedStorage(
+    { key: STORAGE_KEY, schemaVersion: STORAGE_VERSION },
+    portfolios
+  );
+}
+
+function parseSavedPortfolios(value: unknown): SavedInvestmentPortfolioPayload[] | null {
+  if (!Array.isArray(value)) {
+    return null;
   }
-  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(portfolios));
+  return value.filter(isSavedPortfolio).map((portfolio) => ({
+    ...portfolio,
+    created_at: portfolio.created_at || new Date(0).toISOString(),
+    updated_at: portfolio.updated_at || portfolio.created_at || new Date(0).toISOString(),
+  }));
 }
 
 function isSavedPortfolio(value: unknown): value is SavedInvestmentPortfolioPayload {
@@ -138,6 +142,8 @@ function isSavedPortfolio(value: unknown): value is SavedInvestmentPortfolioPayl
   return (
     typeof candidate.portfolio_id === 'string' &&
     typeof candidate.label === 'string' &&
+    (candidate.created_at === undefined || typeof candidate.created_at === 'string') &&
+    (candidate.updated_at === undefined || typeof candidate.updated_at === 'string') &&
     Array.isArray(candidate.components) &&
     candidate.components.length >= 2
   );

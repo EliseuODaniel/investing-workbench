@@ -1,4 +1,12 @@
-import { Database, Fingerprint, Settings2 } from 'lucide-react';
+import {
+  CalendarDays,
+  CheckCircle2,
+  Database,
+  Fingerprint,
+  Settings2,
+  ShieldAlert,
+} from 'lucide-react';
+import { DefinitionTooltip } from './ui/Help';
 import { RunConfigSnapshot, RunDataProfile } from '../types/api';
 
 interface RunArtifactsPanelProps {
@@ -18,6 +26,9 @@ export default function RunArtifactsPanel({
     return null;
   }
 
+  const integrity = dataProfile?.artifact_integrity;
+  const integrityOk = integrity?.status === 'verified';
+
   return (
     <div className="card">
       <div className="flex items-center justify-between mb-4">
@@ -27,6 +38,33 @@ export default function RunArtifactsPanel({
             Artefatos da execução
           </h3>
         </div>
+        {integrity ? (
+          <DefinitionTooltip
+            label={
+              integrityOk
+                ? 'Os arquivos conferem com os hashes gravados ao final da execução.'
+                : integrity.status === 'failed'
+                  ? 'Ao menos um arquivo foi alterado ou removido depois da execução.'
+                  : 'Esta execução antiga não possui recibo de integridade.'
+            }
+          >
+            <span
+              className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium ${
+                integrityOk
+                  ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200'
+                  : 'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-100'
+              }`}
+              tabIndex={0}
+            >
+              {integrityOk ? (
+                <CheckCircle2 className="h-3.5 w-3.5" />
+              ) : (
+                <ShieldAlert className="h-3.5 w-3.5" />
+              )}
+              {integrityOk ? 'Íntegra' : integrity.status === 'failed' ? 'Alterada' : 'Sem recibo'}
+            </span>
+          </DefinitionTooltip>
+        ) : null}
       </div>
 
       {isLoading ? (
@@ -48,6 +86,22 @@ export default function RunArtifactsPanel({
                     {dataProfile.asset}
                   </div>
                 </div>
+                {dataProfile.calendar ? (
+                  <DefinitionTooltip label="Cobertura observada contra o calendário oficial do mercado.">
+                    <div className="rounded-lg bg-gray-50 p-2 dark:bg-gray-800" tabIndex={0}>
+                      <div className="flex items-center gap-1 text-gray-500 dark:text-gray-400">
+                        <CalendarDays className="h-3.5 w-3.5" /> Calendário
+                      </div>
+                      <div className="font-medium text-gray-900 dark:text-gray-100">
+                        {dataProfile.calendar.name} ·{' '}
+                        {(dataProfile.calendar.coverage_ratio * 100).toLocaleString('pt-BR', {
+                          maximumFractionDigits: 1,
+                        })}
+                        %
+                      </div>
+                    </div>
+                  </DefinitionTooltip>
+                ) : null}
                 <div>
                   <div className="text-gray-500 dark:text-gray-400">Linhas</div>
                   <div className="font-medium text-gray-900 dark:text-gray-100">

@@ -10,7 +10,6 @@ from uuid import uuid4
 import numpy as np
 import pandas as pd
 
-from src.data import get_data
 from src.investing_workbench.application.datasets import DatasetCatalogService
 from src.investing_workbench.domain.pairs_trading import (
     BorrowOverride,
@@ -20,6 +19,12 @@ from src.investing_workbench.domain.pairs_trading import (
 from src.investing_workbench.domain.pairs_trading.statistics import (
     estimate_pair_stability,
     evaluate_pair_orientations,
+)
+from src.investing_workbench.infrastructure.market_data import (
+    LegacySelicDataProvider,
+)
+from src.investing_workbench.infrastructure.market_data import (
+    load_market_data as get_data,
 )
 from src.investing_workbench.infrastructure.persistence.pairs_repo import (
     LocalPairsBacktestsRepository,
@@ -914,6 +919,7 @@ class PairsTradingService:
             sector_map={ticker: sector_map[ticker] for ticker in data_by_ticker},
             config=base_config,
             borrow_overrides=borrow_overrides,
+            cash_yield_data_provider=LegacySelicDataProvider(),
         )
         common_index = backtester.common_index
         if len(common_index) < max(base_config.formation_window + base_config.test_window, 80):

@@ -7,7 +7,9 @@ import pytest
 
 from src.investing_workbench.domain.backtest import BacktestCoreEngine
 from src.investing_workbench.domain.execution import OrderFill, OrderSide
+from src.investing_workbench.domain.market_data import CorporateActionKind
 from src.investing_workbench.domain.portfolio import PortfolioLedger
+from src.strategies.trend_ma_cross import TrendMACrossStrategy
 
 
 def test_portfolio_ledger_builds_aggregated_position() -> None:
@@ -70,3 +72,45 @@ def test_core_engine_preserves_legacy_run_contract() -> None:
     assert result["open_layers"] == 0
     assert result["final_cash"] > engine.initial_cash
     assert engine.state.trades[-1].action == "SELL"
+
+
+def test_stock_split_event_keeps_strategy_and_ledger_quantities_aligned() -> None:
+    engine = BacktestCoreEngine(initial_cash=10000.0, close_positions_at_end=False)
+
+    class DeterministicTrendStrategy(TrendMACrossStrategy):
+        def __init__(self) -> None:
+            super().__init__(short_ma_period=1, long_ma_period=2, min_cash_reserve=0.0)
+            self.seen_actions = []
+            self.bar_number = 0
+
+        def on_corporate_action(self, event, eng) -> None:
+            self.seen_actions.append(event.kind)
+            super().on_corporate_action(event, eng)
+
+        def on_bar(self, row, eng) -> None:
+            self.bar_number += 1
+            if self.bar_number == 1:
+                self._enter_position(row.name, float(row["Close"]), eng)
+            elif self.bar_number == 2:
+                self._exit_position(row.name, float(row["Close"]), eng)
+
+    strategy = DeterministicTrendStrategy()
+    data = pd.DataFrame(
+        {
+            "Open": [100.0, 50.0],
+            "High": [100.0, 50.0],
+            "Low": [100.0, 50.0],
+            "Close": [100.0, 50.0],
+            "Volume": [1000.0, 1000.0],
+            "Dividends": [0.0, 0.0],
+            "Stock Splits": [0.0, 2.0],
+        },
+        index=pd.to_datetime(["2024-01-02", "2024-01-03"]),
+    )
+
+    result = engine.run(data, strategy)
+
+    assert strategy.seen_actions == [CorporateActionKind.STOCK_SPLIT]
+    assert result["open_layers"] == 0
+    assert result["final_cash"] == pytest.approx(10000.0)
+    assert result["trades"].iloc[-1]["quantity"] == pytest.approx(200.0)

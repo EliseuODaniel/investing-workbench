@@ -109,39 +109,46 @@ investing-workbench/
 
 ### Option 1: Interactive Web UI (Recommended)
 
-1. **Start Backend API**
+1. **Install once**
 ```bash
-# Clone and setup
 git clone <repository-url>
 cd investing-workbench
 uv sync --extra dev
-
-# Start FastAPI server
-uv run uvicorn src.api.main:app --reload --port 8001
-```
-
-2. **Start Frontend**
-```bash
-# Open new terminal
 cd frontend
 nvm use  # or any Node 22.x runtime that honors frontend/.nvmrc
 npm install
-cp .env.example .env  # optional; /api uses the Vite proxy by default
-npm run dev
+cd ..
+```
+
+2. **Build and start everything**
+
+```bash
+uv run iwb system serve --open
+# equivalent: make start
+```
+
+The command builds the frontend, serves it with the API in one loopback-only process, and uses the
+same-origin `/api` contract. Open **http://127.0.0.1:8001**. Use `--no-build` to reuse an existing
+`frontend/dist` during quick restarts.
+
+For frontend development with hot reload, run the API on the proxy's canonical port and Vite in a
+second terminal:
+
+```bash
+uv run uvicorn src.api.main:app --reload --host 127.0.0.1 --port 18001
+cd frontend && npm run dev
 ```
 
 `frontend/.env` is intentionally ignored. Keep only non-secret local settings there and update
-`frontend/.env.example` whenever a required frontend variable is introduced.
-The browser uses one API origin (`/api`) by default; Vite proxies it to
-`http://127.0.0.1:18001`. Set `VITE_API_BASE` only when intentionally using a
-different deployment contract.
+`frontend/.env.example` whenever a required frontend variable is introduced. Set `VITE_API_BASE`
+only when intentionally changing the same-origin/proxy contract.
 
 If you want heavy async jobs to run outside the API process, start the backend in detached mode and
 run a dedicated worker:
 
 ```bash
 export BITCOIN_MARTINGALE_BACKTEST_JOB_EXECUTION_MODE=detached
-uv run uvicorn src.api.main:app --reload --port 8001
+uv run iwb system serve
 
 # Open another terminal
 uv run python -m src backtest-jobs-worker --poll-interval 1.0
@@ -151,7 +158,7 @@ uv run python -m src pairs-backtest-jobs-worker --poll-interval 1.0
 ```
 
 3. **Access Web Interface**
-- Open **http://localhost:5173**
+- Open **http://127.0.0.1:8001** (or `http://localhost:5173` in hot-reload mode)
 - Open **Investimentos** in the main navigation to compare B3 alternatives with the same capital and aporte schedule
 - Use the preset **Carteira 40+ (video)** to compare the video-inspired allocation against `SELIC`, `BOVA11`, and other B3 alternatives
 - Select configuration (aggressive, conservative, martingale)
@@ -205,15 +212,22 @@ uv run python -m black --check src/api src/investing_workbench tests
 uv run mypy src/investing_workbench
 cd frontend && npm run lint
 cd frontend && npm test -- --run
+cd frontend && npm run api:check
 cd frontend && npm run build
 ```
+
+The FastAPI schema is committed at `contracts/openapi.json`; the frontend types in
+`frontend/src/types/generated-api.ts` are generated from it. After changing an endpoint or
+Pydantic contract, run `cd frontend && npm run api:generate`. Do not edit either generated file
+manually. CI runs `npm run api:check` to reject contract drift.
 
 ### Persisted Runs
 
 - Every `POST /backtest` call now persists a run manifest and serialized response under `runs/<run_id>/`.
 - Heavy backtests can also be queued through `POST /backtest/jobs`, then monitored with `GET /backtest/jobs` and `GET /backtest/jobs/{job_id}`.
 - Async jobs support cancellation and retry through `POST /backtest/jobs/{job_id}/cancel` and `POST /backtest/jobs/{job_id}/resume`.
-- Queued or running async jobs are now recovered automatically after a process restart and re-queued with a new attempt count.
+- Job metadata uses transactional local SQLite storage with expiring worker leases, heartbeats, and fencing tokens; a restart never steals work from a live worker and safely recovers expired executions.
+- Async job submissions accept an optional `Idempotency-Key` header so a retried identical request returns the original job instead of duplicating work.
 - Async jobs can also run in detached mode through `BITCOIN_MARTINGALE_BACKTEST_JOB_EXECUTION_MODE=detached` plus `python -m src backtest-jobs-worker`.
 - Completed async jobs expose the same persisted payload contract through `GET /backtest/jobs/{job_id}/response`.
 - The API response includes `run_info.run_id`, `artifact_dir`, artifact paths, and a `data_fingerprint`.

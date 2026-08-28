@@ -37,9 +37,7 @@ async def plan_optimization(payload: OptimizationPlanRequest, request: Request) 
 
 
 @router.post("/optimizations")
-async def execute_optimization(
-    payload: OptimizationPlanRequest, request: Request
-) -> dict[str, Any]:
+def execute_optimization(payload: OptimizationPlanRequest, request: Request) -> dict[str, Any]:
     """Execute and persist an optimization job."""
     try:
         optimization_request = to_optimization_request(payload)
@@ -201,7 +199,7 @@ async def get_optimization_results(optimization_id: str, request: Request) -> di
 
 
 @router.post("/walkforward")
-async def execute_walkforward(payload: WalkForwardRequestModel, request: Request) -> dict[str, Any]:
+def execute_walkforward(payload: WalkForwardRequestModel, request: Request) -> dict[str, Any]:
     """Execute and persist walk-forward validation."""
     try:
         walkforward_request = to_walkforward_request(payload)
@@ -239,7 +237,7 @@ async def get_walkforward_results(walkforward_id: str, request: Request) -> dict
 
 
 @router.post("/montecarlo")
-async def execute_montecarlo(payload: MonteCarloRequestModel, request: Request) -> dict[str, Any]:
+def execute_montecarlo(payload: MonteCarloRequestModel, request: Request) -> dict[str, Any]:
     """Execute and persist Monte Carlo robustness analysis."""
     try:
         montecarlo_request = to_montecarlo_request(payload)

@@ -55,15 +55,11 @@ class MetricsService:
             equity = result["equity"]["equity"]
             trades = result["trades"]
 
-            if len(equity) > 0:
-                start_price = result.get("start_price", 1.0)
-                end_price = result.get("end_price", 1.0)
-                buy_hold_return = (end_price - start_price) / start_price
-                buy_hold_equity = initial_capital * (1 + buy_hold_return)
-            else:
-                buy_hold_equity = initial_capital
-
-            benchmark = pd.Series([buy_hold_equity] * len(equity), index=equity.index)
+            benchmark = result.get("benchmark_equity")
+            if isinstance(benchmark, pd.DataFrame):
+                benchmark = benchmark.get("equity")
+            if not isinstance(benchmark, pd.Series):
+                benchmark = None
             metrics = self.calculate(
                 equity=equity,
                 trades=trades,

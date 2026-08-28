@@ -7,6 +7,8 @@ from typing import Any
 
 import pandas as pd
 
+from src.investing_workbench.domain.market_data import CorporateActionEvent, CorporateActionKind
+
 from .base import Strategy
 
 
@@ -83,8 +85,6 @@ class LongOnlyPriceLadderStrategy(Strategy):
         low_price = float(row["Low"])
         close_price = float(row["Close"])
 
-        self._apply_split_adjustment(row)
-
         if not self.initialized:
             execution_price = open_price if self.initial_execution_price == "open" else close_price
             self._execute_buy(
@@ -119,14 +119,14 @@ class LongOnlyPriceLadderStrategy(Strategy):
             )
             current_price = next_price
 
-    def _apply_split_adjustment(self, row: pd.Series) -> None:
-        split_factor = float(row.get("Stock Splits", 0.0) or 0.0)
-        if split_factor <= 0:
+    def on_corporate_action(self, event: CorporateActionEvent, engine) -> None:
+        """Keep the ladder reference and quantity aligned with ledger splits."""
+        if event.kind != CorporateActionKind.STOCK_SPLIT:
             return
 
         if self.last_trade_price is not None:
-            self.last_trade_price /= split_factor
-        self.position_shares *= split_factor
+            self.last_trade_price /= event.value
+        self.position_shares *= event.value
         # Total cost basis is unchanged; average cost per share drops with the split.
 
     def _build_intrabar_path(

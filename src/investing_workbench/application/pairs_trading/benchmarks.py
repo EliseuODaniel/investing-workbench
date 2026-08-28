@@ -6,14 +6,25 @@ from typing import Any
 
 import pandas as pd
 
-from src.data import get_data
-from src.selic import get_daily_rate, get_or_create_daily_selic_data
+from src.investing_workbench.domain.portfolio.benchmarks import BuyAndHoldBenchmarkBuilder
+from src.investing_workbench.infrastructure.market_data import (
+    get_daily_selic_rate as get_daily_rate,
+)
+from src.investing_workbench.infrastructure.market_data import (
+    load_daily_selic_data as get_or_create_daily_selic_data,
+)
+from src.investing_workbench.infrastructure.market_data import (
+    load_market_data as get_data,
+)
 
 from .contracts import PairsContext
 
 
 class PairsBenchmarkService:
     """Build and normalize benchmark series used by pairs workflows."""
+
+    def __init__(self, buy_hold_builder: BuyAndHoldBenchmarkBuilder | None = None) -> None:
+        self.buy_hold_builder = buy_hold_builder or BuyAndHoldBenchmarkBuilder()
 
     def default_benchmark_ids(self, preset_metadata: dict[str, Any] | None) -> list[str]:
         """Return the default benchmark IDs for one resolved preset."""
@@ -88,8 +99,7 @@ class PairsBenchmarkService:
                     data_source=benchmark_id,
                     include_actions=True,
                 )
-                close = dataframe["Adj Close"] if "Adj Close" in dataframe else dataframe["Close"]
-                series = self.buy_hold_equity(close, initial_capital, common_index)
+                series = self.buy_hold_equity(dataframe, initial_capital, common_index)
                 if series.empty:
                     raise ValueError("Benchmark series returned no aligned observations")
                 benchmarks.append(
@@ -181,15 +191,12 @@ class PairsBenchmarkService:
 
     def buy_hold_equity(
         self,
-        series: pd.Series,
+        data: pd.DataFrame,
         initial_capital: float,
         index: pd.Index,
     ) -> pd.Series:
         """Build one buy-and-hold equity series aligned to the requested index."""
-        aligned = pd.Series(series, dtype=float).reindex(index).ffill().dropna()
-        if aligned.empty:
-            return pd.Series(dtype=float)
-        return (aligned / aligned.iloc[0]) * initial_capital
+        return self.buy_hold_builder.build_series(data, initial_capital, index)
 
     def equal_weight_benchmark(
         self,
@@ -202,15 +209,14 @@ class PairsBenchmarkService:
         """Build an equal-weight benchmark from the current universe."""
         components: list[pd.Series] = []
         for ticker in tickers:
-            series = (
-                pd.Series(data_by_ticker[ticker]["Adj Close"], dtype=float)
-                .reindex(index)
-                .ffill()
-                .dropna()
+            series = self.buy_hold_builder.build_series(
+                data_by_ticker[ticker],
+                1.0,
+                index,
             )
             if series.empty:
                 continue
-            components.append(series / series.iloc[0])
+            components.append(series)
         if not components:
             return pd.Series(dtype=float)
         combined = pd.concat(components, axis=1).dropna()

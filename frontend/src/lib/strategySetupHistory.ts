@@ -5,9 +5,13 @@ import type {
   StrategySetupPlanPayload,
 } from '../types/api';
 import type { PairsSetupHandoff } from './pairsPayload';
+import { readVersionedStorage, writeVersionedStorage } from './versionedStorage';
 
 export const SETUP_RUN_HISTORY_STORAGE_KEY =
+  'investing-workbench.strategy-setup-runs.v2';
+const LEGACY_SETUP_RUN_HISTORY_STORAGE_KEY =
   'investing-workbench.strategy-setup-runs.v1';
+const STORAGE_VERSION = 2;
 
 export type StrategySetupRunHistoryItem = SavedStrategySetupRunPayload;
 
@@ -63,25 +67,20 @@ export function buildRunHistoryItem(
 }
 
 export function readSetupRunHistory(): StrategySetupRunHistoryItem[] {
-  if (typeof window === 'undefined') {
-    return [];
-  }
-  try {
-    const raw = window.localStorage.getItem(SETUP_RUN_HISTORY_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed.filter(isSetupRunHistoryItem);
-  } catch {
-    return [];
-  }
+  return readVersionedStorage({
+    key: SETUP_RUN_HISTORY_STORAGE_KEY,
+    legacyKeys: [LEGACY_SETUP_RUN_HISTORY_STORAGE_KEY],
+    schemaVersion: STORAGE_VERSION,
+    parse: (value) =>
+      Array.isArray(value) ? value.filter(isSetupRunHistoryItem) : null,
+  }) ?? [];
 }
 
 export function writeSetupRunHistory(items: StrategySetupRunHistoryItem[]) {
-  if (typeof window === 'undefined') {
-    return;
-  }
-  window.localStorage.setItem(SETUP_RUN_HISTORY_STORAGE_KEY, JSON.stringify(items));
+  writeVersionedStorage(
+    { key: SETUP_RUN_HISTORY_STORAGE_KEY, schemaVersion: STORAGE_VERSION },
+    items
+  );
 }
 
 export function mergeSetupRunHistory(

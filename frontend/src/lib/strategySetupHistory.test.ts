@@ -146,9 +146,13 @@ describe('strategySetupHistory', () => {
       },
     ]);
     const raw = window.localStorage.getItem(SETUP_RUN_HISTORY_STORAGE_KEY);
+    const envelope = raw ? JSON.parse(raw) : { schema_version: 2, data: [] };
     window.localStorage.setItem(
       SETUP_RUN_HISTORY_STORAGE_KEY,
-      JSON.stringify([...(raw ? JSON.parse(raw) : []), { strategy_id: 'broken' }])
+      JSON.stringify({
+        ...envelope,
+        data: [...envelope.data, { strategy_id: 'broken' }],
+      })
     );
 
     expect(readSetupRunHistory()).toEqual([

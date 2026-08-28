@@ -8,6 +8,11 @@ from .analyzers import (
     RiskAdjustedAnalyzer,
     TradeStatisticsAnalyzer,
 )
+from .research_validation import (
+    deflated_sharpe_probability,
+    expected_maximum_sharpe,
+    probability_of_backtest_overfitting,
+)
 from .service import MetricsService
 
 __all__ = [
@@ -18,4 +23,7 @@ __all__ = [
     "ReturnsAnalyzer",
     "RiskAdjustedAnalyzer",
     "TradeStatisticsAnalyzer",
+    "deflated_sharpe_probability",
+    "expected_maximum_sharpe",
+    "probability_of_backtest_overfitting",
 ]

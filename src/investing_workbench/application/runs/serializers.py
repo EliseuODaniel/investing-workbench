@@ -7,7 +7,8 @@ from typing import Any
 
 import pandas as pd
 
-from src.api.models import (
+from src.config import AppConfig
+from src.investing_workbench.application.runs.contracts import (
     BacktestResponse,
     BenchmarkResult,
     ConfigInfo,
@@ -18,7 +19,7 @@ from src.api.models import (
     StrategyResult,
     Trade,
 )
-from src.config import AppConfig
+from src.investing_workbench.domain.portfolio.benchmarks import BuyAndHoldBenchmarkBuilder
 from src.metrics import calculate_metrics
 
 
@@ -56,6 +57,9 @@ def _extract_strategy_names(strategies: Any) -> list[str]:
 class RunResponseSerializer:
     """Convert raw engine outputs into the stable API response contract."""
 
+    def __init__(self, buy_hold_builder: BuyAndHoldBenchmarkBuilder | None = None) -> None:
+        self.buy_hold_builder = buy_hold_builder or BuyAndHoldBenchmarkBuilder()
+
     def build_response(
         self,
         *,
@@ -84,19 +88,14 @@ class RunResponseSerializer:
         )
 
     def build_buy_hold_curve(self, data: pd.DataFrame, initial_capital: float) -> list[EquityPoint]:
-        initial_price = float(data.iloc[0]["Close"])
-        curve: list[EquityPoint] = []
-        for timestamp, row in data.iterrows():
-            current_price = float(row["Close"])
-            buy_hold_value = initial_capital * (current_price / initial_price)
-            curve.append(
-                EquityPoint(
-                    timestamp=timestamp.isoformat(),
-                    equity=buy_hold_value,
-                    cash=initial_capital,
-                )
+        return [
+            EquityPoint(
+                timestamp=point.timestamp.isoformat(),
+                equity=point.equity,
+                cash=point.cash,
             )
-        return curve
+            for point in self.buy_hold_builder.build(data, initial_capital)
+        ]
 
     def build_strategy_result(
         self,

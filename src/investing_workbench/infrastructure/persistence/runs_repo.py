@@ -3,13 +3,18 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import io
 import json
+import shutil
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, cast
 
-from src.api.models import BacktestResponse
+import pandas as pd
+from pydantic import BaseModel
+
 from src.investing_workbench.domain.runs import RunManifest
 
 
@@ -22,7 +27,9 @@ class PersistedRunArtifacts:
     response_path: Path
     config_snapshot_path: Path
     data_profile_path: Path
+    data_snapshot_path: Path
     report_path: Path
+    artifact_integrity_path: Path
 
 
 class LocalRunsRepository:
@@ -35,38 +42,64 @@ class LocalRunsRepository:
         self,
         *,
         manifest: RunManifest,
-        response: BacktestResponse,
+        response: BaseModel,
         config_snapshot: dict[str, Any],
         data_profile: dict[str, Any],
+        data_snapshot: pd.DataFrame,
         report_html: str,
     ) -> PersistedRunArtifacts:
-        """Persist manifest and response data for a run."""
+        """Persist a new immutable run bundle and its integrity receipt."""
         artifact_dir = self.base_dir / manifest.run_id
-        artifact_dir.mkdir(parents=True, exist_ok=True)
+        if artifact_dir.exists():
+            raise FileExistsError(
+                f"Run artifacts already exist and are immutable: {manifest.run_id}"
+            )
+        self.base_dir.mkdir(parents=True, exist_ok=True)
+        temporary_dir = Path(tempfile.mkdtemp(prefix=f".{manifest.run_id}-", dir=self.base_dir))
+        try:
+            (temporary_dir / "manifest.json").write_text(
+                json.dumps(manifest.to_dict(), indent=2, sort_keys=True), encoding="utf-8"
+            )
+            (temporary_dir / "response.json").write_text(
+                json.dumps(response.model_dump(mode="json"), indent=2, sort_keys=True),
+                encoding="utf-8",
+            )
+            (temporary_dir / "config_resolved.json").write_text(
+                json.dumps(config_snapshot, indent=2, sort_keys=True), encoding="utf-8"
+            )
+            (temporary_dir / "data_profile.json").write_text(
+                json.dumps(data_profile, indent=2, sort_keys=True), encoding="utf-8"
+            )
+            data_snapshot.to_parquet(temporary_dir / "data_snapshot.parquet", index=True)
+            (temporary_dir / "report.html").write_text(report_html, encoding="utf-8")
+            tracked = (
+                "manifest.json",
+                "response.json",
+                "config_resolved.json",
+                "data_profile.json",
+                "data_snapshot.parquet",
+                "report.html",
+            )
+            integrity = {
+                "schema_version": 1,
+                "algorithm": "sha256",
+                "files": {name: self._sha256_file(temporary_dir / name) for name in tracked},
+            }
+            (temporary_dir / "integrity.json").write_text(
+                json.dumps(integrity, indent=2, sort_keys=True), encoding="utf-8"
+            )
+            temporary_dir.rename(artifact_dir)
+        except Exception:
+            shutil.rmtree(temporary_dir, ignore_errors=True)
+            raise
 
         manifest_path = artifact_dir / "manifest.json"
         response_path = artifact_dir / "response.json"
         config_snapshot_path = artifact_dir / "config_resolved.json"
         data_profile_path = artifact_dir / "data_profile.json"
+        data_snapshot_path = artifact_dir / "data_snapshot.parquet"
         report_path = artifact_dir / "report.html"
-
-        manifest_path.write_text(
-            json.dumps(manifest.to_dict(), indent=2, sort_keys=True),
-            encoding="utf-8",
-        )
-        response_path.write_text(
-            json.dumps(response.model_dump(mode="json"), indent=2, sort_keys=True),
-            encoding="utf-8",
-        )
-        config_snapshot_path.write_text(
-            json.dumps(config_snapshot, indent=2, sort_keys=True),
-            encoding="utf-8",
-        )
-        data_profile_path.write_text(
-            json.dumps(data_profile, indent=2, sort_keys=True),
-            encoding="utf-8",
-        )
-        report_path.write_text(report_html, encoding="utf-8")
+        artifact_integrity_path = artifact_dir / "integrity.json"
 
         return PersistedRunArtifacts(
             artifact_dir=artifact_dir,
@@ -74,8 +107,51 @@ class LocalRunsRepository:
             response_path=response_path,
             config_snapshot_path=config_snapshot_path,
             data_profile_path=data_profile_path,
+            data_snapshot_path=data_snapshot_path,
             report_path=report_path,
+            artifact_integrity_path=artifact_integrity_path,
         )
+
+    @staticmethod
+    def _sha256_file(path: Path) -> str:
+        digest = hashlib.sha256()
+        with path.open("rb") as handle:
+            for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+                digest.update(chunk)
+        return digest.hexdigest()
+
+    def verify_run_integrity(self, run_id: str) -> dict[str, object]:
+        """Verify every tracked artifact; legacy bundles report unavailable integrity."""
+        artifact_dir = self.base_dir / run_id
+        integrity_path = artifact_dir / "integrity.json"
+        if not integrity_path.exists():
+            return {"status": "unavailable", "verified": False, "files": {}}
+        receipt = json.loads(integrity_path.read_text(encoding="utf-8"))
+        expected = cast(dict[str, str], receipt.get("files", {}))
+        actual: dict[str, dict[str, object]] = {}
+        verified = True
+        for name, checksum in expected.items():
+            path = artifact_dir / name
+            observed = self._sha256_file(path) if path.exists() else None
+            matches = observed == checksum
+            actual[name] = {
+                "expected_sha256": checksum,
+                "actual_sha256": observed,
+                "matches": matches,
+            }
+            verified = verified and matches
+        return {
+            "status": "verified" if verified else "failed",
+            "verified": verified,
+            "files": actual,
+        }
+
+    def get_data_snapshot(self, run_id: str) -> pd.DataFrame:
+        """Load the exact dataframe frozen for a run."""
+        snapshot_path = self.base_dir / run_id / "data_snapshot.parquet"
+        if not snapshot_path.exists():
+            raise FileNotFoundError(f"Run data snapshot not found: {run_id}")
+        return pd.read_parquet(snapshot_path)
 
     def get_manifest(self, run_id: str) -> dict[str, object]:
         """Load a persisted manifest by run id."""

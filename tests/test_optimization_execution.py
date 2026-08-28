@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from src.investing_workbench.application.optimizations import OptimizationExecutionService
 from src.investing_workbench.application.runs import RunBacktestService
 from src.investing_workbench.domain.optimizations import (
@@ -43,6 +45,13 @@ def test_optimization_execution_persists_manifest_and_ranked_results(tmp_path: P
     assert manifest["completed_trial_count"] == 2
     assert persisted_results["optimization_id"] == result.optimization_id
     assert len(persisted_results["ranked_results"]) == 2
+    assert len(persisted_results["trial_ledger"]) == 2
+    assert [item["trial_number"] for item in persisted_results["trial_ledger"]] == [1, 2]
+    assert all(item["input_fingerprint"] for item in persisted_results["trial_ledger"])
+    assert manifest["plan_fingerprint"]
+    assert manifest["provenance"]["source_revision"]
+    assert manifest["research_validation"]["trial_ledger"]["complete"] is True
+    assert manifest["research_validation"]["deflated_sharpe"]["trial_count"] == 2
     assert all(item.metrics["optimization_trial_count"] == 2 for item in result.results)
     assert all(
         0.0 <= item.metrics["multiple_testing_adjusted_sharpe_confidence"] <= 1.0
@@ -104,3 +113,21 @@ def test_optimization_execution_marks_trials_failed_for_unknown_objective(
     assert result.completed_trial_count == 0
     assert result.results[0].status == "failed"
     assert "missing_metric" in (result.results[0].error or "")
+
+
+def test_optimization_planner_rejects_explosive_search_space() -> None:
+    from src.investing_workbench.application.optimizations import OptimizationPlanningService
+
+    request = OptimizationRequest(
+        config_path="configs/test.yaml",
+        strategy_names=["Simple Martingale"],
+        parameter_space={
+            "base_bet": {"values": list(range(100))},
+            "multiplier": {"values": list(range(100))},
+            "drop_step": {"values": list(range(100))},
+        },
+        max_trials=100,
+    )
+
+    with pytest.raises(ValueError, match="100,000 combinations"):
+        OptimizationPlanningService().build_plan(request)

@@ -84,7 +84,7 @@ describe('StrategyCatalogPanel', () => {
         universe: ['PETR4', 'VALE3'],
       })
     );
-    expect(window.localStorage.getItem('investing-workbench.strategy-radar.v1')).toContain(
+    expect(window.localStorage.getItem('investing-workbench.strategy-radar.v2')).toContain(
       'pairs_cointegration'
     );
 
@@ -201,7 +201,7 @@ describe('StrategyCatalogPanel', () => {
     expect(screen.getByText(/Confirmar aluguel/)).toBeTruthy();
     fireEvent.click(screen.getByText('Enviar para pares'));
     expect(screen.getByText(/Configuração enviada para o laboratório de pares/)).toBeTruthy();
-    expect(window.localStorage.getItem('investing-workbench.pairs-setup-handoff.v1')).toContain(
+    expect(window.localStorage.getItem('investing-workbench.pairs-setup-handoff.v2')).toContain(
       'PETR4, VALE3'
     );
     expect(apiClient.buildStrategySetupPlan).toHaveBeenCalledWith(
@@ -348,7 +348,7 @@ describe('StrategyCatalogPanel', () => {
       expect.stringMatching(/^strategy_setup_scores_\d{4}-\d{2}-\d{2}\.csv$/)
     );
     expect(vi.mocked(downloadCSV).mock.calls[0][0]).toContain('pairs_cointegration');
-    expect(window.localStorage.getItem('investing-workbench.strategy-setup-runs.v1')).toContain(
+    expect(window.localStorage.getItem('investing-workbench.strategy-setup-runs.v2')).toContain(
       'pairs_123'
     );
     expect(apiClient.runPairsBacktest).toHaveBeenCalledWith(
@@ -498,7 +498,7 @@ describe('StrategyCatalogPanel', () => {
     expect(screen.getByText('1 execucao(oes)')).toBeTruthy();
     expect(screen.getAllByText(/score 10.0/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/retorno 10.0%|10.0%/).length).toBeGreaterThan(0);
-    expect(window.localStorage.getItem('investing-workbench.strategy-setup-runs.v1')).toContain(
+    expect(window.localStorage.getItem('investing-workbench.strategy-setup-runs.v2')).toContain(
       'run_123'
     );
     fireEvent.click(screen.getByText('Ver resultado'));

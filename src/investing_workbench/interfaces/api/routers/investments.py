@@ -34,7 +34,7 @@ async def get_investment_catalog(request: Request) -> InvestmentCatalogResponseM
 
 
 @router.post("/investments/compare", response_model=InvestmentCompareResponseModel)
-async def compare_investments(
+def compare_investments(
     payload: InvestmentCompareRequestModel,
     request: Request,
 ) -> InvestmentCompareResponseModel:
@@ -59,7 +59,7 @@ async def compare_investments(
 
 
 @router.post("/investments/market-rankings", response_model=InvestmentMarketRankingsResponseModel)
-async def build_market_rankings_snapshot(
+def build_market_rankings_snapshot(
     payload: InvestmentMarketRankingsRequestModel,
     request: Request,
 ) -> InvestmentMarketRankingsResponseModel:

@@ -12,13 +12,13 @@ import yaml
 
 from src.benchmarks import get_benchmark_data, get_selic_benchmark
 from src.config import AppConfig, load_strategy
-from src.data import get_data
-from src.engine import BacktestEngine
 from src.investing_workbench.domain.optimizations import (
     OptimizationDirection,
     OptimizationMode,
     OptimizationRequest,
 )
+from src.investing_workbench.infrastructure.backtesting import BacktestEngine
+from src.investing_workbench.infrastructure.market_data import load_market_data as get_data
 from src.metrics import calculate_metrics, compare_strategies, print_metrics
 from src.plots import create_strategy_report
 

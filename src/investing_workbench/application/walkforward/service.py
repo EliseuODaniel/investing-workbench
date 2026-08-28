@@ -13,13 +13,13 @@ from uuid import uuid4
 import pandas as pd
 
 from src.config import AppConfig, StrategyConfig, load_strategy
-from src.data import get_data
-from src.engine import BacktestEngine
 from src.investing_workbench.domain.walkforward import (
     WalkForwardExecutionResult,
     WalkForwardRequest,
     WalkForwardWindowResult,
 )
+from src.investing_workbench.infrastructure.backtesting import BacktestEngine
+from src.investing_workbench.infrastructure.market_data import load_market_data as get_data
 from src.investing_workbench.infrastructure.persistence import LocalWalkForwardRepository
 from src.metrics import calculate_metrics
 

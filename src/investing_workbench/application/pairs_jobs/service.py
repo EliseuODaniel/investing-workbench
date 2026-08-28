@@ -15,7 +15,11 @@ from src.investing_workbench.application.pairs_trading import (
     PairsExecutionCancelledError,
     PairsTradingService,
 )
-from src.investing_workbench.infrastructure.persistence import LocalPairsBacktestJobsRepository
+from src.investing_workbench.infrastructure.persistence import (
+    ExecutionLease,
+    ExecutionLeaseLostError,
+    LocalPairsBacktestJobsRepository,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -67,6 +71,7 @@ class PairsBacktestJobService:
         request: dict[str, Any] | object,
         *,
         batch_mode: bool = False,
+        idempotency_key: str | None = None,
     ) -> dict[str, Any]:
         """Persist and enqueue a new async pairs backtest job."""
         payload = self._to_payload(request)
@@ -105,10 +110,23 @@ class PairsBacktestJobService:
                 )
             ],
         }
+        if idempotency_key is not None:
+            normalized_key = idempotency_key.strip()
+            if not normalized_key or len(normalized_key) > 200:
+                raise ValueError("idempotency_key must contain between 1 and 200 characters")
+            job["idempotency_key"] = normalized_key
         with self._lock:
-            self.jobs_repository.persist_job(job)
-            if self._should_autostart():
-                self._enqueue_job(job_id)
+            persisted_job, created = self.jobs_repository.create_job(job)
+            if not created and (
+                persisted_job.get("request_payload") != payload
+                or bool(persisted_job.get("batch_mode")) != batch_mode
+            ):
+                raise ValueError("idempotency_key was already used with a different request")
+            if created and self._should_autostart():
+                self._enqueue_job(str(persisted_job["job_id"]))
+        if not created:
+            logger.info("Reused idempotent async pairs job %s", persisted_job["job_id"])
+            return persisted_job
         logger.info("Queued async pairs backtest job %s", job_id)
         return self.jobs_repository.get_job(job_id)
 
@@ -133,105 +151,105 @@ class PairsBacktestJobService:
     def cancel_job(self, job_id: str) -> dict[str, Any]:
         """Request cancellation for a queued or running pairs job."""
         with self._lock:
-            job = self.jobs_repository.get_job(job_id)
-            status = str(job.get("status", ""))
-            if status in TERMINAL_JOB_STATUSES:
-                return job
-
             cancel_event = self._cancel_events.setdefault(job_id, Event())
             cancel_event.set()
             future = self._futures.get(job_id)
             if future is not None:
                 future.cancel()
 
-            now = datetime.now(UTC).isoformat()
-            job["cancel_requested"] = True
-            job["updated_at"] = now
-            if status == "queued":
-                job["status"] = "cancelled"
-                job["finished_at"] = now
-                job["progress"] = self._build_progress(
-                    phase="cancelled",
-                    message="Pairs job cancelled before execution started.",
-                    percent=0.0,
-                    updated_at=now,
-                )
-                job["events"] = self._append_event(
-                    job,
-                    self._build_event(
+            def request_cancellation(job: dict[str, Any]) -> None:
+                status = str(job.get("status", ""))
+                if status in TERMINAL_JOB_STATUSES:
+                    return
+                now = datetime.now(UTC).isoformat()
+                job["cancel_requested"] = True
+                job["updated_at"] = now
+                if status == "queued":
+                    job["status"] = "cancelled"
+                    job["finished_at"] = now
+                    job["progress"] = self._build_progress(
                         phase="cancelled",
                         message="Pairs job cancelled before execution started.",
-                        timestamp=now,
                         percent=0.0,
-                    ),
-                )
-            else:
-                job["progress"] = self._build_progress(
-                    phase="cancelling",
-                    message="Cancellation requested. Waiting for the current step to finish.",
-                    percent=float(job["progress"].get("percent", 0.0)),
-                    updated_at=now,
-                    current_step=job["progress"].get("current_step"),
-                    total_steps=job["progress"].get("total_steps"),
-                )
-                job["events"] = self._append_event(
-                    job,
-                    self._build_event(
+                        updated_at=now,
+                    )
+                    job["events"] = self._append_event(
+                        job,
+                        self._build_event(
+                            phase="cancelled",
+                            message="Pairs job cancelled before execution started.",
+                            timestamp=now,
+                            percent=0.0,
+                        ),
+                    )
+                else:
+                    job["progress"] = self._build_progress(
                         phase="cancelling",
-                        message="Cancellation requested.",
-                        timestamp=now,
+                        message="Cancellation requested. Waiting for the current step to finish.",
                         percent=float(job["progress"].get("percent", 0.0)),
-                    ),
-                )
-            self.jobs_repository.persist_job(job)
+                        updated_at=now,
+                        current_step=job["progress"].get("current_step"),
+                        total_steps=job["progress"].get("total_steps"),
+                    )
+                    job["events"] = self._append_event(
+                        job,
+                        self._build_event(
+                            phase="cancelling",
+                            message="Cancellation requested.",
+                            timestamp=now,
+                            percent=float(job["progress"].get("percent", 0.0)),
+                        ),
+                    )
+
+            job = self.jobs_repository.mutate_job(job_id, request_cancellation)
 
         logger.info("Cancellation requested for async pairs backtest job %s", job_id)
-        return self.jobs_repository.get_job(job_id)
+        return job
 
     def resume_job(self, job_id: str) -> dict[str, Any]:
         """Requeue a failed or cancelled pairs job."""
         with self._lock:
-            job = self.jobs_repository.get_job(job_id)
-            status = str(job.get("status", ""))
-            if status not in {"failed", "cancelled"}:
-                return job
 
-            now = datetime.now(UTC).isoformat()
-            job.update(
-                {
-                    "status": "queued",
-                    "updated_at": now,
-                    "started_at": None,
-                    "finished_at": None,
-                    "attempt_count": int(job.get("attempt_count", 1)) + 1,
-                    "cancel_requested": False,
-                    "worker_id": None,
-                    "pairs_backtest_id": None,
-                    "result_available": False,
-                    "error": None,
-                    "progress": self._build_progress(
+            def requeue(job: dict[str, Any]) -> None:
+                if str(job.get("status", "")) not in {"failed", "cancelled"}:
+                    return
+                now = datetime.now(UTC).isoformat()
+                job.update(
+                    {
+                        "status": "queued",
+                        "updated_at": now,
+                        "started_at": None,
+                        "finished_at": None,
+                        "attempt_count": int(job.get("attempt_count", 1)) + 1,
+                        "cancel_requested": False,
+                        "worker_id": None,
+                        "pairs_backtest_id": None,
+                        "result_available": False,
+                        "error": None,
+                        "progress": self._build_progress(
+                            phase="queued",
+                            message="Pairs job resumed and queued again.",
+                            percent=0.0,
+                            updated_at=now,
+                        ),
+                    }
+                )
+                job["events"] = self._append_event(
+                    job,
+                    self._build_event(
                         phase="queued",
                         message="Pairs job resumed and queued again.",
+                        timestamp=now,
                         percent=0.0,
-                        updated_at=now,
                     ),
-                }
-            )
-            job["events"] = self._append_event(
-                job,
-                self._build_event(
-                    phase="queued",
-                    message="Pairs job resumed and queued again.",
-                    timestamp=now,
-                    percent=0.0,
-                ),
-            )
-            self.jobs_repository.persist_job(job)
-            if self._should_autostart():
+                )
+
+            job = self.jobs_repository.mutate_job(job_id, requeue)
+            if str(job.get("status")) == "queued" and self._should_autostart():
                 self._enqueue_job(job_id)
 
         logger.info("Resumed async pairs backtest job %s", job_id)
-        return self.jobs_repository.get_job(job_id)
+        return job
 
     def get_job_response(self, job_id: str) -> dict[str, Any]:
         """Load the persisted pairs response for a completed job."""
@@ -299,7 +317,8 @@ class PairsBacktestJobService:
                 continue
 
             job_id = str(job["job_id"])
-            if not self.jobs_repository.acquire_execution_lock(job_id, resolved_worker_id):
+            lease = self.jobs_repository.acquire_execution_lock(job_id, resolved_worker_id)
+            if lease is None:
                 continue
 
             lock_transferred = False
@@ -311,12 +330,12 @@ class PairsBacktestJobService:
                 self._execute_job(
                     job_id,
                     worker_id=resolved_worker_id,
-                    lock_acquired=True,
+                    lease=lease,
                 )
                 return self.jobs_repository.get_job(job_id)
             finally:
                 if not lock_transferred:
-                    self.jobs_repository.release_execution_lock(job_id)
+                    self.jobs_repository.release_execution_lock(lease)
         return None
 
     def run_worker_loop(
@@ -356,7 +375,8 @@ class PairsBacktestJobService:
     def _enqueue_job(self, job_id: str) -> None:
         if self._executor is None:
             raise RuntimeError("Inline executor is not available in detached job mode")
-        if not self.jobs_repository.acquire_execution_lock(job_id, self._inline_worker_id):
+        lease = self.jobs_repository.acquire_execution_lock(job_id, self._inline_worker_id)
+        if lease is None:
             logger.info(
                 "Skipped inline enqueue for %s because another worker already claimed it",
                 job_id,
@@ -367,7 +387,7 @@ class PairsBacktestJobService:
             self._execute_job,
             job_id,
             worker_id=self._inline_worker_id,
-            lock_acquired=True,
+            lease=lease,
         )
 
     def _execute_job(
@@ -375,45 +395,57 @@ class PairsBacktestJobService:
         job_id: str,
         *,
         worker_id: str | None = None,
-        lock_acquired: bool = False,
+        lease: ExecutionLease | None = None,
     ) -> None:
         resolved_worker_id = worker_id or self._inline_worker_id
+        resolved_lease = lease or self.jobs_repository.acquire_execution_lock(
+            job_id, resolved_worker_id
+        )
+        if resolved_lease is None:
+            raise RuntimeError(f"Pairs job '{job_id}' is already claimed by another worker")
         try:
-            self._start_job(
-                job_id,
-                worker_id=resolved_worker_id,
-                lock_acquired=lock_acquired,
-            )
-            job = self.jobs_repository.get_job(job_id)
-            request_payload = dict(job.get("request_payload", {}))
-            batch_mode = bool(job.get("batch_mode", False))
-            runner = self.pairs_service.run_batch if batch_mode else self.pairs_service.run_backtest
-            response = runner(
-                **request_payload,
-                progress_callback=lambda payload: self._update_progress(job_id, payload),
-                should_cancel=lambda: self._is_cancel_requested(job_id),
-            )
-            result_id = (
-                str(response["pairs_backtest_id"])
-                if isinstance(response, dict) and response.get("pairs_backtest_id")
-                else None
-            )
-            self._finish_job(
-                job_id,
-                status="completed",
-                message="Pairs backtest job completed successfully.",
-                percent=100.0,
-                result_id=result_id,
-            )
-            logger.info("Async pairs backtest job %s completed with result %s", job_id, result_id)
+            with self.jobs_repository.lease_heartbeat(resolved_lease):
+                self._start_job(job_id, worker_id=resolved_worker_id, lease=resolved_lease)
+                job = self.jobs_repository.get_job(job_id)
+                request_payload = dict(job.get("request_payload", {}))
+                batch_mode = bool(job.get("batch_mode", False))
+                runner = (
+                    self.pairs_service.run_batch if batch_mode else self.pairs_service.run_backtest
+                )
+                response = runner(
+                    **request_payload,
+                    progress_callback=lambda payload: self._update_progress(
+                        job_id, payload, resolved_lease
+                    ),
+                    should_cancel=lambda: self._is_cancel_requested(job_id),
+                )
+                result_id = (
+                    str(response["pairs_backtest_id"])
+                    if isinstance(response, dict) and response.get("pairs_backtest_id")
+                    else None
+                )
+                self._finish_job(
+                    job_id,
+                    status="completed",
+                    message="Pairs backtest job completed successfully.",
+                    percent=100.0,
+                    result_id=result_id,
+                    lease=resolved_lease,
+                )
+                logger.info(
+                    "Async pairs backtest job %s completed with result %s", job_id, result_id
+                )
         except (PairsBacktestJobCancelledError, PairsExecutionCancelledError):
             self._finish_job(
                 job_id,
                 status="cancelled",
                 message="Pairs backtest job cancelled.",
                 percent=self._current_progress_percent(job_id),
+                lease=resolved_lease,
             )
             logger.info("Async pairs backtest job %s cancelled", job_id)
+        except ExecutionLeaseLostError:
+            logger.warning("Stopped stale pairs worker for job %s", job_id)
         except Exception as exc:  # pragma: no cover - defensive logging path
             logger.exception("Async pairs backtest job %s failed", job_id)
             self._finish_job(
@@ -422,85 +454,93 @@ class PairsBacktestJobService:
                 message="Pairs backtest job failed.",
                 percent=self._current_progress_percent(job_id),
                 error=str(exc),
+                lease=resolved_lease,
             )
         finally:
             with self._lock:
                 self._futures.pop(job_id, None)
                 self._cancel_events.pop(job_id, None)
-            self.jobs_repository.release_execution_lock(job_id)
+            self.jobs_repository.release_execution_lock(resolved_lease)
 
     def _start_job(
         self,
         job_id: str,
         *,
         worker_id: str,
-        lock_acquired: bool = False,
+        lease: ExecutionLease,
     ) -> None:
-        if not lock_acquired and not self.jobs_repository.acquire_execution_lock(job_id, worker_id):
-            raise RuntimeError(f"Pairs job '{job_id}' is already claimed by another worker")
         with self._lock:
-            job = self.jobs_repository.get_job(job_id)
-            if str(job.get("status")) == "cancelled" or bool(job.get("cancel_requested")):
-                raise PairsBacktestJobCancelledError(
-                    "Pairs job was cancelled before execution started"
+
+            def start(job: dict[str, Any]) -> None:
+                if str(job.get("status")) == "cancelled" or bool(job.get("cancel_requested")):
+                    raise PairsBacktestJobCancelledError(
+                        "Pairs job was cancelled before execution started"
+                    )
+                if str(job.get("status")) != "queued":
+                    raise RuntimeError(f"Pairs job '{job_id}' is not queued")
+                now = datetime.now(UTC).isoformat()
+                job["status"] = "running"
+                job["started_at"] = now
+                job["updated_at"] = now
+                job["worker_id"] = worker_id
+                job["progress"] = self._build_progress(
+                    phase="booting",
+                    message="Preparing pairs execution context.",
+                    percent=2.0,
+                    updated_at=now,
+                )
+                job["events"] = self._append_event(
+                    job,
+                    self._build_event(
+                        phase="booting",
+                        message="Pairs job execution started.",
+                        timestamp=now,
+                        percent=2.0,
+                    ),
                 )
 
-            now = datetime.now(UTC).isoformat()
-            job["status"] = "running"
-            job["started_at"] = now
-            job["updated_at"] = now
-            job["worker_id"] = worker_id
-            job["progress"] = self._build_progress(
-                phase="booting",
-                message="Preparing pairs execution context.",
-                percent=2.0,
-                updated_at=now,
-            )
-            job["events"] = self._append_event(
-                job,
-                self._build_event(
-                    phase="booting",
-                    message="Pairs job execution started.",
-                    timestamp=now,
-                    percent=2.0,
-                ),
-            )
-            self.jobs_repository.persist_job(job)
+            self.jobs_repository.mutate_job(job_id, start, lease=lease)
 
-    def _update_progress(self, job_id: str, payload: dict[str, Any]) -> None:
+    def _update_progress(
+        self,
+        job_id: str,
+        payload: dict[str, Any],
+        lease: ExecutionLease,
+    ) -> None:
         with self._lock:
-            job = self.jobs_repository.get_job(job_id)
-            if str(job.get("status")) in TERMINAL_JOB_STATUSES:
-                return
 
-            if bool(job.get("cancel_requested")):
-                raise PairsBacktestJobCancelledError("Pairs job cancellation requested")
+            def update(job: dict[str, Any]) -> None:
+                if str(job.get("status")) in TERMINAL_JOB_STATUSES:
+                    return
+                if bool(job.get("cancel_requested")):
+                    raise PairsBacktestJobCancelledError("Pairs job cancellation requested")
 
-            now = datetime.now(UTC).isoformat()
-            phase = str(payload.get("phase", "running"))
-            message = str(payload.get("message", "Pairs backtest job running."))
-            percent = float(payload.get("percent", job["progress"].get("percent", 0.0)))
-            current_step = payload.get("current_step")
-            total_steps = payload.get("total_steps")
-            job["updated_at"] = now
-            job["progress"] = self._build_progress(
-                phase=phase,
-                message=message,
-                percent=percent,
-                updated_at=now,
-                current_step=current_step,
-                total_steps=total_steps,
-            )
-            job["events"] = self._append_event(
-                job,
-                self._build_event(
+                now = datetime.now(UTC).isoformat()
+                phase = str(payload.get("phase", "running"))
+                message = str(payload.get("message", "Pairs backtest job running."))
+                percent = float(payload.get("percent", job["progress"].get("percent", 0.0)))
+                current_step = payload.get("current_step")
+                total_steps = payload.get("total_steps")
+                job["updated_at"] = now
+                job["progress"] = self._build_progress(
                     phase=phase,
                     message=message,
-                    timestamp=now,
                     percent=percent,
-                ),
-            )
-            self.jobs_repository.persist_job(job)
+                    updated_at=now,
+                    current_step=current_step,
+                    total_steps=total_steps,
+                )
+                job["events"] = self._append_event(
+                    job,
+                    self._build_event(
+                        phase=phase,
+                        message=message,
+                        timestamp=now,
+                        percent=percent,
+                    ),
+                )
+
+            self.jobs_repository.mutate_job(job_id, update, lease=lease)
 
     def _finish_job(
         self,
@@ -511,34 +551,37 @@ class PairsBacktestJobService:
         percent: float,
         result_id: str | None = None,
         error: str | None = None,
+        lease: ExecutionLease,
     ) -> None:
         with self._lock:
-            job = self.jobs_repository.get_job(job_id)
-            now = datetime.now(UTC).isoformat()
-            job["status"] = status
-            job["updated_at"] = now
-            job["finished_at"] = now
-            job["pairs_backtest_id"] = result_id
-            job["result_available"] = bool(result_id) and status == "completed"
-            job["error"] = error
-            job["progress"] = self._build_progress(
-                phase=status,
-                message=message,
-                percent=percent,
-                updated_at=now,
-                current_step=job["progress"].get("current_step"),
-                total_steps=job["progress"].get("total_steps"),
-            )
-            job["events"] = self._append_event(
-                job,
-                self._build_event(
+
+            def finish(job: dict[str, Any]) -> None:
+                now = datetime.now(UTC).isoformat()
+                job["status"] = status
+                job["updated_at"] = now
+                job["finished_at"] = now
+                job["pairs_backtest_id"] = result_id
+                job["result_available"] = bool(result_id) and status == "completed"
+                job["error"] = error
+                job["progress"] = self._build_progress(
                     phase=status,
-                    message=message if error is None else f"{message} {error}",
-                    timestamp=now,
+                    message=message,
                     percent=percent,
-                ),
-            )
-            self.jobs_repository.persist_job(job)
+                    updated_at=now,
+                    current_step=job["progress"].get("current_step"),
+                    total_steps=job["progress"].get("total_steps"),
+                )
+                job["events"] = self._append_event(
+                    job,
+                    self._build_event(
+                        phase=status,
+                        message=message if error is None else f"{message} {error}",
+                        timestamp=now,
+                        percent=percent,
+                    ),
+                )
+
+            self.jobs_repository.mutate_job(job_id, finish, lease=lease)
 
     def _recover_interrupted_jobs(self) -> None:
         recovered_job_ids: list[str] = []
@@ -546,53 +589,62 @@ class PairsBacktestJobService:
             if str(job.get("status")) not in ACTIVE_JOB_STATUSES:
                 continue
 
-            self.jobs_repository.release_execution_lock(str(job["job_id"]))
-            now = datetime.now(UTC).isoformat()
-            job["status"] = "queued" if self._resume_interrupted_jobs else "failed"
-            job["updated_at"] = now
-            job["started_at"] = None
-            job["finished_at"] = None if self._resume_interrupted_jobs else now
-            job["attempt_count"] = int(job.get("attempt_count", 1)) + 1
-            job["cancel_requested"] = False
-            job["worker_id"] = None
-            job["pairs_backtest_id"] = None
-            job["result_available"] = False
-            job["error"] = (
-                None
-                if self._resume_interrupted_jobs
-                else (
-                    "Pairs job interrupted by process restart before completion. "
-                    "Resume to rerun it."
-                )
-            )
-            job["progress"] = self._build_progress(
-                phase="queued" if self._resume_interrupted_jobs else "failed",
-                message=(
-                    "Pairs job recovered after process restart and queued again."
+            job_id = str(job["job_id"])
+            if str(job.get("status")) == "queued":
+                if self._should_autostart() and not self.jobs_repository.has_active_execution_lease(
+                    job_id
+                ):
+                    recovered_job_ids.append(job_id)
+                continue
+
+            def recover(current: dict[str, Any]) -> None:
+                now = datetime.now(UTC).isoformat()
+                current["status"] = "queued" if self._resume_interrupted_jobs else "failed"
+                current["updated_at"] = now
+                current["started_at"] = None
+                current["finished_at"] = None if self._resume_interrupted_jobs else now
+                current["attempt_count"] = int(current.get("attempt_count", 1)) + 1
+                current["cancel_requested"] = False
+                current["worker_id"] = None
+                current["pairs_backtest_id"] = None
+                current["result_available"] = False
+                current["error"] = (
+                    None
                     if self._resume_interrupted_jobs
-                    else "Pairs job interrupted by process restart before completion."
-                ),
-                percent=float(job.get("progress", {}).get("percent", 0.0)),
-                updated_at=now,
-                current_step=job.get("progress", {}).get("current_step"),
-                total_steps=job.get("progress", {}).get("total_steps"),
-            )
-            job["events"] = self._append_event(
-                job,
-                self._build_event(
+                    else (
+                        "Pairs job interrupted by process restart before completion. "
+                        "Resume to rerun it."
+                    )
+                )
+                current["progress"] = self._build_progress(
                     phase="queued" if self._resume_interrupted_jobs else "failed",
                     message=(
                         "Pairs job recovered after process restart and queued again."
                         if self._resume_interrupted_jobs
                         else "Pairs job interrupted by process restart before completion."
                     ),
-                    timestamp=now,
-                    percent=float(job.get("progress", {}).get("percent", 0.0)),
-                ),
-            )
-            self.jobs_repository.persist_job(job)
-            if self._resume_interrupted_jobs and self._should_autostart():
-                recovered_job_ids.append(str(job["job_id"]))
+                    percent=float(current.get("progress", {}).get("percent", 0.0)),
+                    updated_at=now,
+                    current_step=current.get("progress", {}).get("current_step"),
+                    total_steps=current.get("progress", {}).get("total_steps"),
+                )
+                current["events"] = self._append_event(
+                    current,
+                    self._build_event(
+                        phase="queued" if self._resume_interrupted_jobs else "failed",
+                        message=(
+                            "Pairs job recovered after process restart and queued again."
+                            if self._resume_interrupted_jobs
+                            else "Pairs job interrupted by process restart before completion."
+                        ),
+                        timestamp=now,
+                        percent=float(current.get("progress", {}).get("percent", 0.0)),
+                    ),
+                )
+
+            recovered = self.jobs_repository.mutate_job_if_unleased(job_id, recover)
+            if recovered is not None and self._resume_interrupted_jobs and self._should_autostart():
+                recovered_job_ids.append(job_id)
 
         for job_id in recovered_job_ids:
             logger.info("Recovered interrupted async pairs job %s after process restart", job_id)

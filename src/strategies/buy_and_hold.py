@@ -4,6 +4,8 @@ from typing import Any, Dict
 
 import pandas as pd
 
+from src.investing_workbench.domain.market_data import CorporateActionEvent, CorporateActionKind
+
 from .base import BaseStrategy
 
 
@@ -69,6 +71,13 @@ class BuyAndHoldStrategy(BaseStrategy):
                         ),
                     }
                 )
+
+    def on_corporate_action(self, event: CorporateActionEvent, engine) -> None:
+        """Keep reporting state aligned with the ledger after a stock split."""
+        if event.kind != CorporateActionKind.STOCK_SPLIT or not self.position_opened:
+            return
+        self.position_size *= event.value
+        self.entry_price /= event.value
 
     def get_signals(self, data: pd.DataFrame) -> Dict[str, Any]:
         """Get strategy signals for analysis.

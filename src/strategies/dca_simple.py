@@ -4,6 +4,8 @@ from typing import Any, Dict
 
 import pandas as pd
 
+from src.investing_workbench.domain.market_data import CorporateActionEvent, CorporateActionKind
+
 from .base import BaseStrategy
 
 
@@ -114,6 +116,11 @@ class SimpleDCAStrategy(BaseStrategy):
             return days_since_last >= 30  # Approximate month
         else:
             return False
+
+    def on_corporate_action(self, event: CorporateActionEvent, engine) -> None:
+        """Keep accumulated-unit reporting aligned with ledger splits."""
+        if event.kind == CorporateActionKind.STOCK_SPLIT:
+            self.total_btc *= event.value
 
     def get_signals(self, data: pd.DataFrame) -> Dict[str, Any]:
         """Get strategy signals for analysis.

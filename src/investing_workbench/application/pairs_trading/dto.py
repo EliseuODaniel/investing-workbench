@@ -84,6 +84,10 @@ class PairsBacktestManifest:
     benchmark_ids: list[str]
     candidate_pair_count: int
     reconstitution_segment_count: int
+    data_fingerprints: dict[str, str] = field(default_factory=dict)
+    calendar_coverage: dict[str, dict[str, Any]] = field(default_factory=dict)
+    provenance: dict[str, Any] = field(default_factory=dict)
+    artifact_integrity_path: str = ""
     warnings: list[str] = field(default_factory=list)
 
     @classmethod
@@ -109,6 +113,17 @@ class PairsBacktestManifest:
             benchmark_ids=[str(item) for item in payload.get("benchmark_ids", [])],
             candidate_pair_count=int(payload.get("candidate_pair_count", 0)),
             reconstitution_segment_count=int(payload.get("reconstitution_segment_count", 0)),
+            data_fingerprints={
+                str(key): str(value)
+                for key, value in dict(payload.get("data_fingerprints", {})).items()
+            },
+            calendar_coverage={
+                str(key): dict(value)
+                for key, value in dict(payload.get("calendar_coverage", {})).items()
+                if isinstance(value, Mapping)
+            },
+            provenance=dict(payload.get("provenance", {})),
+            artifact_integrity_path=str(payload.get("artifact_integrity_path", "")),
             warnings=[str(item) for item in payload.get("warnings", [])],
         )
 

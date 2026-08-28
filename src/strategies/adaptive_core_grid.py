@@ -6,6 +6,8 @@ from collections import deque
 
 import pandas as pd
 
+from src.investing_workbench.domain.market_data import CorporateActionEvent, CorporateActionKind
+
 from .base import Strategy
 
 
@@ -47,7 +49,6 @@ class AdaptiveCoreGridStrategy(Strategy):
         low_price = float(row["Low"])
         close_price = float(row["Close"])
 
-        self._apply_split_adjustment(row)
         step = self._current_step()
 
         if not self.initialized:
@@ -68,7 +69,8 @@ class AdaptiveCoreGridStrategy(Strategy):
             )
 
             current_price = open_price
-            for next_price in self._intrabar_path(open_price, high_price, low_price, close_price)[1:]:
+            path = self._intrabar_path(open_price, high_price, low_price, close_price)
+            for next_price in path[1:]:
                 self._process_segment(
                     timestamp=timestamp,
                     start_price=current_price,
@@ -109,15 +111,21 @@ class AdaptiveCoreGridStrategy(Strategy):
         atr = sum(self._true_ranges) / len(self._true_ranges)
         return max(self.min_step, atr * self.atr_multiplier)
 
-    def _apply_split_adjustment(self, row: pd.Series) -> None:
-        split_factor = float(row.get("Stock Splits", 0.0) or 0.0)
-        if split_factor <= 0:
+    def on_corporate_action(self, event: CorporateActionEvent, engine) -> None:
+        """Rebase adaptive-grid state onto the post-split price scale."""
+        if event.kind != CorporateActionKind.STOCK_SPLIT:
             return
 
         if self.last_trade_price is not None:
-            self.last_trade_price /= split_factor
-        self.core_quantity *= split_factor
-        self.tactical_quantity *= split_factor
+            self.last_trade_price /= event.value
+        if self._previous_close is not None:
+            self._previous_close /= event.value
+        self._true_ranges = type(self._true_ranges)(
+            (value / event.value for value in self._true_ranges),
+            maxlen=self.atr_period,
+        )
+        self.core_quantity *= event.value
+        self.tactical_quantity *= event.value
 
     def _process_segment(
         self,
@@ -150,7 +158,8 @@ class AdaptiveCoreGridStrategy(Strategy):
     def _buy_tactical(self, *, timestamp: pd.Timestamp, price: float, engine) -> bool:
         if engine.state.cash + 1e-9 < self.order_notional:
             return False
-        if (self.tactical_quantity * price) + self.order_notional > self.max_tactical_notional + 1e-9:
+        projected_notional = (self.tactical_quantity * price) + self.order_notional
+        if projected_notional > self.max_tactical_notional + 1e-9:
             return False
 
         quantity = self.order_notional / price
@@ -175,7 +184,9 @@ class AdaptiveCoreGridStrategy(Strategy):
 
         remaining_quantity = sell_quantity
         tactical_layers = [
-            layer for layer in reversed(engine.state.layers.copy()) if layer.layer_id != self.core_layer_id
+            layer
+            for layer in reversed(engine.state.layers.copy())
+            if layer.layer_id != self.core_layer_id
         ]
         for layer in tactical_layers:
             if remaining_quantity <= 1e-12:

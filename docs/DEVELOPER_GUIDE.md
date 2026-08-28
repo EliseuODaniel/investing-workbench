@@ -114,6 +114,9 @@ cd frontend
 npm run lint
 npm test -- --run
 
+# Verify that FastAPI, the committed OpenAPI document and generated TypeScript agree
+npm run api:check
+
 # Production build performs the TypeScript compile step
 npm run build
 
@@ -125,6 +128,26 @@ The frontend `npm test` script now batches Vitest files sequentially so the cano
 stays reliable in lower-memory local environments.
 The supported runtime is pinned in `frontend/.nvmrc`, `frontend/.node-version`, and the
 frontend `package.json` engines field.
+
+The development API binds to loopback in the documented commands and also enforces local clients
+inside the application. Remote exposure is opt-in with `IWB_ALLOW_REMOTE=true` and must also set
+`IWB_ALLOWED_HOSTS`. Keep it behind a trusted reverse proxy/firewall; this local research tool does
+not implement user authentication. The body and concurrent-heavy-request bounds can be tuned with
+`IWB_MAX_REQUEST_BODY_BYTES` and `IWB_MAX_EXPENSIVE_REQUESTS`. Inspect `/system/metrics` and the
+`X-Request-ID` response header when diagnosing latency or failures.
+
+### API contract workflow
+
+FastAPI is the contract source. `scripts/export_openapi.py` exports its deterministic schema to
+`contracts/openapi.json`, and `frontend/scripts/generate-api-types.mjs` generates
+`frontend/src/types/generated-api.ts`. Run `npm run api:generate` from `frontend/` after an API
+model or route changes. The generated document and types are review artifacts; never edit them by
+hand. New critical frontend calls should use the typed `contractApi` client and validate any
+server defaults that may be omitted from JSON before exposing them to feature code.
+
+Browser-owned workspace fallbacks use the versioned envelope in `versionedStorage.ts`. New
+persisted state must declare a schema version, validate decoded data, and retain a legacy key for
+non-destructive migration when one exists.
 
 **Convenience Make Targets**
 ```bash
@@ -144,6 +167,7 @@ while the previous flat command names remain compatibility aliases:
 
 ```bash
 uv run iwb system status
+uv run iwb system serve --no-build
 uv run iwb investments compare --preset first_steps
 uv run iwb research experiments list --limit 10
 uv run iwb pairs backtests list --limit 10
@@ -155,6 +179,11 @@ uv run python -m src experiments-list --limit 10
 Parser composition and compatibility routing live in `interfaces/cli/parser.py` and
 `interfaces/cli/command_tree.py`. Handlers remain thin adapters over application services. The
 full user and automation contract is documented in [CLI_REFERENCE.md](CLI_REFERENCE.md).
+
+`uv run iwb system serve` is the complete local distribution: it builds `frontend/dist`, serves
+SPA deep links and the namespaced `/api` from one loopback-only Uvicorn process. `--no-build`
+reuses the existing bundle. A non-loopback bind requires both `--allow-remote` and an explicit
+`IWB_ALLOWED_HOSTS` allowlist.
 
 ### Research Workspace Contracts
 

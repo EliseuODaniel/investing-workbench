@@ -4,6 +4,8 @@ from typing import Dict, Optional
 
 import pandas as pd
 
+from src.investing_workbench.domain.market_data import CorporateActionEvent, CorporateActionKind
+
 from ..engine import Layer
 from .base import MartingaleStrategy
 
@@ -29,6 +31,16 @@ class MartingaleTrailingTPStrategy(MartingaleStrategy):
         self.trailing_percent = trailing_percent
         self.last_buy_price: Optional[float] = None
         self.layer_trailing_stops: Dict[int, float] = {}  # layer_id -> trailing_stop_price
+
+    def on_corporate_action(self, event: CorporateActionEvent, engine) -> None:
+        """Rebase active stop orders before matching the post-split candle."""
+        super().on_corporate_action(event, engine)
+        if event.kind != CorporateActionKind.STOCK_SPLIT or event.value <= 0:
+            return
+        self.layer_trailing_stops = {
+            layer_id: stop_price / event.value
+            for layer_id, stop_price in self.layer_trailing_stops.items()
+        }
 
     def on_bar(self, row: pd.Series, engine) -> None:
         """Process current bar and generate trading signals.

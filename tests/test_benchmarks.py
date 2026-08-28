@@ -60,6 +60,28 @@ class TestBenchmarkData:
                 "EMPTY", "2023-01-01", "2023-01-05", force_download=True
             )
 
+    @patch("src.benchmarks.yf.Ticker")
+    def test_legacy_cache_without_corporate_actions_is_refreshed(self, mock_ticker):
+        cached = pd.DataFrame(
+            {"price": [100.0, 101.0]},
+            index=pd.date_range("2023-01-01", periods=2, freq="D"),
+        )
+        cached.to_parquet(self.test_cache_dir / "TEST_benchmark.parquet")
+        downloaded = pd.DataFrame(
+            {
+                "Close": [100.0, 101.0],
+                "Dividends": [0.0, 1.0],
+                "Stock Splits": [0.0, 0.0],
+            },
+            index=pd.date_range("2023-01-01", periods=2, freq="D"),
+        )
+        mock_ticker.return_value.history.return_value = downloaded
+
+        result = self.benchmark_manager.download_market_data("TEST", "2023-01-01", "2023-01-02")
+
+        assert result["Dividends"].tolist() == [0.0, 1.0]
+        mock_ticker.return_value.history.assert_called_once()
+
     def test_create_buy_hold_benchmark(self):
         """Test buy-and-hold benchmark creation."""
         # Create test price data

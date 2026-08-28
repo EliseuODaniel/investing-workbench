@@ -2215,6 +2215,29 @@ export interface RunDataProfile {
   start_timestamp: string;
   end_timestamp: string;
   data_fingerprint: string;
+  snapshot_format?: string;
+  calendar?: {
+    name: string;
+    expected_session_count: number;
+    observed_session_count: number;
+    coverage_ratio: number;
+    missing_session_count: number;
+    missing_sessions: string[];
+    unexpected_session_count: number;
+    unexpected_sessions: string[];
+  };
+  artifact_integrity?: {
+    status: 'verified' | 'failed' | 'unavailable';
+    verified: boolean;
+    files: Record<
+      string,
+      {
+        expected_sha256: string;
+        actual_sha256?: string | null;
+        matches: boolean;
+      }
+    >;
+  };
 }
 
 export interface RunSummary {

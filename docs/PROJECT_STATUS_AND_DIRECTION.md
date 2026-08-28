@@ -1,10 +1,17 @@
 # Project Status And Direction
 
-Last updated: `2026-08-27T16:29:27-03:00`
+Last updated: `2026-08-28`
 
 ## Executive Read
 
 Investing Workbench is now past the "make the repo usable" stage. The current codebase is a working local-first investment comparison and research platform with a much stronger foundation than the older docs suggest.
+
+The 2026-08-28 reliability cycle closed the largest platform-level gaps identified in the
+architecture review: truthful corporate-action accounting, exchange-aware calendars,
+immutable evidence bundles, crash-safe background jobs, explicit dependency boundaries,
+versioned API/browser contracts, complete optimization trial evidence, normalized Monte
+Carlo sampling, local security controls, low-cardinality observability, and a one-command
+web distribution path.
 
 The product center has shifted. The most important surface is now `Investimentos`: a didactic workspace for comparing real B3-oriented investment alternatives, fixed-income studies, guided portfolios, and benchmark outcomes under the same cash-flow assumptions. The original backtesting engine, pairs trading lab, optimization, walk-forward, Monte Carlo, datasets, and research workspaces remain valuable, but they should behave like research labs around the main investor-facing experience.
 
@@ -39,6 +46,19 @@ The product center has shifted. The most important surface is now `Investimentos
   recommended studies, compact task surfaces and stable setup/result URLs.
 - Decision-oriented investment charts for wealth, risk versus real return and
   drawdown, plus a P5–P95 Monte Carlo interval view with accessible data tables.
+- Immutable core and pairs run bundles with exact Parquet input snapshots, SHA-256
+  integrity manifests, configuration fingerprints, calendar coverage, and environment
+  provenance.
+- Transactional SQLite/WAL job orchestration with idempotent submission, leases,
+  fencing tokens, bounded retries, cancellation, and multi-worker recovery.
+- Complete optimization trial ledgers with selection-aware Sharpe diagnostics and CSCV
+  probability-of-backtest-overfitting diagnostics when the sample is sufficient.
+- OpenAPI drift enforcement, generated TypeScript contracts, generated client primitives,
+  and schema-versioned browser persistence with safe migration/fallback behavior.
+- Local-only API defaults, trusted hosts, real body-size and expensive-work concurrency
+  limits, request correlation, structured logs, and process-local operational metrics.
+- A single-process production path through `iwb system serve` and `make start`, serving
+  the built SPA and API from the same loopback origin with deep-link fallback.
 
 ## Architecture Assessment
 
@@ -79,26 +99,22 @@ This means the next improvements should prioritize:
 
 ## Recommended Near-Term Sequence
 
-1. Continue modularizing the remaining Investments feature panels.
-   The shell, setup navigation, result composition, Organizer, and product-data administration now have separate ownership. Next, split only the review and domain-heavy result panels whose internal responsibilities still justify it, while preserving the two-level guided path.
-
-2. Continue modularizing the Investments backend.
-   Narrative outputs and decision-profile normalization are extracted. Next, separate catalog/data loading, market asset simulation, fixed-income index studies, Tesouro Direto rolling studies, portfolio simulation, and summary generation.
-
-3. Deepen the methodology and assumptions layer.
-   The visible layer now exists. Next, improve tax, fee, inflation, liquidity, and investable-product equivalence explanations where data supports them.
-
-4. Build fixed-income decision flows.
-   The first profile-scored decision cards exist. Next, make them more interactive around product equivalence, current rates, liquidity need, tax wrapper, real return, and volatility/drawdown.
-
-5. Add portfolio and retirement scenarios.
-   Objective-based interpretation and simple income/retirement scenario cards exist. Next, let the user compare allocations, contribution plans, withdrawal paths, and class contribution over time.
-
-6. Harden cold-start performance and cache observability.
-   Fixed-income and Tesouro studies should be fast after first load, transparent about cache coverage, and clear when official data could not be refreshed.
-
-7. Mature setup scoring and Pairs execution.
-   The setup radar now works end to end for cataloging, editing, planning, executing core backtests, scoring first-pass results, reopening run summaries, and handing Pairs setups to the advanced lab. Next, deepen score dimensions and decide whether Pairs should execute directly from the radar or remain intentionally inside the lab.
+1. Acquire or integrate survivorship-free, point-in-time market and corporate-action data;
+   the current evidence is reproducible, but reproducibility cannot improve the authority of
+   the upstream source.
+2. Add untouched holdout and forward/paper validation workflows around the new DSR/PBO
+   diagnostics. These diagnostics identify selection risk; they do not certify a strategy.
+3. Continue incremental decomposition of the Investments frontend and backend hotspots,
+   moving one cohesive behavior at a time behind explicit application contracts.
+4. Migrate remaining hand-written, non-critical frontend calls onto the generated API
+   client and introduce deliberate contract-version negotiation before a breaking API.
+5. Add authentication and a reverse-proxy deployment profile only if the product is moved
+   beyond its current single-user, loopback-first trust boundary.
+6. Benchmark large datasets and searches, then introduce a bounded process pool or durable
+   external queue only where measurements show the current threaded local runtime is
+   insufficient.
+7. Keep deepening fees, taxes, liquidity, portfolio cash flows and fixed-income product
+   equivalence where authoritative data supports the extra precision.
 
 ## Risks To Watch
 
@@ -107,6 +123,10 @@ This means the next improvements should prioritize:
 - Over-ranking: a historical winner should not be framed as an automatic current recommendation.
 - File-size drift: the current investment frontend and backend service are already beyond their ideal size.
 - Documentation drift: several older docs still describe the repository as a crypto/martingale-first research system.
+- False certainty: exact snapshots and stronger diagnostics improve auditability, but daily-bar
+  simulations still do not model order-book impact, survivorship bias, or future performance.
+- Remote exposure: the built-in server is designed for loopback use and intentionally has no
+  user authentication; remote use requires explicit opt-in and an external security boundary.
 
 ## What Not To Do Next
 

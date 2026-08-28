@@ -9,6 +9,7 @@ from src.investing_workbench.domain.pairs_trading import (
     CointegrationPairsBacktester,
     PairsTradingConfig,
 )
+from src.investing_workbench.infrastructure.market_data import LegacySelicDataProvider
 
 from .benchmarks import PairsBenchmarkService
 from .contracts import PairsContext, ReconstitutionSegment
@@ -71,6 +72,7 @@ class PairsScenarioExecutionService:
                 else None
             ),
             borrow_overrides=context.borrow_overrides,
+            cash_yield_data_provider=LegacySelicDataProvider(),
         )
         raw_result = backtester.run(require_cointegration=require_cointegration)
         equity_df = raw_result["equity"]

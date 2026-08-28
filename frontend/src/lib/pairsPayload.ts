@@ -5,6 +5,7 @@ import {
   PairsScenarioVariantPayload,
   PairsUniverseResolveRequestPayload,
 } from '../types/api';
+import { readVersionedStorage, writeVersionedStorage } from './versionedStorage';
 
 export interface PairsDraft {
   presetId: string;
@@ -69,7 +70,10 @@ export interface PairsSetupHandoff {
 }
 
 export const PAIRS_SETUP_HANDOFF_STORAGE_KEY =
+  'investing-workbench.pairs-setup-handoff.v2';
+const LEGACY_PAIRS_SETUP_HANDOFF_STORAGE_KEY =
   'investing-workbench.pairs-setup-handoff.v1';
+const STORAGE_VERSION = 2;
 
 function parseTickers(value: string): string[] {
   return value
@@ -273,18 +277,19 @@ export function buildPairsResearchBatchPayload(draft: PairsDraft): PairsBatchReq
 }
 
 export function readPairsSetupHandoff(): PairsSetupHandoff | null {
-  if (typeof window === 'undefined') {
-    return null;
-  }
-  try {
-    const raw = window.localStorage.getItem(PAIRS_SETUP_HANDOFF_STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (!isPairsSetupHandoff(parsed)) return null;
-    return parsed;
-  } catch {
-    return null;
-  }
+  return readVersionedStorage({
+    key: PAIRS_SETUP_HANDOFF_STORAGE_KEY,
+    legacyKeys: [LEGACY_PAIRS_SETUP_HANDOFF_STORAGE_KEY],
+    schemaVersion: STORAGE_VERSION,
+    parse: (value) => (isPairsSetupHandoff(value) ? value : null),
+  });
+}
+
+export function writePairsSetupHandoff(handoff: PairsSetupHandoff): boolean {
+  return writeVersionedStorage(
+    { key: PAIRS_SETUP_HANDOFF_STORAGE_KEY, schemaVersion: STORAGE_VERSION },
+    handoff
+  );
 }
 
 function isPairsSetupHandoff(value: unknown): value is PairsSetupHandoff {

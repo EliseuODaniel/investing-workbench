@@ -5,6 +5,8 @@ from typing import Any, Dict, List, Optional
 
 import pandas as pd
 
+from src.investing_workbench.domain.market_data import CorporateActionEvent, CorporateActionKind
+
 
 class Strategy(ABC):
     """Abstract base class for trading strategies."""
@@ -36,6 +38,23 @@ class Strategy(ABC):
             Dictionary with strategy metrics
         """
         return {"name": self.name, "config": self.config}
+
+    def on_corporate_action(self, event: CorporateActionEvent, engine) -> None:
+        """Receive a normalized corporate action before the current bar is processed.
+
+        The ledger remains the accounting source of truth. Legacy strategies that
+        cache quantities or price references override this hook only to keep their
+        decision state aligned with the ledger.
+        """
+        return None
+
+    @staticmethod
+    def adjust_price_series_for_split(values: List[float], split_factor: float) -> None:
+        """Rebase cached pre-split prices onto the post-split price scale."""
+        if split_factor <= 0:
+            return
+        for index, value in enumerate(values):
+            values[index] = float(value) / split_factor
 
     def execution_price(self, price: float, side: str, engine) -> float:
         """Apply strategy slippage only when the engine has no central model.
@@ -212,6 +231,17 @@ class MartingaleStrategy(Strategy):
         self.take_profit = take_profit
         self.max_layers = max_layers
         self.slippage = slippage
+
+    def on_corporate_action(self, event: CorporateActionEvent, engine) -> None:
+        """Rebase common cached price references after a stock split."""
+        if event.kind != CorporateActionKind.STOCK_SPLIT or event.value <= 0:
+            return
+        price_history = getattr(self, "price_history", None)
+        if isinstance(price_history, list):
+            self.adjust_price_series_for_split(price_history, event.value)
+        last_buy_price = getattr(self, "last_buy_price", None)
+        if last_buy_price is not None:
+            self.last_buy_price = float(last_buy_price) / event.value
 
     def calculate_next_bet_size(self, current_layers: int) -> float:
         """Calculate bet size for next layer.

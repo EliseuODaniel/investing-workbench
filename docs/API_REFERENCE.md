@@ -9,6 +9,11 @@ Development: http://localhost:8001
 Production: https://your-domain.com/api
 ```
 
+The API is loopback-only by default. Set `IWB_ALLOW_REMOTE=true` only together with an explicit
+`IWB_ALLOWED_HOSTS` list and a trusted network boundary. `IWB_MAX_REQUEST_BODY_BYTES` defaults to
+2 MiB and `IWB_MAX_EXPENSIVE_REQUESTS` defaults to 2. Responses include `X-Request-ID`; callers may
+supply a 1-64 character identifier using letters, digits, `.`, `_`, or `-`.
+
 ## Authentication
 
 Currently, the API does not require authentication. This may be added in future versions.
@@ -100,6 +105,7 @@ curl -X GET "http://localhost:8001/configs" \
 **Endpoint**
 ```
 GET /system/status
+GET /system/metrics
 ```
 
 Returns a lightweight operational snapshot for the local platform, including discovered configs,
@@ -589,12 +595,19 @@ Queues the same backtest payload for background execution. The job manifest expo
 - `status`: `queued`, `running`, `completed`, `failed`, or `cancelled`
 - `progress`: current phase, message, percent complete, and optional step counters
 - `attempt_count`: incremented each time a cancelled or failed job is resumed
+- `idempotency_key`: optional caller key used to return the original job for a retried submission
 - `worker_id`: last worker identity that claimed the job for execution
 - `run_id`: populated when the job completes and its persisted run is available
 - `events`: compact execution timeline for operational inspection
 
-Queued or running jobs left behind by a process restart are recovered automatically on startup and
-re-queued with an incremented `attempt_count`.
+Clients may send `Idempotency-Key: <stable-request-key>` to `POST /backtest/jobs` and both async
+pairs submission endpoints. Repeating the same payload with that key returns the original job;
+reusing it for a different payload is rejected.
+
+Job metadata is stored in a local SQLite WAL database. Workers claim jobs through expiring leases,
+renew them with a heartbeat, and fence stale tokens from later writes. A process restart leaves
+queued jobs untouched, never steals a job with a live lease, and only re-queues an interrupted
+running job after its lease is absent or expired, incrementing `attempt_count` then.
 
 When `BITCOIN_MARTINGALE_BACKTEST_JOB_EXECUTION_MODE=detached`, the API only persists queued jobs.
 Run `python -m src backtest-jobs-worker --poll-interval 1.0` in a separate process to execute them.
@@ -699,7 +712,12 @@ Returns the resolved config used during the run, including any request overrides
 **Endpoint**
 ```
 GET /runs/{run_id}/data-profile
+GET /runs/{run_id}/integrity
 ```
+
+The integrity endpoint verifies the SHA-256 receipt for every file in a new immutable run bundle.
+A successful response has `status=verified` and `verified=true`; `failed` means at least one
+artifact is missing or changed. Legacy runs without a receipt return `unavailable`.
 
 Returns the dataset profile with columns, row count, timestamps, cache path, and `data_fingerprint`.
 

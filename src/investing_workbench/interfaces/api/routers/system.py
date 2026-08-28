@@ -7,6 +7,7 @@ from fastapi import APIRouter, Request
 from src.api.models import ConfigInfo, SystemStatusModel
 from src.investing_workbench.interfaces.api.deps import get_service
 from src.investing_workbench.interfaces.api.errors import to_http_exception
+from src.investing_workbench.interfaces.api.middleware import api_runtime_metrics
 
 router = APIRouter()
 
@@ -33,3 +34,9 @@ async def get_system_status(request: Request) -> SystemStatusModel:
         return get_service(request, "system_status_service").get_status()
     except Exception as exc:
         raise to_http_exception(exc) from exc
+
+
+@router.get("/system/metrics")
+async def get_runtime_metrics() -> dict[str, object]:
+    """Return bounded in-process request and latency metrics for local diagnostics."""
+    return api_runtime_metrics.snapshot()

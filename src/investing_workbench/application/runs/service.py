@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import io
+import json
 import logging
 from contextlib import redirect_stdout
 from copy import deepcopy
@@ -16,15 +17,17 @@ from uuid import uuid4
 import pandas as pd
 import yaml
 
-from src.api.models import BacktestResponse, ConfigInfo
 from src.benchmarks import get_benchmark_data, get_selic_benchmark
 from src.config import AppConfig, BenchmarkConfig, load_strategy
-from src.data import get_data
-from src.engine import BacktestEngine
 from src.investing_workbench.domain.runs import RunManifest
+from src.investing_workbench.infrastructure.backtesting import BacktestEngine
+from src.investing_workbench.infrastructure.market_data import inspect_calendar_coverage
+from src.investing_workbench.infrastructure.market_data import load_market_data as get_data
 from src.investing_workbench.infrastructure.persistence import LocalRunsRepository
+from src.investing_workbench.infrastructure.provenance import build_runtime_provenance
 from src.investing_workbench.infrastructure.reporting import PersistedRunHTMLReportBuilder
 
+from .contracts import BacktestResponse, ConfigInfo
 from .dto import BacktestRunInput
 from .quality import inspect_run_quality
 from .request_adapter import to_backtest_run_input
@@ -112,6 +115,7 @@ class RunBacktestService:
         run_id = self._build_run_id()
         config_snapshot = self._build_config_snapshot(config)
         data_profile = self._build_data_profile(config, data)
+        provenance = build_runtime_provenance()
         self._emit_progress(
             progress_callback,
             phase="market_data",
@@ -133,6 +137,8 @@ class RunBacktestService:
             "data_fingerprint": data_profile["data_fingerprint"],
             "methodology_version": "causal-execution-v2",
             "execution_policy": "next_open_for_close_signals_and_gap_aware_limits",
+            "config_fingerprint": self._fingerprint_json(config_snapshot),
+            "provenance": provenance,
         }
         self._emit_progress(
             progress_callback,
@@ -140,24 +146,28 @@ class RunBacktestService:
             message="Persisting run artifacts.",
             percent=90.0,
         )
-        persisted = self._persist_run(
+        artifact_dir = self.runs_repository.base_dir / run_id
+        response.run_info.update(
+            {
+                "manifest_path": str(artifact_dir / "manifest.json"),
+                "response_path": str(artifact_dir / "response.json"),
+                "config_snapshot_path": str(artifact_dir / "config_resolved.json"),
+                "data_profile_path": str(artifact_dir / "data_profile.json"),
+                "data_snapshot_path": str(artifact_dir / "data_snapshot.parquet"),
+                "report_path": str(artifact_dir / "report.html"),
+                "artifact_integrity_path": str(artifact_dir / "integrity.json"),
+            }
+        )
+        self._persist_run(
             run_id=run_id,
             request_payload=request_payload or {},
             response=response,
             config_path=config_path,
             config_snapshot=config_snapshot,
             data_profile=data_profile,
+            data=data,
+            provenance=provenance,
         )
-        response.run_info.update(
-            {
-                "manifest_path": str(persisted.manifest_path),
-                "response_path": str(persisted.response_path),
-                "config_snapshot_path": str(persisted.config_snapshot_path),
-                "data_profile_path": str(persisted.data_profile_path),
-                "report_path": str(persisted.report_path),
-            }
-        )
-        persisted.response_path.write_text(response.model_dump_json(indent=2), encoding="utf-8")
         self._emit_progress(
             progress_callback,
             phase="completed",
@@ -237,8 +247,15 @@ class RunBacktestService:
         return self.runs_repository.get_config_snapshot(run_id)
 
     def get_run_data_profile(self, run_id: str) -> dict[str, object]:
-        """Fetch the persisted dataset profile for a run."""
-        return self.runs_repository.get_data_profile(run_id)
+        """Fetch the persisted dataset profile with current artifact integrity status."""
+        return {
+            **self.runs_repository.get_data_profile(run_id),
+            "artifact_integrity": self.runs_repository.verify_run_integrity(run_id),
+        }
+
+    def get_run_integrity(self, run_id: str) -> dict[str, object]:
+        """Verify checksums for a persisted run bundle."""
+        return self.runs_repository.verify_run_integrity(run_id)
 
     def get_run_html_report(self, run_id: str) -> str:
         """Fetch the persisted HTML report for a run."""
@@ -399,7 +416,15 @@ class RunBacktestService:
             "start_timestamp": data.index[0].isoformat(),
             "end_timestamp": data.index[-1].isoformat(),
             "data_fingerprint": self._build_data_fingerprint(data),
+            "snapshot_format": "parquet",
+            "calendar": inspect_calendar_coverage(
+                data.index, asset=config.backtest.data_source
+            ).to_dict(),
         }
+
+    def _fingerprint_json(self, payload: dict[str, Any]) -> str:
+        encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"), default=str)
+        return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
 
     def _build_data_fingerprint(self, data: pd.DataFrame) -> str:
         """Build a stable fingerprint for the exact dataset used in the run."""
@@ -584,6 +609,8 @@ class RunBacktestService:
         config_path: str,
         config_snapshot: dict[str, Any],
         data_profile: dict[str, Any],
+        data: pd.DataFrame,
+        provenance: dict[str, object],
     ):
         benchmark_names = list(response.benchmarks.keys()) if response.benchmarks else []
         artifact_dir = self.runs_repository.base_dir / run_id
@@ -599,6 +626,10 @@ class RunBacktestService:
             config_snapshot_path=str(artifact_dir / "config_resolved.json"),
             data_profile_path=str(artifact_dir / "data_profile.json"),
             data_fingerprint=str(data_profile["data_fingerprint"]),
+            data_snapshot_path=str(artifact_dir / "data_snapshot.parquet"),
+            artifact_integrity_path=str(artifact_dir / "integrity.json"),
+            config_fingerprint=self._fingerprint_json(config_snapshot),
+            provenance=provenance,
         )
         report_html = self.report_builder.build(
             manifest=manifest.to_dict(),
@@ -611,5 +642,6 @@ class RunBacktestService:
             response=response,
             config_snapshot=config_snapshot,
             data_profile=data_profile,
+            data_snapshot=data,
             report_html=report_html,
         )

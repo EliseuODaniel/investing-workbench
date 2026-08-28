@@ -9,14 +9,15 @@ import pandas as pd
 
 from src.investing_workbench.domain.backtest.models import Layer, State, Trade
 from src.investing_workbench.domain.execution import OrderFill, OrderRequest, OrderSide
-from src.investing_workbench.domain.market_data import MarketBar
-from src.investing_workbench.domain.portfolio import PortfolioLedger
-from src.selic import (
-    get_daily_rate,
-    get_monthly_rate,
-    get_or_create_daily_selic_data,
-    get_or_create_selic_data,
+from src.investing_workbench.domain.market_data import (
+    CashYieldDataProvider,
+    CorporateActionEvent,
+    CorporateActionKind,
+    MarketBar,
+    resolve_daily_rate,
+    resolve_monthly_rate,
 )
+from src.investing_workbench.domain.portfolio import PortfolioLedger
 
 logger = logging.getLogger(__name__)
 
@@ -44,6 +45,7 @@ class BacktestCoreEngine:
         max_volume_participation: float | None = None,
         allow_partial_fills: bool = True,
         min_fill_quantity: float = 0.0,
+        cash_yield_data_provider: CashYieldDataProvider | None = None,
     ) -> None:
         self.initial_cash = initial_cash
         self.apply_cash_yield = apply_cash_yield
@@ -63,6 +65,7 @@ class BacktestCoreEngine:
         self.max_volume_participation = max_volume_participation
         self.allow_partial_fills = allow_partial_fills
         self.min_fill_quantity = min_fill_quantity
+        self.cash_yield_data_provider = cash_yield_data_provider
 
         self.ledger = PortfolioLedger(asset=asset, initial_cash=initial_cash)
         self.state = self.ledger.state
@@ -83,11 +86,13 @@ class BacktestCoreEngine:
 
     def _load_selic_data(self) -> None:
         """Load SELIC data from file or download if needed."""
+        if self.cash_yield_data_provider is None:
+            logger.warning("No cash-yield data provider configured; using fallback rates")
+            return
         try:
             if self.yield_frequency == "daily":
-                self.selic_data = get_or_create_daily_selic_data(
+                self.selic_data = self.cash_yield_data_provider.load_daily(
                     path=self.selic_path,
-                    use_download=True,
                 )
                 if self.selic_data is not None and not self.selic_data.empty:
                     logger.info(
@@ -99,9 +104,8 @@ class BacktestCoreEngine:
                     logger.warning("Failed to load daily SELIC data, will use fallback rates")
                 return
 
-            self.selic_data = get_or_create_selic_data(
+            self.selic_data = self.cash_yield_data_provider.load_monthly(
                 path=self.selic_path,
-                use_download=True,
                 fallback_rate_annual=self.selic_fallback_rate,
             )
             if self.selic_data is not None and not self.selic_data.empty:
@@ -120,15 +124,16 @@ class BacktestCoreEngine:
         """Refresh the SELIC cache so it covers the run window when possible."""
         if not self.apply_cash_yield or not self.use_real_selic:
             return
+        if self.cash_yield_data_provider is None:
+            return
 
         start_date = pd.Timestamp(start).strftime("%Y-%m-%d")
         end_date = pd.Timestamp(end).strftime("%Y-%m-%d")
 
         try:
             if self.yield_frequency == "daily":
-                self.selic_data = get_or_create_daily_selic_data(
+                self.selic_data = self.cash_yield_data_provider.load_daily(
                     path=self.selic_path,
-                    use_download=True,
                     start_date=start_date,
                     end_date=end_date,
                 )
@@ -148,9 +153,8 @@ class BacktestCoreEngine:
                     )
                 return
 
-            self.selic_data = get_or_create_selic_data(
+            self.selic_data = self.cash_yield_data_provider.load_monthly(
                 path=self.selic_path,
-                use_download=True,
                 start_date=start_date,
                 end_date=end_date,
                 fallback_rate_annual=self.selic_fallback_rate,
@@ -211,7 +215,7 @@ class BacktestCoreEngine:
             self._set_current_bar(timestamp=timestamp, bar=bar)
             if self.cash_yield_timing == "start_of_bar":
                 self._apply_cash_yield(timestamp)
-            self._apply_corporate_actions(timestamp=timestamp, row=row)
+            self._apply_corporate_actions(timestamp=timestamp, row=row, strategy=strategy)
             strategy.on_bar(row, self)
             if self.cash_yield_timing == "end_of_bar":
                 self._apply_cash_yield(timestamp)
@@ -225,13 +229,27 @@ class BacktestCoreEngine:
 
         return self._get_results()
 
-    def _apply_corporate_actions(self, timestamp: pd.Timestamp, row: pd.Series) -> None:
+    def _apply_corporate_actions(
+        self,
+        *,
+        timestamp: pd.Timestamp,
+        row: pd.Series,
+        strategy: Any,
+    ) -> None:
         """Apply stock splits and dividends for the current bar."""
         split_factor = float(row.get("Stock Splits", 0.0) or 0.0)
         if split_factor > 0:
             self.ledger.apply_stock_split(
                 split_factor=split_factor,
                 timestamp=timestamp,
+            )
+            self._notify_corporate_action(
+                strategy,
+                CorporateActionEvent(
+                    kind=CorporateActionKind.STOCK_SPLIT,
+                    timestamp=pd.Timestamp(timestamp).to_pydatetime(),
+                    value=split_factor,
+                ),
             )
 
         dividend_per_share = float(row.get("Dividends", 0.0) or 0.0)
@@ -240,6 +258,24 @@ class BacktestCoreEngine:
                 dividend_per_share=dividend_per_share,
                 timestamp=timestamp,
             )
+            self._notify_corporate_action(
+                strategy,
+                CorporateActionEvent(
+                    kind=CorporateActionKind.DIVIDEND,
+                    timestamp=pd.Timestamp(timestamp).to_pydatetime(),
+                    value=dividend_per_share,
+                ),
+            )
+
+    def _notify_corporate_action(
+        self,
+        strategy: Any,
+        event: CorporateActionEvent,
+    ) -> None:
+        """Notify strategies through an optional compatibility-safe event hook."""
+        handler = getattr(strategy, "on_corporate_action", None)
+        if callable(handler):
+            handler(event, self)
 
     def _record_snapshot(self, *, timestamp: pd.Timestamp, market_price: float) -> None:
         """Persist position and equity history for this bar."""
@@ -298,7 +334,7 @@ class BacktestCoreEngine:
             return
 
         if self.use_real_selic and self.selic_data is not None:
-            daily_rate = get_daily_rate(
+            daily_rate = resolve_daily_rate(
                 self.selic_data,
                 timestamp,
                 fallback_rate_annual=self.selic_fallback_rate,
@@ -316,11 +352,11 @@ class BacktestCoreEngine:
 
     def _resolve_monthly_rate(self, timestamp: pd.Timestamp) -> float:
         if self.use_real_selic and self.selic_data is not None:
-            return get_monthly_rate(
+            return resolve_monthly_rate(
                 self.selic_data,
                 int(timestamp.year),
                 int(timestamp.month),
-                self.selic_fallback_rate,
+                fallback_rate_annual=self.selic_fallback_rate,
             )
         return self.selic_rate_annual / 12
 

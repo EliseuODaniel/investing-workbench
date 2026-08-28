@@ -12,7 +12,6 @@ from typing import Any
 import pandas as pd
 
 from src.benchmarks import BenchmarkData
-from src.data import get_data
 from src.investing_workbench.domain.datasets import (
     DatasetDetail,
     DatasetProvenance,
@@ -21,6 +20,7 @@ from src.investing_workbench.domain.datasets import (
     DatasetSummary,
     DatasetValidationSummary,
 )
+from src.investing_workbench.infrastructure.market_data import load_market_data as get_data
 
 
 class DatasetCatalogService:

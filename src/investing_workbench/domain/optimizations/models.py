@@ -34,6 +34,8 @@ class OptimizationSearchSpace:
     def __post_init__(self) -> None:
         if not self.values:
             raise ValueError(f"Search space for '{self.name}' must include at least one value")
+        if len(self.values) > 100:
+            raise ValueError(f"Search space for '{self.name}' cannot exceed 100 values")
 
     @classmethod
     def from_raw(cls, name: str, raw: Any) -> "OptimizationSearchSpace":
@@ -78,6 +80,8 @@ class OptimizationRequest:
     def __post_init__(self) -> None:
         if self.max_trials is not None and self.max_trials <= 0:
             raise ValueError("max_trials must be greater than zero when provided")
+        if self.max_trials is not None and self.max_trials > 500:
+            raise ValueError("max_trials cannot exceed 500")
 
 
 @dataclass(slots=True)
@@ -145,6 +149,10 @@ class OptimizationTrialResult:
     metrics: dict[str, Any] = field(default_factory=dict)
     status: str = "completed"
     error: str | None = None
+    trial_number: int = 0
+    started_at: str = ""
+    finished_at: str = ""
+    input_fingerprint: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize the trial result."""
@@ -158,6 +166,10 @@ class OptimizationTrialResult:
             "metrics": self.metrics,
             "status": self.status,
             "error": self.error,
+            "trial_number": self.trial_number,
+            "started_at": self.started_at,
+            "finished_at": self.finished_at,
+            "input_fingerprint": self.input_fingerprint,
         }
 
 
@@ -177,6 +189,9 @@ class OptimizationExecutionResult:
     truncated: bool
     warnings: list[str]
     results: list[OptimizationTrialResult]
+    plan_fingerprint: str = ""
+    research_validation: dict[str, Any] = field(default_factory=dict)
+    provenance: dict[str, Any] = field(default_factory=dict)
 
     @property
     def completed_trial_count(self) -> int:
@@ -225,6 +240,9 @@ class OptimizationExecutionResult:
             "best_trial_id": best_result.trial_id if best_result else None,
             "best_run_id": best_result.run_id if best_result else None,
             "best_objective_value": best_result.objective_value if best_result else None,
+            "plan_fingerprint": self.plan_fingerprint,
+            "research_validation": self.research_validation,
+            "provenance": self.provenance,
         }
 
     def results_dict(self) -> dict[str, Any]:
@@ -240,6 +258,10 @@ class OptimizationExecutionResult:
             "completed_trial_count": self.completed_trial_count,
             "truncated": self.truncated,
             "warnings": self.warnings,
+            "plan_fingerprint": self.plan_fingerprint,
+            "research_validation": self.research_validation,
+            "provenance": self.provenance,
+            "trial_ledger": [result.to_dict() for result in self.results],
             "ranked_results": [result.to_dict() for result in self.ranked_results()],
             "results": [result.to_dict() for result in self.results],
         }

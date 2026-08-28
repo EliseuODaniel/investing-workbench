@@ -11,10 +11,16 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from src.data import get_data
 from src.investing_workbench.domain.pairs_trading import (
     CointegrationPairsBacktester,
     PairsTradingConfig,
+)
+from src.investing_workbench.domain.portfolio.benchmarks import BuyAndHoldBenchmarkBuilder
+from src.investing_workbench.infrastructure.market_data import (
+    LegacySelicDataProvider,
+)
+from src.investing_workbench.infrastructure.market_data import (
+    load_market_data as get_data,
 )
 from src.metrics import calculate_metrics
 
@@ -174,11 +180,12 @@ def _performance_summary(
     }
 
 
-def _buy_hold_equity(series: pd.Series, initial_capital: float, index: pd.Index) -> pd.Series:
-    aligned = series.reindex(index).ffill().dropna()
-    if aligned.empty:
-        return pd.Series(dtype=float)
-    return (aligned / aligned.iloc[0]) * initial_capital
+def _buy_hold_equity(
+    data: pd.DataFrame,
+    initial_capital: float,
+    index: pd.Index,
+) -> pd.Series:
+    return BuyAndHoldBenchmarkBuilder().build_series(data, initial_capital, index)
 
 
 def _equal_weight_benchmark(
@@ -232,6 +239,7 @@ def _run_one_scenario(
         data_by_ticker=data_by_ticker,
         sector_map={k: SECTOR_MAP[k] for k in data_by_ticker},
         config=config,
+        cash_yield_data_provider=LegacySelicDataProvider(),
     )
     result = backtester.run(require_cointegration=require_cointegration)
     return {
@@ -295,9 +303,7 @@ def run_scenario(argv: list[str] | None = None) -> dict[str, Any]:
         data_source="BOVA11.SA",
         include_actions=True,
     )
-    benchmark_a_equity = _buy_hold_equity(
-        bova11["Adj Close"], cost_config.initial_capital, strategy_index
-    )
+    benchmark_a_equity = _buy_hold_equity(bova11, cost_config.initial_capital, strategy_index)
     benchmark_b_equity = _equal_weight_benchmark(
         loaded_data, eligible_tickers, cost_config.initial_capital, strategy_index
     )

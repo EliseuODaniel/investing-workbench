@@ -4,14 +4,15 @@ This module handles downloading, caching, and processing benchmark data
 from various sources including market indices and SELIC rates.
 """
 
-import pandas as pd
-import numpy as np
-import yfinance as yf
-from pathlib import Path
-from typing import Dict, List, Optional, Tuple
-from datetime import datetime
 import logging
+from pathlib import Path
+from typing import Dict, List, Optional
 
+import numpy as np
+import pandas as pd
+import yfinance as yf
+
+from .investing_workbench.domain.portfolio.benchmarks import BuyAndHoldBenchmarkBuilder
 from .selic import get_monthly_rate, get_or_create_selic_data
 
 logger = logging.getLogger(__name__)
@@ -30,8 +31,13 @@ class BenchmarkData:
         self.cache_dir.mkdir(exist_ok=True)
         self._selic_cache = {}  # Cache for SELIC DataFrames by path
 
-    def download_market_data(self, ticker: str, start_date: str, end_date: str,
-                           force_download: bool = False) -> pd.DataFrame:
+    def download_market_data(
+        self,
+        ticker: str,
+        start_date: str,
+        end_date: str,
+        force_download: bool = False,
+    ) -> pd.DataFrame:
         """Download market data for a given ticker.
 
         Args:
@@ -52,11 +58,17 @@ class BenchmarkData:
                 df.index = pd.to_datetime(df.index)
 
                 # Check if cached data covers the requested period
-                if df.index.min() <= pd.to_datetime(start_date) and df.index.max() >= pd.to_datetime(end_date):
+                covers_start = df.index.min() <= pd.to_datetime(start_date)
+                covers_end = df.index.max() >= pd.to_datetime(end_date)
+                has_corporate_actions = {"Dividends", "Stock Splits"}.issubset(df.columns)
+                if covers_start and covers_end and has_corporate_actions:
                     logger.info(f"Using cached benchmark data for {ticker}")
                     return df.loc[start_date:end_date]
                 else:
-                    logger.info(f"Cached data for {ticker} doesn't cover full period, re-downloading")
+                    logger.info(
+                        "Cached data for %s lacks coverage or corporate actions; re-downloading",
+                        ticker,
+                    )
             except Exception as e:
                 logger.warning(f"Error reading cached benchmark data for {ticker}: {e}")
 
@@ -64,15 +76,25 @@ class BenchmarkData:
         logger.info(f"Downloading benchmark data for {ticker} from {start_date} to {end_date}")
         try:
             ticker_obj = yf.Ticker(ticker)
-            data = ticker_obj.history(start=start_date, end=end_date)
+            data = ticker_obj.history(
+                start=start_date,
+                end=end_date,
+                auto_adjust=False,
+                actions=True,
+            )
 
             if data.empty:
                 raise ValueError(f"No data found for ticker {ticker}")
 
-            # Use 'Close' prices for benchmark
-            df = pd.DataFrame({
-                'price': data['Close']
-            })
+            # Preserve raw close and corporate actions so the benchmark can use
+            # the same total-return accounting policy as strategy comparisons.
+            df = pd.DataFrame(
+                {
+                    "price": data["Close"],
+                    "Dividends": data.get("Dividends", 0.0),
+                    "Stock Splits": data.get("Stock Splits", 0.0),
+                }
+            )
             df.index = df.index.tz_localize(None)  # Remove timezone for consistency
 
             # Cache the data
@@ -85,8 +107,9 @@ class BenchmarkData:
             logger.error(f"Error downloading data for {ticker}: {e}")
             raise
 
-    def get_selic_data(self, selic_path: Optional[str] = None,
-                      fallback_rate_annual: float = 0.13) -> Optional[pd.DataFrame]:
+    def get_selic_data(
+        self, selic_path: Optional[str] = None, fallback_rate_annual: float = 0.13
+    ) -> Optional[pd.DataFrame]:
         """Get SELIC data with caching.
 
         Args:
@@ -105,9 +128,7 @@ class BenchmarkData:
 
         # Load data using the selic module
         selic_data = get_or_create_selic_data(
-            path=selic_path,
-            use_download=False,
-            fallback_rate_annual=fallback_rate_annual
+            path=selic_path, use_download=False, fallback_rate_annual=fallback_rate_annual
         )
 
         # Cache the result
@@ -117,8 +138,9 @@ class BenchmarkData:
 
         return selic_data
 
-    def create_buy_hold_benchmark(self, price_data: pd.DataFrame,
-                                initial_capital: float = 30000.0) -> pd.DataFrame:
+    def create_buy_hold_benchmark(
+        self, price_data: pd.DataFrame, initial_capital: float = 30000.0
+    ) -> pd.DataFrame:
         """Create buy-and-hold benchmark equity curve from price data.
 
         Args:
@@ -129,24 +151,27 @@ class BenchmarkData:
             DataFrame with equity curve
         """
         if price_data.empty:
-            return pd.DataFrame(columns=['equity'])
+            return pd.DataFrame(columns=["equity"])
 
-        # Calculate number of shares/units bought with initial capital
-        initial_price = price_data['price'].iloc[0]
-        shares = initial_capital / initial_price
+        benchmark_frame = pd.DataFrame(index=price_data.index)
+        benchmark_frame["Close"] = price_data["price"]
+        for column in ("Dividends", "Stock Splits"):
+            benchmark_frame[column] = price_data[column] if column in price_data else 0.0
+        equity = BuyAndHoldBenchmarkBuilder().build_series(
+            benchmark_frame,
+            initial_capital,
+        )
+        return equity.to_frame(name="equity")
 
-        # Create equity curve
-        equity_curve = pd.DataFrame({
-            'equity': price_data['price'] * shares
-        })
-
-        return equity_curve
-
-    def create_selic_benchmark(self, start_date: str, end_date: str,
-                             initial_capital: float = 30000.0,
-                             use_real_selic: bool = False,
-                             selic_path: Optional[str] = None,
-                             selic_fallback_rate: float = 0.13) -> pd.DataFrame:
+    def create_selic_benchmark(
+        self,
+        start_date: str,
+        end_date: str,
+        initial_capital: float = 30000.0,
+        use_real_selic: bool = False,
+        selic_path: Optional[str] = None,
+        selic_fallback_rate: float = 0.13,
+    ) -> pd.DataFrame:
         """Create SELIC benchmark equity curve.
 
         Args:
@@ -169,7 +194,7 @@ class BenchmarkData:
             selic_data = self.get_selic_data(selic_path, selic_fallback_rate)
 
         # Create date range for the period
-        dates = pd.date_range(start=start_dt, end=end_dt, freq='D')
+        dates = pd.date_range(start=start_dt, end=end_dt, freq="D")
 
         # Initialize equity curve
         equity = initial_capital
@@ -188,26 +213,26 @@ class BenchmarkData:
             if not monthly_rate_applied:
                 # Apply monthly return on first day of month
                 if use_real_selic:
-                    monthly_rate = get_monthly_rate(selic_data, date.year, date.month,
-                                                  selic_fallback_rate)
+                    monthly_rate = get_monthly_rate(
+                        selic_data, date.year, date.month, selic_fallback_rate
+                    )
                 else:
                     # Convert annual rate to monthly
                     monthly_rate = selic_fallback_rate / 12
 
-                equity *= (1 + monthly_rate)
+                equity *= 1 + monthly_rate
                 monthly_rate_applied = True
 
             equity_values.append(equity)
 
         # Create daily equity curve
-        equity_curve = pd.DataFrame({
-            'equity': equity_values
-        }, index=dates)
+        equity_curve = pd.DataFrame({"equity": equity_values}, index=dates)
 
         return equity_curve
 
-    def calculate_benchmark_metrics(self, equity_curve: pd.DataFrame,
-                                  start_date: str, end_date: str) -> Dict:
+    def calculate_benchmark_metrics(
+        self, equity_curve: pd.DataFrame, start_date: str, end_date: str
+    ) -> Dict:
         """Calculate performance metrics for a benchmark.
 
         Args:
@@ -220,25 +245,25 @@ class BenchmarkData:
         """
         if equity_curve.empty:
             return {
-                'total_return': 0.0,
-                'cagr': 0.0,
-                'max_drawdown': 0.0,
-                'sharpe_ratio': 0.0,
-                'volatility': 0.0
+                "total_return": 0.0,
+                "cagr": 0.0,
+                "max_drawdown": 0.0,
+                "sharpe_ratio": 0.0,
+                "volatility": 0.0,
             }
 
         # Filter to date range
         filtered_data = equity_curve.loc[start_date:end_date]
         if filtered_data.empty:
             return {
-                'total_return': 0.0,
-                'cagr': 0.0,
-                'max_drawdown': 0.0,
-                'sharpe_ratio': 0.0,
-                'volatility': 0.0
+                "total_return": 0.0,
+                "cagr": 0.0,
+                "max_drawdown": 0.0,
+                "sharpe_ratio": 0.0,
+                "volatility": 0.0,
             }
 
-        equity = filtered_data['equity'].values
+        equity = filtered_data["equity"].values
         initial_equity = equity[0]
         final_equity = equity[-1]
 
@@ -263,21 +288,28 @@ class BenchmarkData:
         volatility = np.std(daily_returns) * np.sqrt(252) if len(daily_returns) > 1 else 0
 
         # Sharpe ratio (assuming risk-free rate = 0)
-        sharpe_ratio = np.mean(daily_returns) / np.std(daily_returns) * np.sqrt(252) if np.std(daily_returns) > 0 else 0
+        daily_volatility = np.std(daily_returns)
+        sharpe_ratio = (
+            np.mean(daily_returns) / daily_volatility * np.sqrt(252) if daily_volatility > 0 else 0
+        )
 
         return {
-            'total_return': total_return,
-            'cagr': cagr,
-            'max_drawdown': max_drawdown,
-            'sharpe_ratio': sharpe_ratio,
-            'volatility': volatility
+            "total_return": total_return,
+            "cagr": cagr,
+            "max_drawdown": max_drawdown,
+            "sharpe_ratio": sharpe_ratio,
+            "volatility": volatility,
         }
 
 
-def get_benchmark_data(tickers: List[str], start_date: str, end_date: str,
-                      initial_capital: float = 30000.0,
-                      force_download: bool = False,
-                      cache_dir: str = "data") -> Dict[str, Dict]:
+def get_benchmark_data(
+    tickers: List[str],
+    start_date: str,
+    end_date: str,
+    initial_capital: float = 30000.0,
+    force_download: bool = False,
+    cache_dir: str = "data",
+) -> Dict[str, Dict]:
     """Get benchmark data for multiple tickers.
 
     Args:
@@ -302,9 +334,7 @@ def get_benchmark_data(tickers: List[str], start_date: str, end_date: str,
             )
 
             # Create equity curve
-            equity_curve = benchmark_manager.create_buy_hold_benchmark(
-                price_data, initial_capital
-            )
+            equity_curve = benchmark_manager.create_buy_hold_benchmark(price_data, initial_capital)
 
             # Calculate metrics
             metrics = benchmark_manager.calculate_benchmark_metrics(
@@ -312,9 +342,9 @@ def get_benchmark_data(tickers: List[str], start_date: str, end_date: str,
             )
 
             benchmarks[ticker] = {
-                'equity_curve': equity_curve,
-                'metrics': metrics,
-                'price_data': price_data
+                "equity_curve": equity_curve,
+                "metrics": metrics,
+                "price_data": price_data,
             }
 
             logger.info(f"Successfully processed benchmark {ticker}")
@@ -326,12 +356,15 @@ def get_benchmark_data(tickers: List[str], start_date: str, end_date: str,
     return benchmarks
 
 
-def get_selic_benchmark(start_date: str, end_date: str,
-                       initial_capital: float = 30000.0,
-                       use_real_selic: bool = False,
-                       selic_path: Optional[str] = None,
-                       selic_fallback_rate: float = 0.13,
-                       cache_dir: str = "data") -> Dict:
+def get_selic_benchmark(
+    start_date: str,
+    end_date: str,
+    initial_capital: float = 30000.0,
+    use_real_selic: bool = False,
+    selic_path: Optional[str] = None,
+    selic_fallback_rate: float = 0.13,
+    cache_dir: str = "data",
+) -> Dict:
     """Get SELIC benchmark data.
 
     Args:
@@ -357,7 +390,7 @@ def get_selic_benchmark(start_date: str, end_date: str,
     metrics = benchmark_manager.calculate_benchmark_metrics(equity_curve, start_date, end_date)
 
     return {
-        'equity_curve': equity_curve,
-        'metrics': metrics,
-        'price_data': None  # SELIC doesn't have price data in the traditional sense
+        "equity_curve": equity_curve,
+        "metrics": metrics,
+        "price_data": None,  # SELIC doesn't have price data in the traditional sense
     }

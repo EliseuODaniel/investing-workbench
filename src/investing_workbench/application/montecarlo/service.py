@@ -8,9 +8,9 @@ from typing import Any
 from uuid import uuid4
 
 import numpy as np
+import pandas as pd
 
-from src.api.models import BacktestRequest
-from src.investing_workbench.application.runs import RunBacktestService
+from src.investing_workbench.application.runs import BacktestRequest, RunBacktestService
 from src.investing_workbench.domain.montecarlo import (
     MonteCarloExecutionResult,
     MonteCarloMethod,
@@ -52,8 +52,12 @@ class MonteCarloSimulationService:
             if strategy_payload is None:
                 raise ValueError(f"Strategy '{strategy_name}' not found in source run")
 
-            trade_pnls = self._extract_trade_pnls(strategy_payload)
-            if not trade_pnls:
+            initial_capital = self._resolve_initial_capital(response_payload, strategy_payload)
+            trade_returns = self._extract_trade_returns(
+                strategy_payload,
+                initial_capital=initial_capital,
+            )
+            if not trade_returns:
                 warning = (
                     f"Strategy '{strategy_name}' has no closed SELL trades; Monte Carlo skipped"
                 )
@@ -63,11 +67,8 @@ class MonteCarloSimulationService:
             strategy_results.append(
                 self._simulate_strategy(
                     strategy_name=strategy_name,
-                    trade_pnls=trade_pnls,
-                    initial_capital=self._resolve_initial_capital(
-                        response_payload,
-                        strategy_payload,
-                    ),
+                    trade_returns=trade_returns,
+                    initial_capital=initial_capital,
                     request=request,
                     seed_offset=strategy_index,
                 )
@@ -139,6 +140,50 @@ class MonteCarloSimulationService:
             trade_pnls.append(float(pnl_value))
         return trade_pnls
 
+    def _extract_trade_returns(
+        self,
+        strategy_payload: dict[str, Any],
+        *,
+        initial_capital: float,
+    ) -> list[float]:
+        """Normalize each closed PnL by equity immediately before that outcome."""
+        equity_points = [
+            point
+            for point in strategy_payload.get("equity", [])
+            if isinstance(point, dict)
+            and point.get("timestamp")
+            and point.get("equity") is not None
+        ]
+        equity_points.sort(key=lambda point: pd.Timestamp(point["timestamp"]))
+        equity_timestamps = pd.DatetimeIndex(
+            pd.to_datetime([point["timestamp"] for point in equity_points], utc=True)
+        )
+        equity_values = [float(point["equity"]) for point in equity_points]
+        fallback_equity = float(initial_capital)
+        trade_returns: list[float] = []
+        for trade in strategy_payload.get("trades", []):
+            if trade.get("action") != "SELL" or trade.get("pnl") is None:
+                continue
+            pnl = float(trade["pnl"])
+            pre_trade_equity = fallback_equity
+            timestamp = trade.get("timestamp")
+            if timestamp and len(equity_timestamps) > 0:
+                resolved_timestamp = pd.Timestamp(timestamp)
+                if resolved_timestamp.tzinfo is None:
+                    resolved_timestamp = resolved_timestamp.tz_localize("UTC")
+                else:
+                    resolved_timestamp = resolved_timestamp.tz_convert("UTC")
+                prior_index = (
+                    int(equity_timestamps.searchsorted(resolved_timestamp, side="left")) - 1
+                )
+                if prior_index >= 0:
+                    pre_trade_equity = equity_values[prior_index]
+            if pre_trade_equity <= 0:
+                break
+            trade_returns.append(float(pnl / pre_trade_equity))
+            fallback_equity += pnl
+        return trade_returns
+
     def _resolve_initial_capital(
         self,
         response_payload: dict[str, Any],
@@ -146,7 +191,7 @@ class MonteCarloSimulationService:
     ) -> float:
         buy_hold_equity = response_payload.get("buy_hold_equity", [])
         if buy_hold_equity:
-            return float(buy_hold_equity[0]["cash"])
+            return float(buy_hold_equity[0]["equity"])
 
         equity_points = strategy_payload.get("equity", [])
         if equity_points:
@@ -158,24 +203,24 @@ class MonteCarloSimulationService:
         self,
         *,
         strategy_name: str,
-        trade_pnls: list[float],
+        trade_returns: list[float],
         initial_capital: float,
         request: MonteCarloRequest,
         seed_offset: int,
     ) -> MonteCarloStrategyResult:
         rng = random.Random(request.random_seed + seed_offset)
-        actual_stats = self._compute_path_stats(initial_capital, trade_pnls)
+        actual_stats = self._compute_path_stats(initial_capital, trade_returns)
         simulations: list[MonteCarloSimulationSummary] = []
-        block_size = self._resolve_block_size(request.block_size, len(trade_pnls))
+        block_size = self._resolve_block_size(request.block_size, len(trade_returns))
 
         for simulation_number in range(1, request.simulation_count + 1):
-            sampled_trade_pnls = self._sample_trade_pnls(
-                trade_pnls=trade_pnls,
+            sampled_trade_returns = self._sample_trade_returns(
+                trade_returns=trade_returns,
                 rng=rng,
                 method=request.method,
                 block_size=block_size,
             )
-            stats = self._compute_path_stats(initial_capital, sampled_trade_pnls)
+            stats = self._compute_path_stats(initial_capital, sampled_trade_returns)
             simulations.append(
                 MonteCarloSimulationSummary(
                     simulation_number=simulation_number,
@@ -209,7 +254,7 @@ class MonteCarloSimulationService:
             ruin_probability=float(np.mean(min_equities <= ruin_floor)),
             worst_drawdown=float(np.min(max_drawdowns)),
         )
-        if len(trade_pnls) < 30:
+        if len(trade_returns) < 30:
             warnings.append(
                 "Fewer than 30 closed trades are available; percentile and probability "
                 "estimates are statistically fragile."
@@ -217,7 +262,7 @@ class MonteCarloSimulationService:
 
         return MonteCarloStrategyResult(
             strategy_name=strategy_name,
-            trade_count=len(trade_pnls),
+            trade_count=len(trade_returns),
             simulation_count=request.simulation_count,
             method=request.method,
             block_size=(
@@ -251,22 +296,39 @@ class MonteCarloSimulationService:
         method: MonteCarloMethod,
         block_size: int,
     ) -> list[float]:
+        """Compatibility wrapper; values are treated as normalized trade returns."""
+        return self._sample_trade_returns(
+            trade_returns=trade_pnls,
+            rng=rng,
+            method=method,
+            block_size=block_size,
+        )
+
+    def _sample_trade_returns(
+        self,
+        *,
+        trade_returns: list[float],
+        rng: random.Random,
+        method: MonteCarloMethod,
+        block_size: int,
+    ) -> list[float]:
         if method == MonteCarloMethod.SHUFFLE:
-            sampled = trade_pnls.copy()
+            sampled = trade_returns.copy()
             rng.shuffle(sampled)
             return sampled
 
         if method == MonteCarloMethod.MOVING_BLOCK_BOOTSTRAP:
             block_sampled: list[float] = []
-            observation_count = len(trade_pnls)
+            observation_count = len(trade_returns)
             while len(block_sampled) < observation_count:
                 start = rng.randrange(observation_count)
                 block_sampled.extend(
-                    trade_pnls[(start + offset) % observation_count] for offset in range(block_size)
+                    trade_returns[(start + offset) % observation_count]
+                    for offset in range(block_size)
                 )
             return block_sampled[:observation_count]
 
-        return [trade_pnls[rng.randrange(len(trade_pnls))] for _ in trade_pnls]
+        return [trade_returns[rng.randrange(len(trade_returns))] for _ in trade_returns]
 
     def _resolve_block_size(self, requested: int | None, observation_count: int) -> int:
         """Resolve a bounded block size for serial-dependence preservation."""
@@ -279,15 +341,15 @@ class MonteCarloSimulationService:
     def _compute_path_stats(
         self,
         initial_capital: float,
-        trade_pnls: list[float],
+        trade_returns: list[float],
     ) -> dict[str, float]:
         equity = initial_capital
         peak = initial_capital
         min_equity = initial_capital
         max_drawdown = 0.0
 
-        for pnl in trade_pnls:
-            equity += pnl
+        for trade_return in trade_returns:
+            equity *= 1.0 + trade_return
             peak = max(peak, equity)
             min_equity = min(min_equity, equity)
             drawdown = (equity - peak) / peak if peak else 0.0

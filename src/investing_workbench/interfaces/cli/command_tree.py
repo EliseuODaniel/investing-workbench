@@ -15,6 +15,7 @@ class CommandRoute:
 
 COMMAND_ROUTES = (
     CommandRoute("system-status", ("system", "status")),
+    CommandRoute("serve", ("system", "serve")),
     CommandRoute("init", ("config", "init")),
     CommandRoute("validate", ("config", "validate")),
     CommandRoute("run", ("backtest", "run")),

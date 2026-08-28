@@ -11,8 +11,8 @@ from typing import Any
 import pandas as pd
 import yfinance as yf
 
-from src.data import get_data
-from src.engine import BacktestEngine
+from src.investing_workbench.infrastructure.backtesting import BacktestEngine
+from src.investing_workbench.infrastructure.market_data import load_market_data as get_data
 from src.strategies.adaptive_core_grid import AdaptiveCoreGridStrategy
 from src.strategies.martingale_fixed import MartingaleFixedStrategy
 from src.strategies.regra_a_grid import RegraAGridStrategy

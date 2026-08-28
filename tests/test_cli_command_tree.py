@@ -12,6 +12,7 @@ from src.investing_workbench.interfaces.cli.parser import build_parser
     ("modern", "legacy", "command"),
     [
         (["system", "status"], ["system-status"], "system-status"),
+        (["system", "serve", "--no-build"], ["serve", "--no-build"], "serve"),
         (["config", "validate"], ["validate"], "validate"),
         (["datasets", "list"], ["datasets-list"], "datasets-list"),
         (
@@ -57,3 +58,18 @@ def test_group_without_leaf_prints_contextual_help(capsys) -> None:
     assert "experiments" in output
     assert "walk-forward" in output
     assert "monte-carlo" in output
+
+
+def test_serve_starts_single_process_distribution_without_rebuilding(capsys) -> None:
+    with patch("uvicorn.run") as run_server:
+        main(["system", "serve", "--no-build", "--port", "8123"])
+
+    assert "http://127.0.0.1:8123" in capsys.readouterr().out
+    run_server.assert_called_once()
+
+
+def test_serve_refuses_remote_bind_without_explicit_authorization() -> None:
+    with pytest.raises(SystemExit) as exc_info:
+        main(["system", "serve", "--no-build", "--host", "0.0.0.0"])
+
+    assert exc_info.value.code == 2

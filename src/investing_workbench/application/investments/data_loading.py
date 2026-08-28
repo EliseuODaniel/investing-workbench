@@ -7,7 +7,7 @@ from typing import Any, Callable
 
 import pandas as pd
 
-from src.data import get_data
+from src.investing_workbench.infrastructure.market_data import load_market_data as get_data
 
 from .fixed_income import get_or_create_fixed_income_quotes
 from .tesouro_direto import get_or_create_tesouro_direto_history

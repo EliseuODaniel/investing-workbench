@@ -3,7 +3,12 @@
 from __future__ import annotations
 
 import argparse
+import ipaddress
+import os
+import subprocess
 import sys
+import threading
+import webbrowser
 from pathlib import Path
 
 from src.config import (
@@ -12,20 +17,71 @@ from src.config import (
     create_default_config,
     load_strategy,
 )
-from src.data import get_data
+from src.investing_workbench.infrastructure.market_data import load_market_data as get_data
 from src.investing_workbench.interfaces.cli.core_runtime import process_benchmarks, run_backtest
 
-COMMANDS = {"run", "init", "validate"}
+COMMANDS = {"serve", "run", "init", "validate"}
 
 
 def handle(args: argparse.Namespace) -> None:
     """Dispatch core commands."""
-    if args.command == "run":
+    if args.command == "serve":
+        _handle_serve(args)
+    elif args.command == "run":
         _handle_run(args)
     elif args.command == "init":
         _handle_init(args)
     elif args.command == "validate":
         _handle_validate(args)
+
+
+def _handle_serve(args: argparse.Namespace) -> None:
+    host = str(args.host)
+    if not _is_loopback_host(host) and not args.allow_remote:
+        print("Refusing a non-loopback bind without --allow-remote", file=sys.stderr)
+        raise SystemExit(2)
+    if args.allow_remote:
+        os.environ["IWB_ALLOW_REMOTE"] = "true"
+        if not os.getenv("IWB_ALLOWED_HOSTS"):
+            print(
+                "Remote mode requires IWB_ALLOWED_HOSTS with the exact trusted host names",
+                file=sys.stderr,
+            )
+            raise SystemExit(2)
+
+    frontend_dir = Path("frontend")
+    if not frontend_dir.joinpath("package.json").exists():
+        print("Frontend directory not found; run this command from the repository root")
+        raise SystemExit(1)
+    if not args.no_build:
+        print("Building the web interface...")
+        try:
+            subprocess.run(["npm", "run", "build"], cwd=frontend_dir, check=True)
+        except (OSError, subprocess.CalledProcessError) as exc:
+            print(f"Frontend build failed: {exc}", file=sys.stderr)
+            raise SystemExit(1) from exc
+
+    url = f"http://{host}:{args.port}"
+    if args.open:
+        threading.Timer(1.0, lambda: webbrowser.open(url)).start()
+    print(f"Investing Workbench ready at {url}")
+    import uvicorn
+
+    uvicorn.run(
+        "src.investing_workbench.interfaces.web.app:app",
+        host=host,
+        port=int(args.port),
+        reload=False,
+    )
+
+
+def _is_loopback_host(host: str) -> bool:
+    if host == "localhost":
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
 
 
 def _handle_run(args: argparse.Namespace) -> None:

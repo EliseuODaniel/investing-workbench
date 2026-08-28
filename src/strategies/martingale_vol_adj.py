@@ -5,6 +5,8 @@ from typing import Optional
 import numpy as np
 import pandas as pd
 
+from src.investing_workbench.domain.market_data import CorporateActionEvent, CorporateActionKind
+
 from .base import MartingaleStrategy
 
 
@@ -40,6 +42,12 @@ class MartingaleVolatilityStrategy(MartingaleStrategy):
         self.price_history: list = []
         self.current_volatility: float = 0.0
         self.current_atr: float = 0.0
+
+    def on_corporate_action(self, event: CorporateActionEvent, engine) -> None:
+        """Keep absolute volatility references on the post-split price scale."""
+        super().on_corporate_action(event, engine)
+        if event.kind == CorporateActionKind.STOCK_SPLIT and event.value > 0:
+            self.current_atr /= event.value
 
     def on_bar(self, row: pd.Series, engine) -> None:
         """Process current bar and generate trading signals.

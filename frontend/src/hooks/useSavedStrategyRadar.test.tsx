@@ -42,7 +42,7 @@ describe('useSavedStrategyRadar', () => {
     expect(apiClient.saveStrategyRadarItem).toHaveBeenCalledWith(
       expect.objectContaining({ strategy_id: 'pairs_cointegration' })
     );
-    expect(window.localStorage.getItem('investing-workbench.strategy-radar.v1')).toContain(
+    expect(window.localStorage.getItem('investing-workbench.strategy-radar.v2')).toContain(
       'pairs_cointegration'
     );
 

@@ -1,4 +1,7 @@
-.PHONY: backend-sync backend-test backend-lint backend-format backend-type frontend-lint frontend-test frontend-build
+.PHONY: start backend-sync backend-test backend-lint backend-format backend-type frontend-lint frontend-test frontend-build
+
+start:
+	uv run iwb system serve
 
 backend-sync:
 	uv sync --extra dev

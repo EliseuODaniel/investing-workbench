@@ -39,7 +39,7 @@ class PortfolioLedger:
 
         positions = [position] if position.quantity > 0 else []
         return PortfolioSnapshot(
-            timestamp=timestamp.to_pydatetime(),
+            timestamp=timestamp.to_pydatetime(warn=False),
             cash=self.state.cash,
             total_equity=total_equity,
             positions=positions,

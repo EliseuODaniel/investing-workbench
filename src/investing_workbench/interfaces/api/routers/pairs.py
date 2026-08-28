@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Header, Request
 
 from src.api.models import (
     PairsBacktestJobModel,
@@ -85,7 +85,7 @@ async def resolve_pairs_universe(
 
 
 @router.post("/pairs/screener", response_model=PairsScreenPayloadModel)
-async def screen_pairs(
+def screen_pairs(
     payload: PairsScreenRequestModel,
     request: Request,
 ) -> PairsScreenPayloadModel:
@@ -97,7 +97,7 @@ async def screen_pairs(
 
 
 @router.post("/pairs/backtests", response_model=PairsBacktestResultsModel)
-async def run_pairs_backtest(
+def run_pairs_backtest(
     payload: PairsBacktestRequestModel,
     request: Request,
 ) -> PairsBacktestResultsModel:
@@ -112,10 +112,12 @@ async def run_pairs_backtest(
 async def create_pairs_backtest_job(
     payload: PairsBacktestRequestModel,
     request: Request,
+    idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
 ) -> PairsBacktestJobModel:
     """Queue one pairs backtest job for asynchronous execution."""
     try:
-        return get_service(request, "pairs_backtest_job_service").create_job(payload)
+        kwargs = {"idempotency_key": idempotency_key} if idempotency_key else {}
+        return get_service(request, "pairs_backtest_job_service").create_job(payload, **kwargs)
     except Exception as exc:
         raise to_http_exception(exc) from exc
 
@@ -124,13 +126,14 @@ async def create_pairs_backtest_job(
 async def create_pairs_batch_backtest_job(
     payload: PairsBatchRequestModel,
     request: Request,
+    idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
 ) -> PairsBacktestJobModel:
     """Queue one multi-scenario pairs backtest batch for asynchronous execution."""
     try:
-        return get_service(request, "pairs_backtest_job_service").create_job(
-            payload,
-            batch_mode=True,
-        )
+        kwargs: dict[str, object] = {"batch_mode": True}
+        if idempotency_key:
+            kwargs["idempotency_key"] = idempotency_key
+        return get_service(request, "pairs_backtest_job_service").create_job(payload, **kwargs)
     except Exception as exc:
         raise to_http_exception(exc) from exc
 
@@ -191,7 +194,7 @@ async def get_pairs_backtest_job_response(
 
 
 @router.post("/pairs/backtests/batch", response_model=PairsBacktestResultsModel)
-async def run_pairs_backtest_batch(
+def run_pairs_backtest_batch(
     payload: PairsBatchRequestModel,
     request: Request,
 ) -> PairsBacktestResultsModel:

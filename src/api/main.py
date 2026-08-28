@@ -1,12 +1,15 @@
 """FastAPI main application."""
 
+import os
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from ..investing_workbench.infrastructure.logging import configure_logging
 from ..investing_workbench.interfaces.api import services as api_services
+from ..investing_workbench.interfaces.api.middleware import ApiGuardMiddleware
 from ..investing_workbench.interfaces.api.routers.allocations import router as allocations_router
 from ..investing_workbench.interfaces.api.routers.datasets import router as datasets_router
 from ..investing_workbench.interfaces.api.routers.investments import router as investments_router
@@ -37,7 +40,6 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# Add CORS middleware
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -49,8 +51,24 @@ app.add_middleware(
         "http://127.0.0.1:5174",
     ],
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Content-Type", "Idempotency-Key", "X-Request-ID"],
+)
+app.add_middleware(
+    TrustedHostMiddleware,
+    allowed_hosts=[
+        item.strip()
+        for item in os.getenv("IWB_ALLOWED_HOSTS", "localhost,127.0.0.1,[::1],testserver").split(
+            ","
+        )
+        if item.strip()
+    ],
+    www_redirect=False,
+)
+app.add_middleware(
+    ApiGuardMiddleware,
+    max_body_bytes=int(os.getenv("IWB_MAX_REQUEST_BODY_BYTES", str(2 * 1024 * 1024))),
+    max_expensive_requests=int(os.getenv("IWB_MAX_EXPENSIVE_REQUESTS", "2")),
 )
 
 for router in (

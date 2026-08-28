@@ -1,4 +1,11 @@
 import axios from 'axios';
+import type {
+  ServerBacktestRequest,
+  ServerConfigInfo,
+  ServerPairsBacktestRequest,
+  ServerPairsBatchRequest,
+  ServerSystemStatus,
+} from '../types/server';
 import {
   AllocationPlanRequestPayload,
   AllocationPlanResponsePayload,
@@ -66,6 +73,9 @@ import {
   Wege3RegraAScenarioPayload,
 } from '../types/api';
 
+import { contractApi, requireContractData } from './contractApi';
+import { normalizeBacktestJob, normalizePairsBacktestJob } from './contractNormalizers';
+
 const REQUEST_TIMEOUT_MS = 300000;
 
 const normalizeApiBase = (value: string | undefined): string => {
@@ -90,13 +100,16 @@ const api = axios.create({
 
 export const apiClient = {
   getConfigs: async (signal?: AbortSignal): Promise<ConfigInfo[]> => {
-    const response = await api.get('/configs', { signal });
-    return response.data;
+    const data = requireContractData(await contractApi.GET('/configs', { signal }));
+    return (data satisfies ServerConfigInfo[]).map((config) => ({
+      ...config,
+      strategies: config.strategies ?? [],
+    }));
   },
 
   getSystemStatus: async (signal?: AbortSignal): Promise<SystemStatusPayload> => {
-    const response = await api.get('/system/status', { signal });
-    return response.data;
+    const data = requireContractData(await contractApi.GET('/system/status', { signal }));
+    return data as ServerSystemStatus as SystemStatusPayload;
   },
 
   getBacktestStrategyCatalog: async (): Promise<BacktestStrategyCatalogPayload> => {
@@ -188,40 +201,66 @@ export const apiClient = {
   },
 
   createPairsBacktestJob: async (
-    request: PairsBacktestRequestPayload
+    request: PairsBacktestRequestPayload,
+    idempotencyKey?: string
   ): Promise<PairsBacktestJobPayload> => {
-    const response = await api.post('/pairs/backtests/jobs', request);
-    return response.data;
+    const data = requireContractData(
+      await contractApi.POST('/pairs/backtests/jobs', {
+        body: request satisfies ServerPairsBacktestRequest,
+        params: { header: { 'Idempotency-Key': idempotencyKey } },
+      })
+    );
+    return normalizePairsBacktestJob(data);
   },
 
   createPairsBatchBacktestJob: async (
-    request: PairsBatchRequestPayload
+    request: PairsBatchRequestPayload,
+    idempotencyKey?: string
   ): Promise<PairsBacktestJobPayload> => {
-    const response = await api.post('/pairs/backtests/jobs/batch', request);
-    return response.data;
+    const data = requireContractData(
+      await contractApi.POST('/pairs/backtests/jobs/batch', {
+        body: request satisfies ServerPairsBatchRequest,
+        params: { header: { 'Idempotency-Key': idempotencyKey } },
+      })
+    );
+    return normalizePairsBacktestJob(data);
   },
 
   listPairsBacktestJobs: async (params?: {
     status?: PairsBacktestJobPayload['status'];
     limit?: number;
   }): Promise<PairsBacktestJobPayload[]> => {
-    const response = await api.get('/pairs/backtests/jobs', { params });
-    return response.data;
+    const data = requireContractData(
+      await contractApi.GET('/pairs/backtests/jobs', { params: { query: params } })
+    );
+    return data.map(normalizePairsBacktestJob);
   },
 
   getPairsBacktestJob: async (jobId: string): Promise<PairsBacktestJobPayload> => {
-    const response = await api.get(`/pairs/backtests/jobs/${jobId}`);
-    return response.data;
+    const data = requireContractData(
+      await contractApi.GET('/pairs/backtests/jobs/{job_id}', {
+        params: { path: { job_id: jobId } },
+      })
+    );
+    return normalizePairsBacktestJob(data);
   },
 
   cancelPairsBacktestJob: async (jobId: string): Promise<PairsBacktestJobPayload> => {
-    const response = await api.post(`/pairs/backtests/jobs/${jobId}/cancel`);
-    return response.data;
+    const data = requireContractData(
+      await contractApi.POST('/pairs/backtests/jobs/{job_id}/cancel', {
+        params: { path: { job_id: jobId } },
+      })
+    );
+    return normalizePairsBacktestJob(data);
   },
 
   resumePairsBacktestJob: async (jobId: string): Promise<PairsBacktestJobPayload> => {
-    const response = await api.post(`/pairs/backtests/jobs/${jobId}/resume`);
-    return response.data;
+    const data = requireContractData(
+      await contractApi.POST('/pairs/backtests/jobs/{job_id}/resume', {
+        params: { path: { job_id: jobId } },
+      })
+    );
+    return normalizePairsBacktestJob(data);
   },
 
   getPairsBacktestJobResponse: async (
@@ -243,32 +282,54 @@ export const apiClient = {
     return response.data;
   },
 
-  createBacktestJob: async (request: BacktestRequest): Promise<BacktestJobPayload> => {
-    const response = await api.post('/backtest/jobs', request);
-    return response.data;
+  createBacktestJob: async (
+    request: BacktestRequest,
+    idempotencyKey?: string
+  ): Promise<BacktestJobPayload> => {
+    const data = requireContractData(
+      await contractApi.POST('/backtest/jobs', {
+        body: request satisfies ServerBacktestRequest,
+        params: { header: { 'Idempotency-Key': idempotencyKey } },
+      })
+    );
+    return normalizeBacktestJob(data);
   },
 
   listBacktestJobs: async (params?: {
     status?: BacktestJobPayload['status'];
     limit?: number;
   }): Promise<BacktestJobPayload[]> => {
-    const response = await api.get('/backtest/jobs', { params });
-    return response.data;
+    const data = requireContractData(
+      await contractApi.GET('/backtest/jobs', { params: { query: params } })
+    );
+    return data.map(normalizeBacktestJob);
   },
 
   getBacktestJob: async (jobId: string): Promise<BacktestJobPayload> => {
-    const response = await api.get(`/backtest/jobs/${jobId}`);
-    return response.data;
+    const data = requireContractData(
+      await contractApi.GET('/backtest/jobs/{job_id}', {
+        params: { path: { job_id: jobId } },
+      })
+    );
+    return normalizeBacktestJob(data);
   },
 
   cancelBacktestJob: async (jobId: string): Promise<BacktestJobPayload> => {
-    const response = await api.post(`/backtest/jobs/${jobId}/cancel`);
-    return response.data;
+    const data = requireContractData(
+      await contractApi.POST('/backtest/jobs/{job_id}/cancel', {
+        params: { path: { job_id: jobId } },
+      })
+    );
+    return normalizeBacktestJob(data);
   },
 
   resumeBacktestJob: async (jobId: string): Promise<BacktestJobPayload> => {
-    const response = await api.post(`/backtest/jobs/${jobId}/resume`);
-    return response.data;
+    const data = requireContractData(
+      await contractApi.POST('/backtest/jobs/{job_id}/resume', {
+        params: { path: { job_id: jobId } },
+      })
+    );
+    return normalizeBacktestJob(data);
   },
 
   getBacktestJobResponse: async (jobId: string): Promise<BacktestResponse> => {

@@ -36,6 +36,8 @@ class MonteCarloRequest:
             raise ValueError("Provide exactly one of config_path or run_id")
         if self.simulation_count <= 0:
             raise ValueError("simulation_count must be greater than zero")
+        if self.simulation_count > 20_000:
+            raise ValueError("simulation_count cannot exceed 20,000")
         if not 0 <= self.ruin_threshold_pct < 1:
             raise ValueError("ruin_threshold_pct must be between 0 and 1")
         if self.block_size is not None and self.block_size <= 0:
@@ -88,6 +90,7 @@ class MonteCarloStrategyResult:
     percentile_95_max_drawdown: float
     worst_final_equity: float
     best_final_equity: float
+    sampling_unit: str = "trade_return_on_pre_trade_equity"
     warnings: list[str] = field(default_factory=list)
     simulations: list[MonteCarloSimulationSummary] = field(default_factory=list)
 
@@ -115,6 +118,7 @@ class MonteCarloStrategyResult:
             "percentile_95_max_drawdown": self.percentile_95_max_drawdown,
             "worst_final_equity": self.worst_final_equity,
             "best_final_equity": self.best_final_equity,
+            "sampling_unit": self.sampling_unit,
             "warnings": self.warnings,
         }
 

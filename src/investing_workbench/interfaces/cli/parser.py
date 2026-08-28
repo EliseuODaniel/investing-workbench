@@ -160,6 +160,23 @@ def _package_version() -> str:
 
 
 def _add_core_commands(subparsers: _ParserRegistry) -> None:
+    serve_parser = subparsers.add_parser(
+        "serve", help="Build and serve the complete local web application"
+    )
+    serve_parser.add_argument("--host", default="127.0.0.1", help="HTTP bind address")
+    serve_parser.add_argument("--port", type=int, default=8001, help="HTTP port")
+    serve_parser.add_argument(
+        "--no-build", action="store_true", help="Reuse the existing frontend/dist build"
+    )
+    serve_parser.add_argument(
+        "--allow-remote",
+        action="store_true",
+        help="Permit a non-loopback bind; also requires explicit API host configuration",
+    )
+    serve_parser.add_argument(
+        "--open", action="store_true", help="Open the local URL in the default browser"
+    )
+
     run_parser = subparsers.add_parser("run", help="Run backtest strategies")
     run_parser.add_argument(
         "--config",

@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { apiClient } from '../lib/api';
+import { readVersionedStorage, writeVersionedStorage } from '../lib/versionedStorage';
 import type {
   BacktestStrategyCatalogPayload,
   SavedStrategyRadarItemPayload,
 } from '../types/api';
 
-const STORAGE_KEY = 'investing-workbench.strategy-radar.v1';
+const STORAGE_KEY = 'investing-workbench.strategy-radar.v2';
+const LEGACY_STORAGE_KEY = 'investing-workbench.strategy-radar.v1';
+const STORAGE_VERSION = 2;
 
 export type SavedStrategyRadarItem = SavedStrategyRadarItemPayload;
 type CatalogStrategy = BacktestStrategyCatalogPayload['strategies'][number];
@@ -101,25 +104,19 @@ export function useSavedStrategyRadar() {
 }
 
 function readSavedStrategyRadar(): SavedStrategyRadarItem[] {
-  if (typeof window === 'undefined') {
-    return [];
-  }
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed.filter(isSavedStrategyRadarItem).map(normalizeSavedStrategyRadarItem);
-  } catch {
-    return [];
-  }
+  return readVersionedStorage({
+    key: STORAGE_KEY,
+    legacyKeys: [LEGACY_STORAGE_KEY],
+    schemaVersion: STORAGE_VERSION,
+    parse: (value) =>
+      Array.isArray(value)
+        ? value.filter(isSavedStrategyRadarItem).map(normalizeSavedStrategyRadarItem)
+        : null,
+  }) ?? [];
 }
 
 function writeSavedStrategyRadar(items: SavedStrategyRadarItem[]) {
-  if (typeof window === 'undefined') {
-    return;
-  }
-  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+  writeVersionedStorage({ key: STORAGE_KEY, schemaVersion: STORAGE_VERSION }, items);
 }
 
 function mergeStrategyRadarItems(

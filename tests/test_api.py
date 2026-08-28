@@ -341,12 +341,23 @@ class TestBacktestJobsEndpoint:
             backtest_job_service=job_service,
         ):
             create_response = client.post(
-                "/backtest/jobs", json={"config_path": "configs/test.yaml"}
+                "/backtest/jobs",
+                json={"config_path": "configs/test.yaml"},
+                headers={"Idempotency-Key": "api-lifecycle-test"},
             )
 
             assert create_response.status_code == 200
             job_payload = create_response.json()
             assert job_payload["status"] in {"queued", "running"}
+            assert job_payload["idempotency_key"] == "api-lifecycle-test"
+
+            repeated_response = client.post(
+                "/backtest/jobs",
+                json={"config_path": "configs/test.yaml"},
+                headers={"Idempotency-Key": "api-lifecycle-test"},
+            )
+            assert repeated_response.status_code == 200
+            assert repeated_response.json()["job_id"] == job_payload["job_id"]
 
             completed_payload = _wait_for_job_status(job_payload["job_id"], "completed")
             assert completed_payload["result_available"] is True

@@ -1,5 +1,30 @@
 # Final Status
 
+## Platform reliability and architecture hardening (2026-08-28)
+
+- Corrected total-return accounting and split handling through explicit corporate-action
+  events and stateful strategy rebasing; unavailable benchmarks are now reported as missing
+  instead of being fabricated.
+- Made core and pairs evidence bundles immutable and atomic, including exact Parquet input
+  snapshots, SHA-256 integrity verification, configuration fingerprints, exchange-calendar
+  coverage, source revision, dependency versions, and runtime provenance.
+- Replaced file-based background-job mutation with transactional SQLite/WAL orchestration,
+  idempotency, leases, fencing, cancellation, bounded retries, and multi-worker recovery.
+- Added dependency-boundary enforcement, application-owned run contracts, committed OpenAPI
+  drift checks, generated TypeScript contracts/client primitives, and versioned browser-state
+  migrations.
+- Persisted every optimization attempt and added selection-aware Sharpe and CSCV/PBO evidence;
+  Monte Carlo now resamples normalized trade returns rather than nominal currency PnL.
+- Added loopback-first API controls, trusted hosts, request and concurrency limits, request
+  correlation, structured metrics, and a single-process SPA/API distribution command through
+  `iwb system serve` and `make start`.
+- Final gate: 358 backend tests, Ruff, Black, mypy, OpenAPI drift check, complete frontend
+  validation/build, 12 desktop/mobile Playwright journeys with WCAG A/AA, `npm audit` and
+  `pip-audit` passed. The backend suite reports one upstream FastAPI/Starlette TestClient
+  deprecation warning; runtime behavior remains covered and passing.
+- Canonical implementation and remaining limitations are tracked in `PLANS.md` and
+  `docs/SIMULATION_VALIDATION.md`.
+
 ## Simulation reliability hardening (2026-08-27)
 
 - Corrected same-candle look-ahead in close-driven strategies and breakout resistance.

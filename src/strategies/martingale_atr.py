@@ -4,6 +4,8 @@ from typing import Optional
 
 import pandas as pd
 
+from src.investing_workbench.domain.market_data import CorporateActionEvent, CorporateActionKind
+
 from .base import MartingaleStrategy
 
 
@@ -59,6 +61,18 @@ class MartingaleATRStrategy(MartingaleStrategy):
         self.price_history: list[float] = []
         self.high_history: list[float] = []
         self.low_history: list[float] = []
+
+    def on_corporate_action(self, event: CorporateActionEvent, engine) -> None:
+        """Keep ATR inputs and reported price-scale values continuous through splits."""
+        super().on_corporate_action(event, engine)
+        if event.kind != CorporateActionKind.STOCK_SPLIT or event.value <= 0:
+            return
+        self.adjust_price_series_for_split(self.high_history, event.value)
+        self.adjust_price_series_for_split(self.low_history, event.value)
+        self.current_atr /= event.value
+        for item in self.atr_history:
+            item["atr"] = float(item["atr"]) / event.value
+            item["price"] = float(item["price"]) / event.value
 
     def calculate_atr(
         self, high_prices: pd.Series, low_prices: pd.Series, close_prices: pd.Series

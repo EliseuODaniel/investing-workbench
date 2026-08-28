@@ -21,6 +21,10 @@ class RunManifest:
     config_snapshot_path: str
     data_profile_path: str
     data_fingerprint: str
+    data_snapshot_path: str = ""
+    artifact_integrity_path: str = ""
+    config_fingerprint: str = ""
+    provenance: dict[str, object] | None = None
     methodology_version: str = "causal-execution-v2"
     execution_policy: str = "next_open_for_close_signals_and_gap_aware_limits"
 
@@ -38,6 +42,10 @@ class RunManifest:
             "config_snapshot_path": self.config_snapshot_path,
             "data_profile_path": self.data_profile_path,
             "data_fingerprint": self.data_fingerprint,
+            "data_snapshot_path": self.data_snapshot_path,
+            "artifact_integrity_path": self.artifact_integrity_path,
+            "config_fingerprint": self.config_fingerprint,
+            "provenance": self.provenance or {},
             "methodology_version": self.methodology_version,
             "execution_policy": self.execution_policy,
         }

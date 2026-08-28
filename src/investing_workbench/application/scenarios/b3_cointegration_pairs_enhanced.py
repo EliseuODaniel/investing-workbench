@@ -13,7 +13,6 @@ from typing import Any
 
 import pandas as pd
 
-from src.data import get_data
 from src.investing_workbench.application.scenarios.b3_cointegration_pairs import (
     REQUESTED_UNIVERSE,
     SECTOR_MAP,
@@ -27,7 +26,18 @@ from src.investing_workbench.domain.pairs_trading import (
     CointegrationPairsBacktester,
     PairsTradingConfig,
 )
-from src.selic import get_daily_rate, get_or_create_daily_selic_data
+from src.investing_workbench.infrastructure.market_data import (
+    LegacySelicDataProvider,
+)
+from src.investing_workbench.infrastructure.market_data import (
+    get_daily_selic_rate as get_daily_rate,
+)
+from src.investing_workbench.infrastructure.market_data import (
+    load_daily_selic_data as get_or_create_daily_selic_data,
+)
+from src.investing_workbench.infrastructure.market_data import (
+    load_market_data as get_data,
+)
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -54,6 +64,7 @@ def _run_one_scenario(
         sector_map={k: SECTOR_MAP[k] for k in data_by_ticker},
         config=config,
         benchmark_data=benchmark_data,
+        cash_yield_data_provider=LegacySelicDataProvider(),
     )
     result = backtester.run(require_cointegration=require_cointegration)
     return {
@@ -334,7 +345,9 @@ def run_scenario(argv: list[str] | None = None) -> dict[str, Any]:
 
     strategy_index = proxy_margin["equity"].index
     benchmark_a_equity = _buy_hold_equity(
-        bova11["Adj Close"], enhanced_config.initial_capital, strategy_index
+        bova11,
+        enhanced_config.initial_capital,
+        strategy_index,
     )
     benchmark_b_equity = _equal_weight_benchmark(
         loaded_data, eligible_tickers, enhanced_config.initial_capital, strategy_index

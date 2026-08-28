@@ -4,6 +4,8 @@ from typing import Any, Dict, Optional
 
 import pandas as pd
 
+from src.investing_workbench.domain.market_data import CorporateActionEvent, CorporateActionKind
+
 from .base import BaseStrategy
 
 
@@ -139,6 +141,25 @@ class MeanReversionStrategy(BaseStrategy):
                 "position_boost": position_boost,
                 "deviation_pct": deviation_pct,
             }
+
+    def on_corporate_action(self, event: CorporateActionEvent, engine) -> None:
+        """Rebase mean-reversion indicators and positions after a split."""
+        if event.kind != CorporateActionKind.STOCK_SPLIT:
+            return
+
+        split_factor = event.value
+        self.adjust_price_series_for_split(self.price_history, split_factor)
+        for item in self.indicators_history:
+            for key in ("price", "sma", "std_dev", "upper_band", "lower_band"):
+                if item.get(key) is not None:
+                    item[key] /= split_factor
+        if self.pending_entry is not None:
+            for key in ("signal_price", "entry_level", "mean_level"):
+                self.pending_entry[key] /= split_factor
+        for position in self.positions:
+            position["quantity"] *= split_factor
+            for key in ("entry_price", "profit_target", "entry_level", "mean_level"):
+                position[key] /= split_factor
 
     def _check_exits(self, timestamp, price, engine):
         """Check for mean reversion exits."""

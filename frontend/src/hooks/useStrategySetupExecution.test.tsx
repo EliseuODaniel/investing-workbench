@@ -121,10 +121,10 @@ describe('useStrategySetupExecution', () => {
         'laboratório de pares'
       );
     });
-    expect(window.localStorage.getItem('investing-workbench.pairs-setup-handoff.v1')).toContain(
+    expect(window.localStorage.getItem('investing-workbench.pairs-setup-handoff.v2')).toContain(
       'PETR4, VALE3'
     );
-    expect(window.localStorage.getItem('investing-workbench.pairs-setup-handoff.v1')).toContain(
+    expect(window.localStorage.getItem('investing-workbench.pairs-setup-handoff.v2')).toContain(
       'pairs_cointegration'
     );
   });

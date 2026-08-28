@@ -6,6 +6,8 @@ from typing import Callable
 
 import pandas as pd
 
+from src.investing_workbench.infrastructure.market_data import bvmf_sessions
+
 from .catalog import InvestmentInstrument
 
 
@@ -32,7 +34,7 @@ def build_market_proxy_price_series(
 
     start = pd.Timestamp(start_date).normalize()
     end = pd.Timestamp(end_date).normalize()
-    index = pd.date_range(start=start, end=end, freq="B")
+    index = bvmf_sessions(start=start, end=end)
     if index.empty:
         raise ValueError(f"Nao ha dias uteis para construir a curva de {instrument.label}.")
 

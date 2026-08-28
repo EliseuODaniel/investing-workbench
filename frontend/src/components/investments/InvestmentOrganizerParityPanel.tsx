@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react';
+import { z } from 'zod';
+import { readVersionedStorage, writeVersionedStorage } from '../../lib/versionedStorage';
 import type { InvestmentCatalogPayload } from '../../types/api';
 
 interface InvestmentOrganizerParityPanelProps {
@@ -88,16 +90,58 @@ const defaultPositions: PositionItem[] = [
   },
 ];
 
+const goalsStorage = {
+  key: 'investing-workbench.goals.v2',
+  legacyKeys: ['investing-workbench-goals'],
+  schemaVersion: 2,
+  parse: (value: unknown): GoalItem[] | null => {
+    const result = z
+      .array(
+        z.object({
+          id: z.string(),
+          label: z.string(),
+          target: z.number(),
+          current: z.number(),
+          monthly: z.number(),
+          months: z.number(),
+        })
+      )
+      .safeParse(value);
+    return result.success ? result.data : null;
+  },
+};
+
+const positionsStorage = {
+  key: 'investing-workbench.positions.v2',
+  legacyKeys: ['investing-workbench-positions'],
+  schemaVersion: 2,
+  parse: (value: unknown): PositionItem[] | null => {
+    const result = z
+      .array(
+        z.object({
+          id: z.string(),
+          ticker: z.string(),
+          assetClass: z.string(),
+          quantity: z.number(),
+          averagePrice: z.number(),
+          currentPrice: z.number(),
+        })
+      )
+      .safeParse(value);
+    return result.success ? result.data : null;
+  },
+};
+
 export default function InvestmentOrganizerParityPanel({
   parity,
 }: InvestmentOrganizerParityPanelProps) {
   const [activeTab, setActiveTab] = useState<OrganizerTab>('summary');
   const [inputs, setInputs] = useState<CalculatorInputs>(defaultInputs);
   const [goals, setGoals] = useState<GoalItem[]>(() =>
-    readStoredList('investing-workbench-goals', defaultGoals)
+    readVersionedStorage(goalsStorage) ?? defaultGoals
   );
   const [positions, setPositions] = useState<PositionItem[]>(() =>
-    readStoredList('investing-workbench-positions', defaultPositions)
+    readVersionedStorage(positionsStorage) ?? defaultPositions
   );
 
   const dashboard = useMemo(() => buildDashboard(goals, positions), [goals, positions]);
@@ -114,7 +158,7 @@ export default function InvestmentOrganizerParityPanel({
   function updateGoal(id: string, field: keyof GoalItem, value: string | number) {
     const next = goals.map((goal) => (goal.id === id ? { ...goal, [field]: value } : goal));
     setGoals(next);
-    writeStoredList('investing-workbench-goals', next);
+    writeVersionedStorage(goalsStorage, next);
   }
 
   function updatePosition(id: string, field: keyof PositionItem, value: string | number) {
@@ -122,7 +166,7 @@ export default function InvestmentOrganizerParityPanel({
       position.id === id ? { ...position, [field]: value } : position
     );
     setPositions(next);
-    writeStoredList('investing-workbench-positions', next);
+    writeVersionedStorage(positionsStorage, next);
   }
 
   function addGoal() {
@@ -138,7 +182,7 @@ export default function InvestmentOrganizerParityPanel({
       },
     ];
     setGoals(next);
-    writeStoredList('investing-workbench-goals', next);
+    writeVersionedStorage(goalsStorage, next);
   }
 
   function addPosition() {
@@ -154,7 +198,7 @@ export default function InvestmentOrganizerParityPanel({
       },
     ];
     setPositions(next);
-    writeStoredList('investing-workbench-positions', next);
+    writeVersionedStorage(positionsStorage, next);
   }
 
   function exportHtmlReport() {
@@ -701,25 +745,6 @@ function buildHtmlReport({
 <ul>${alerts.map((alert) => `<li>${alert}</li>`).join('')}</ul>
 </body>
 </html>`;
-}
-
-function readStoredList<T>(key: string, fallback: T[]): T[] {
-  if (typeof window === 'undefined') {
-    return fallback;
-  }
-  try {
-    const raw = window.localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-function writeStoredList<T>(key: string, value: T[]) {
-  if (typeof window === 'undefined') {
-    return;
-  }
-  window.localStorage.setItem(key, JSON.stringify(value));
 }
 
 function formatCurrency(value: number) {

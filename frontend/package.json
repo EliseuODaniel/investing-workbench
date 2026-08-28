@@ -8,6 +8,8 @@
     "npm": ">=10 <11"
   },
   "scripts": {
+    "api:check": "node ./scripts/generate-api-types.mjs --check",
+    "api:generate": "node ./scripts/generate-api-types.mjs",
     "dev": "vite",
     "build": "node ./scripts/run-frontend-task.mjs build",
     "lint": "node ./scripts/run-frontend-task.mjs lint",
@@ -15,7 +17,7 @@
     "e2e:install": "playwright install chromium",
     "preview": "vite preview",
     "test": "node ./scripts/run-frontend-task.mjs test",
-    "validate": "node ./scripts/run-frontend-task.mjs all"
+    "validate": "npm run api:check && node ./scripts/run-frontend-task.mjs all"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.23",
@@ -27,6 +29,7 @@
     "dayjs": "^1.11.20",
     "html-to-image": "^1.11.13",
     "lucide-react": "^0.294.0",
+    "openapi-fetch": "^0.17.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-router-dom": "^7.18.2",
@@ -51,6 +54,7 @@
     "eslint-plugin-react-hooks": "^4.6.0",
     "eslint-plugin-react-refresh": "^0.4.26",
     "jsdom": "^23.0.0",
+    "openapi-typescript": "^7.13.0",
     "postcss": "^8.5.8",
     "typescript": "^5.2.2",
     "vite": "^7.3.1",

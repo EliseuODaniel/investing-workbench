@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from math import prod
 from random import Random
 
 from src.config import AppConfig, StrategyConfig
@@ -18,6 +19,8 @@ from src.investing_workbench.domain.optimizations import (
 class OptimizationPlanningService:
     """Build reproducible optimization trial plans without executing them yet."""
 
+    MAX_COMBINATION_SPACE = 100_000
+
     def build_plan(self, request: OptimizationRequest) -> OptimizationPlan:
         """Create a deterministic trial plan from a config and discrete search space."""
         config = AppConfig.from_file(request.config_path)
@@ -32,6 +35,12 @@ class OptimizationPlanningService:
                 continue
 
             base_parameters = dict(strategy_config.parameters)
+            combination_count = prod(len(space.values) for space in spaces)
+            if combination_count > self.MAX_COMBINATION_SPACE:
+                raise ValueError(
+                    "Optimization search space exceeds 100,000 combinations; narrow parameter "
+                    "ranges before planning"
+                )
             combinations = build_parameter_combinations(spaces)
             for combination in combinations:
                 trial_parameters = dict(base_parameters)

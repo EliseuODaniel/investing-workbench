@@ -1,6 +1,6 @@
 # Codex Handoff
 
-Last updated: `2026-08-27T16:29:27-03:00`
+Last updated: `2026-08-28`
 
 ## Read This First
 
@@ -31,6 +31,21 @@ If a future Codex session needs to continue from where this session stopped, rea
 - Old local path: `/home/edann/vscode_projects/bitcoin-martingale` (no longer valid)
 
 ## What Changed Recently
+
+### Reliability, evidence, and local operation
+
+- Corporate actions are explicit engine events; buy-and-hold and stateful strategies keep
+  their economic position through splits without contaminating strategy signals.
+- Core and pairs results persist immutable, atomic evidence bundles with exact input snapshots,
+  checksums, config fingerprints, exchange-calendar coverage, and environment provenance.
+- Background jobs use SQLite/WAL transactions, idempotency, leases, fencing, cancellation,
+  bounded retries, and recovery instead of concurrent JSON-file mutation.
+- Every optimization attempt is retained; DSR and CSCV/PBO diagnostics expose selection risk,
+  and Monte Carlo operates on normalized trade returns.
+- API limits, trusted hosts, local-only defaults, request correlation and metrics are active.
+- The production-like local path is one command: `make start` or `iwb system serve`.
+- OpenAPI and generated TypeScript types are contract-checked in CI; browser persistence is
+  schema-versioned and migrates or falls back safely.
 
 ### Complete task-oriented CLI
 
@@ -213,11 +228,14 @@ The main product direction has shifted from “backtest a strategy” to:
 
 **“show what the investor would really have earned, comparing strategies and real B3 investment alternatives in a didactic way.”**
 
-That means the most relevant ongoing work is:
+The cross-cutting reliability plan in `PLANS.md` is implemented. The next work should be
+evidence-led rather than another broad refactor:
 
-1. making comparisons across B3 asset classes more complete
-2. improving realism of taxes, fees, and income treatment
-3. simplifying the UI for a leigo first, while keeping advanced tooling accessible
+1. authoritative point-in-time and survivorship-free data
+2. untouched holdout and forward/paper validation
+3. measured decomposition of the remaining Investments hotspots
+4. full generated-client adoption outside the critical job workflows
+5. authentication only if a supported remote deployment mode is introduced
 
 ## Exact Resume Point
 
@@ -262,67 +280,24 @@ The current product architecture already supports comparison, but the next valua
 
 ## Recommended Next Backlog
 
-If a new Codex session continues from here, the highest-value next items are:
-
-1. Modularize the Investments workspace:
-   - continue after the extracted result panels
-   - split setup tabs, review, charts, fixed-income summary, and portfolio controls
-   - keep the beginner path uncluttered
-   - preserve the current interaction behavior with tests
-
-2. Split the Investments backend service:
-   - continue after the extracted narrative module
-   - data loading
-   - market ticker simulation
-   - fixed-income index studies
-   - Tesouro Direto rolling strategies
-   - summary/narrative generation
-
-3. Deepen methodology-aware result explanations:
-   - the visible methodology layer now exists
-   - distinguish IDkA index studies, NTN-B ETFs, Tesouro Direto simulations, CDI/SELIC references, proxies, and real market tickers even more clearly
-   - expose tax, fee, inflation, liquidity, and horizon assumptions
-
-4. Expand retail fixed-income coverage:
-   - LCI/LCA
-   - CDB `% do CDI`
-   - debentures incentivadas
-   - explicit fee / tax toggles where applicable
-
-5. Improve performance and UX for fixed income:
-   - faster cold-start Tesouro Direto preparation
-   - clearer side-by-side explanation of `indice` vs `produto real`
-   - richer fixed-income charts and leader cards
-
-6. Add portfolio comparison flows:
-   - build on the new `portfolio_objective_summary`
-   - expand the current income/retirement/preservation/accumulation scenario cards into full simulations
-   - compare one selected asset vs a multi-asset allocation
-
-7. Mature strategy setup scoring:
-   - replace the first return-minus-drawdown score with EV, drawdown, robustness, execution-quality, and data-validity dimensions
-   - keep historical winners framed as evidence, not recommendation
-   - persist enough context to compare repeated setup runs over time
-   - compare user-defined mixes against guided portfolios
-   - show contribution by sleeve/class
-
-7. Improve didactic storytelling:
-   - “what beat Selic”
-   - “what had lower drawdown”
-   - “what delivered better real return”
-   - “what generated more income”
-
-8. Add scenario presets for investor profiles:
-   - conservative
-   - balanced
-   - growth
-   - pre-retirement / retirement
-
-9. Expand B3 comparison coverage:
-   - broader FII and ETF catalog
-   - clearer treatment of BDRs and international exposure
+1. Integrate authoritative point-in-time data with survivorship and revision policy.
+2. Add untouched holdout, forward/paper replay, and research promotion gates.
+3. Profile the remaining frontend/backend hotspots before extracting the next cohesive modules.
+4. Complete generated API-client adoption and define an intentional breaking-change policy.
+5. Add authentication, authorization and deployment hardening only with a supported remote mode.
+6. Add execution-grade intraday/market-impact models only when higher-resolution evidence exists.
 
 ## Validation Snapshot
+
+Final reliability-cycle validation on `2026-08-28`:
+
+- `uv run pytest -q`: 358 passed; one upstream TestClient deprecation warning
+- Ruff, Black and mypy passed over the canonical backend scopes
+- committed OpenAPI and generated TypeScript contracts passed drift verification (76 paths)
+- complete frontend validation and production build passed (2,420 transformed modules)
+- 12 desktop/mobile Playwright journeys, deep links and WCAG A/AA audits passed
+- `npm audit --audit-level=high` and `pip-audit` reported no known dependency vulnerabilities
+- single-process smoke checks passed for `/`, an SPA deep link and `/api/system/status`
 
 The latest fixed-income cycle passed with:
 
@@ -362,24 +337,31 @@ Smoke checks also passed:
 
 ## Suggested Local Startup Commands
 
-Backend:
+Recommended single-process local application:
+
+```bash
+cd /home/edann/projects/investing-workbench
+make start
+```
+
+Development backend:
 
 ```bash
 cd /home/edann/projects/investing-workbench
 uv run uvicorn src.api.main:app --reload --host 127.0.0.1 --port 18001
 ```
 
-Frontend:
+Development frontend:
 
 ```bash
 cd /home/edann/projects/investing-workbench/frontend
-PATH=/home/edann/.nvm/versions/node/v22.20.0/bin:$PATH npm run dev -- --host 127.0.0.1 --port 3001
+PATH=/home/edann/.nvm/versions/node/v22.20.0/bin:$PATH npm run dev -- --host 127.0.0.1 --port 5173
 ```
 
 ## Worktree Caution
 
-- The canonical branch is `main`, synchronized with `origin/main` as of commit `fa29273` before the current local documentation and implementation slice.
-- Check `git status --short` before staging; current work may include local docs/skills and narrative-panel changes.
+- The canonical branch is `main`; verify it against `origin/main` before new work.
+- Check `git status --short` before staging and preserve unrelated local work.
 - The move from the old path to the new path already happened.
 - Do not use the old `vscode_projects/bitcoin-martingale` location.
 - Prefer continuing from the current worktree instead of recreating or copying files manually.

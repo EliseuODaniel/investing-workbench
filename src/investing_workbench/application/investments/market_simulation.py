@@ -6,6 +6,8 @@ from typing import Callable
 
 import pandas as pd
 
+from src.investing_workbench.infrastructure.market_data import bvmf_sessions
+
 
 def build_contribution_schedule(
     *,
@@ -76,7 +78,7 @@ def simulate_selic_proxy(
 ) -> tuple[pd.Series, pd.Series]:
     start = pd.Timestamp(start_date).normalize()
     end = pd.Timestamp(end_date).normalize()
-    index = pd.date_range(start=start, end=end, freq="B")
+    index = bvmf_sessions(start=start, end=end)
     if index.empty:
         raise ValueError("Nao ha dias uteis para o periodo solicitado.")
     selic_data = get_or_create_daily_selic_data(

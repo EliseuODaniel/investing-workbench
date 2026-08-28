@@ -2,21 +2,37 @@
 
 ## Overview
 
-The repository currently runs on a legacy `src/` implementation while the refactor introduces a service-oriented architecture in `src/investing_workbench/`. The short-term goal is to keep the current product working while moving orchestration, logging, and future domain code into clearer layers.
+The current runtime is a modular monolith in `src/investing_workbench/`, with a small legacy
+compatibility surface under `src/`. FastAPI and the CLI are composition interfaces; application
+services orchestrate use cases; the domain owns deterministic financial rules; infrastructure
+owns SQLite, files, reports, and external-data adapters. Legacy imports remain supported, but new
+modules do not treat them as architectural entrypoints.
 
 ## Current vs Target
 
 ### Current Runtime
-- `src/api/`: FastAPI routes and API models
-- `src/cli.py`: command-line entry point
-- `src/engine.py`: legacy backtest engine
-- `src/strategies/`: current strategy implementations
 
-### Target Runtime
-- `src/investing_workbench/application/`: use cases and orchestration
-- `src/investing_workbench/domain/`: future domain models and services
-- `src/investing_workbench/infrastructure/`: logging, persistence, and providers
-- `src/investing_workbench/interfaces/`: HTTP and CLI adapters
+- `src/investing_workbench/interfaces/`: thin HTTP and CLI adapters.
+- `src/investing_workbench/application/`: use cases and orchestration.
+- `src/investing_workbench/domain/`: engines, portfolios, execution, market events, statistics,
+  and pure financial rules.
+- `src/investing_workbench/infrastructure/`: transactional persistence, reports, logging, and
+  explicit adapters for legacy market-data/SELIC providers.
+- `src/api/`, `src/engine.py`, `src/data.py`, `src/selic.py`, and `src/strategies/`: compatibility
+  surfaces retained during incremental migration.
+
+### Enforced dependency rules
+
+`tests/test_architecture_boundaries.py` parses imports and fails CI when:
+
+- domain code imports application, infrastructure, interfaces, API, or a legacy runtime module;
+- infrastructure imports application or an interface/API module;
+- application/domain/interfaces bypass the infrastructure adapters to import legacy data, SELIC,
+  or engine modules directly.
+
+The core engine receives cash-yield datasets through `CashYieldDataProvider`. The default local
+composition supplies `LegacySelicDataProvider`; therefore domain tests can use deterministic fakes
+without file or network access, while compatibility behavior remains intact.
 
 ## System Architecture
 
@@ -74,6 +90,23 @@ app = FastAPI(
 - **Response Models**: Structured API responses
 - **Type Safety**: Compile-time type checking
 - **Auto-documentation**: OpenAPI/Swagger generation
+- **Executable client contract**: the FastAPI schema is exported to `contracts/openapi.json`,
+  generates TypeScript through `openapi-typescript`, and is checked for drift in CI. Critical job
+  flows use `openapi-fetch`; handwritten adapters remain only on endpoints not yet migrated.
+- **Immutable research receipts**: core and Pairs runs are atomically published once, include
+  exact Parquet input snapshots, SHA-256 fingerprints, code/dependency provenance, and an
+  `integrity.json` receipt that detects later edits. Core integrity is queryable at
+  `GET /runs/{run_id}/integrity`.
+- **Canonical sessions**: B3 proxies and dataset coverage use the BVMF calendar from
+  `exchange-calendars`; crypto uses a 24/7 calendar. Coverage gaps and unexpected observations are
+  persisted with the result instead of being silently treated as ordinary sessions.
+- **Research audit trail**: optimization results retain every attempted trial, including failures,
+  with ordered timestamps and fingerprints. DSR and CSCV/PBO diagnostics are persisted alongside
+  the ranking; Monte Carlo resamples normalized trade returns rather than nominal currency PnL.
+- **Local-first API guard**: remote clients are rejected unless explicitly enabled, Host headers
+  are allowlisted, request bodies default to 2 MiB, and CPU-heavy synchronous routes run in the
+  worker pool behind a bounded two-request capacity gate. Correlation IDs flow into logs and
+  responses; low-cardinality request counts and latency are available at `/system/metrics`.
 
 #### 1.2 Business Logic Layer
 

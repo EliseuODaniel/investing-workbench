@@ -8,8 +8,10 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from src.data import get_data
-from src.selic import get_daily_rate, get_or_create_daily_selic_data
+from src.investing_workbench.domain.market_data import (
+    CashYieldDataProvider,
+    resolve_daily_rate,
+)
 
 from .models import (
     BorrowOverride,
@@ -96,6 +98,7 @@ class CointegrationPairsBacktester:
         config: PairsTradingConfig,
         benchmark_data: pd.DataFrame | None = None,
         borrow_overrides: dict[str, BorrowOverride] | None = None,
+        cash_yield_data_provider: CashYieldDataProvider | None = None,
     ) -> None:
         self.data_by_ticker = {
             ticker: apply_split_adjustment(df) for ticker, df in data_by_ticker.items()
@@ -106,6 +109,7 @@ class CointegrationPairsBacktester:
             apply_split_adjustment(benchmark_data) if benchmark_data is not None else None
         )
         self.borrow_overrides = borrow_overrides or {}
+        self.cash_yield_data_provider = cash_yield_data_provider
         self.common_index = self._build_common_index()
         self.selic_data = self._load_selic_data()
         self.regime_ok = self._build_regime_filter()
@@ -122,11 +126,12 @@ class CointegrationPairsBacktester:
     def _load_selic_data(self) -> pd.DataFrame | None:
         if not self.config.apply_cash_yield or not self.config.use_real_selic:
             return None
+        if self.cash_yield_data_provider is None:
+            return None
         start_date = str(self.common_index.min().date())
         end_date = str(self.common_index.max().date())
-        return get_or_create_daily_selic_data(
+        return self.cash_yield_data_provider.load_daily(
             path=self.config.selic_path,
-            use_download=True,
             start_date=start_date,
             end_date=end_date,
         )
@@ -678,7 +683,7 @@ class CointegrationPairsBacktester:
         if base_cash <= 0:
             return cash, 0.0
         if self.config.use_real_selic and self.selic_data is not None and not self.selic_data.empty:
-            daily_rate = get_daily_rate(
+            daily_rate = resolve_daily_rate(
                 self.selic_data,
                 date,
                 fallback_rate_annual=self.config.selic_fallback_rate,
@@ -1158,24 +1163,3 @@ class CointegrationPairsBacktester:
             cash_release=cash_release,
             holding_days=position.holding_days,
         )
-
-
-def load_b3_universe_data(
-    *,
-    tickers: list[str],
-    start_date: str,
-    end_date: str | None,
-    force_download: bool,
-) -> dict[str, pd.DataFrame]:
-    data_by_ticker: dict[str, pd.DataFrame] = {}
-    for ticker in tickers:
-        cache_path = f"data/{ticker.lower()}_sa.parquet"
-        data_by_ticker[ticker] = get_data(
-            start=start_date,
-            end=end_date,
-            cache_path=cache_path,
-            force_download=force_download,
-            data_source=ticker,
-            include_actions=True,
-        )
-    return data_by_ticker

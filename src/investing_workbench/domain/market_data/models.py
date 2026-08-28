@@ -4,8 +4,25 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 from datetime import datetime
+from enum import StrEnum
 
 import pandas as pd
+
+
+class CorporateActionKind(StrEnum):
+    """Corporate actions understood by the backtest execution contract."""
+
+    STOCK_SPLIT = "stock_split"
+    DIVIDEND = "dividend"
+
+
+@dataclass(frozen=True, slots=True)
+class CorporateActionEvent:
+    """Normalized corporate action delivered to the ledger and strategy."""
+
+    kind: CorporateActionKind
+    timestamp: datetime
+    value: float
 
 
 @dataclass(slots=True)

@@ -21,6 +21,13 @@ New persisted backtests use methodology version `causal-execution-v2` and execut
 - Fees, fixed costs, slippage, liquidity caps, partial fills, and rejected orders are applied by
   the central engine. A legacy strategy slippage parameter is ignored when central slippage is
   already configured, preventing double charging.
+- The buy-and-hold reference is a total-return portfolio built with the same portfolio ledger as
+  the strategies. It invests all initial capital at the first close, adjusts quantity on stock
+  splits, credits cash dividends on the ex-date, and reports cash and marked-to-market equity
+  separately. Missing intermediate chart dates do not suppress corporate actions.
+- Corporate actions are explicit domain events. The engine updates the authoritative ledger and
+  notifies stateful strategies so cached quantities, entry prices, indicators, and pending levels
+  remain on the same post-split basis.
 
 The production BTC presets use a research execution profile of 0.10% proportional fee and 0.15%
 slippage on each side. These are explicit assumptions, not a universal estimate for every broker,
@@ -42,7 +49,9 @@ out-of-sample test result is identified explicitly. A single unchanged strategy 
 Trade-resampling Monte Carlo defaults to a circular moving-block bootstrap. It samples contiguous
 blocks instead of treating every trade as independent, preserving short-range order dependence.
 The block size is configurable and defaults to approximately the square root of the number of
-closed trades. Results with fewer than 30 closed trades carry a small-sample warning.
+closed trades. Closed PnL is normalized to return on pre-trade equity before resampling, so the
+distribution is invariant to the nominal starting-capital scale. Results with fewer than 30 closed
+trades carry a small-sample warning.
 
 The retirement withdrawal study uses 5,000 reproducible monthly paths and standardized Student-t
 shocks with five degrees of freedom. It is conditioned on historically estimated return and
@@ -52,11 +61,23 @@ or regime change.
 ### Statistical diagnostics
 
 Backtests expose return observation count, skewness, kurtosis, and a skew/kurtosis-aware
-probabilistic Sharpe ratio. Optimization trials also expose a Bonferroni-adjusted Sharpe confidence
-and warn when the best result does not reach 95% after accounting for the number of trials.
+probabilistic Sharpe ratio. Every optimization persists an ordered ledger of planned, attempted,
+completed, and failed trials with timestamps and input fingerprints. It calculates the Deflated
+Sharpe Ratio (DSR) selection hurdle across the complete search and estimates Probability of
+Backtest Overfitting (PBO) with combinatorially symmetric cross-validation over aligned trial
+returns. PBO explicitly reports `insufficient_data` when fewer than two complete variants or 20
+aligned observations exist. Bonferroni confidence remains as a conservative compatibility metric.
 
-These controls reduce false confidence but do not constitute a full Deflated Sharpe Ratio or
-Probability of Backtest Overfitting implementation. Optimization remains exploratory evidence.
+These controls reduce false confidence but do not turn an in-sample search into confirmatory
+evidence. A separate untouched out-of-sample or live reconciliation period is still required.
+
+## Reproducibility
+
+New core runs persist the exact market dataframe as `data_snapshot.parquet`, the fully resolved
+configuration, code/dependency provenance, the selected 24/7 or BVMF calendar, and coverage gaps.
+Pairs runs persist one snapshot and fingerprint per ticker. Bundles are atomically published once;
+an `integrity.json` SHA-256 receipt makes later mutation detectable. This protects reproducibility,
+but does not certify the upstream vendor's historical corrections as economically correct.
 
 ## Artifact compatibility
 
@@ -67,8 +88,9 @@ methodology version and execution policy so a result can be audited later.
 ## What is validated
 
 Automated tests cover deterministic breakout timing, gap-aware limit fills, ambiguous-candle
-handling, cost/slippage application, walk-forward cost parity, moving-block resampling, risk
-metrics, optimization confidence adjustment, run persistence, and legacy invalidation. The normal
+handling, cost/slippage application, split-adjusted strategy state, dividend/split total-return
+benchmarks, walk-forward cost parity, moving-block resampling, risk metrics, optimization
+trial-ledger/DSR/PBO diagnostics, run persistence/integrity, and legacy invalidation. The normal
 delivery gates are:
 
 ```bash

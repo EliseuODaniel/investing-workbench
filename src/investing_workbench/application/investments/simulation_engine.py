@@ -7,8 +7,15 @@ from typing import Any, Callable
 
 import pandas as pd
 
-from src.data import get_data
-from src.selic import get_daily_rate, get_or_create_daily_selic_data
+from src.investing_workbench.infrastructure.market_data import (
+    get_daily_selic_rate as get_daily_rate,
+)
+from src.investing_workbench.infrastructure.market_data import (
+    load_daily_selic_data as get_or_create_daily_selic_data,
+)
+from src.investing_workbench.infrastructure.market_data import (
+    load_market_data as get_data,
+)
 
 from .catalog import InvestmentInstrument
 from .data_loading import InvestmentDataLoader

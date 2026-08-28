@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const port = Number(process.env.PLAYWRIGHT_PORT ?? 4173);
+const port = Number(process.env.PLAYWRIGHT_PORT ?? 41739);
 const baseURL = `http://127.0.0.1:${port}`;
 
 export default defineConfig({
@@ -26,7 +26,9 @@ export default defineConfig({
       ? `npm run preview -- --host 127.0.0.1 --port ${port} --strictPort`
       : `VITE_API_BASE=/api npm run build && npm run preview -- --host 127.0.0.1 --port ${port} --strictPort`,
     url: baseURL,
-    reuseExistingServer: !process.env.CI,
+    // Never validate an unrelated application that happens to own the test port.
+    // `strictPort` then turns a collision into an explicit startup failure.
+    reuseExistingServer: false,
     timeout: 120_000,
   },
 });

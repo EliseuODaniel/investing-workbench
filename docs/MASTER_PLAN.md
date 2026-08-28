@@ -1,6 +1,6 @@
 # Master Plan
 
-Last updated: `2026-04-23`
+Last updated: `2026-08-28`
 
 ## Purpose
 
@@ -21,13 +21,15 @@ The repository is already in a strong delivery state:
 - the frontend provides a functional research workspace and a didactic `Investimentos` workspace
 - the current largest product hotspots are `frontend/src/components/InvestmentsWorkspace.tsx` and `src/investing_workbench/application/investments/service.py`
 
-The main gaps are no longer basic feature gaps. They are primarily:
+The 2026-08-28 reliability cycle completed the planned platform foundations for immutable
+evidence, transactional job orchestration, calendar-aware provenance, quantitative
+selection diagnostics, explicit architecture boundaries, versioned contracts, local
+security/observability, and single-process distribution.
 
-- architectural consolidation
-- workflow orchestration maturity
-- documentation truthfulness and consistency
-- deeper investment and quantitative realism
-- more powerful research ergonomics
+The remaining gaps are evidence and product-maturity gaps rather than missing platform
+plumbing: authoritative point-in-time data, untouched out-of-sample/forward validation,
+measured decomposition of the remaining hotspots, and a supported authenticated deployment
+model if the application ever moves beyond loopback-first use.
 
 ## North Star
 
@@ -226,7 +228,10 @@ Status note:
 
 - the core engine already supports configurable fee/slippage inputs and partial-fill execution with liquidity caps
 - investment comparisons now expose a first methodology/decision/objective narrative layer through backend payloads and extracted frontend panels
-- the remaining work in this phase is now centered on analysis depth, benchmark context, and robustness reporting
+- corporate actions, total-return benchmarks, calendar coverage, normalized Monte Carlo,
+  complete trial evidence, DSR, and CSCV/PBO diagnostics are implemented
+- the remaining work is centered on upstream point-in-time data, untouched holdouts and
+  higher-resolution execution evidence
 
 ### Acceptance Criteria
 
@@ -388,15 +393,14 @@ Track the following repository and product health metrics:
 
 ## Recommended Immediate Sequence
 
-If execution starts now, use this order:
+For the next cycle, use this order:
 
-1. Complete Phase 0 and remove documentation drift.
-2. Start Phase 1 with API and frontend decomposition in parallel, then CLI.
-3. Begin Phase 2 once the main entrypoints are thinner and contracts are clearer.
-4. Start Phase 5 data-governance improvements early where they support Phase 2.
-5. Begin Phase 3 and Phase 4 after the research kernel is stable enough to carry richer analytics.
-6. Evolve the workspace UX continuously during Phases 2 through 6.
-7. Treat Phase 7 as optional until the research platform core is genuinely strong.
+1. Establish an authoritative point-in-time/survivorship-free data path and revision policy.
+2. Add untouched holdout and forward/paper validation with explicit research-promotion gates.
+3. Profile large searches and datasets before changing the local execution topology.
+4. Continue one-slice-at-a-time Investments decomposition and generated-client migration.
+5. Introduce an authenticated remote deployment profile only when there is a concrete need.
+6. Keep live broker execution outside scope until reconciliation and paper validation are mature.
 
 ## Suggested Milestones
 

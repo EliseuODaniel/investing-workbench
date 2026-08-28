@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Query, Request
+from fastapi import APIRouter, Header, Query, Request
 from fastapi.responses import Response
 
 from src.api.models import (
@@ -37,7 +37,7 @@ async def create_strategy_setup_plan(
 
 
 @router.post("/backtest", response_model=BacktestResponse)
-async def run_backtest(payload: BacktestRequest, request: Request) -> BacktestResponse:
+def run_backtest(payload: BacktestRequest, request: Request) -> BacktestResponse:
     """Run backtest with specified parameters."""
     try:
         return get_service(request, "run_service").run(payload)
@@ -46,10 +46,17 @@ async def run_backtest(payload: BacktestRequest, request: Request) -> BacktestRe
 
 
 @router.post("/backtest/jobs", response_model=BacktestJobModel)
-async def create_backtest_job(payload: BacktestRequest, request: Request) -> BacktestJobModel:
+async def create_backtest_job(
+    payload: BacktestRequest,
+    request: Request,
+    idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
+) -> BacktestJobModel:
     """Queue a backtest job for asynchronous execution."""
     try:
-        return get_service(request, "backtest_job_service").create_job(payload)
+        return get_service(request, "backtest_job_service").create_job(
+            payload,
+            idempotency_key=idempotency_key,
+        )
     except Exception as exc:
         raise to_http_exception(exc) from exc
 
@@ -158,6 +165,15 @@ async def get_run_data_profile(run_id: str, request: Request) -> dict[str, objec
     """Return the dataset profile for a run."""
     try:
         return get_service(request, "run_service").get_run_data_profile(run_id)
+    except Exception as exc:
+        raise to_http_exception(exc) from exc
+
+
+@router.get("/runs/{run_id}/integrity")
+async def get_run_integrity(run_id: str, request: Request) -> dict[str, object]:
+    """Verify that persisted run artifacts still match their immutable receipt."""
+    try:
+        return get_service(request, "run_service").get_run_integrity(run_id)
     except Exception as exc:
         raise to_http_exception(exc) from exc
 

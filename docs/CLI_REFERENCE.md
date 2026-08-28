@@ -21,7 +21,7 @@ Use the hierarchical form for new scripts. Existing flat commands such as `runs-
 
 | Area | Commands |
 | --- | --- |
-| System | `system status` |
+| System | `system status`, `system serve` |
 | Configuration | `config init`, `config validate` |
 | Backtests | `backtest run` |
 | Persisted runs | `runs list`, `show`, `config`, `data-profile`, `export` |
@@ -40,6 +40,18 @@ Use the hierarchical form for new scripts. Existing flat commands such as `runs-
 | Pairs jobs | `pairs jobs submit`, `submit-batch`, `list`, `show`, `worker` |
 
 Each leaf command documents its required arguments and defaults through `--help`.
+
+Start the complete browser application with one process:
+
+```bash
+uv run iwb system serve --open
+# Fast restart after a prior build
+uv run iwb system serve --no-build
+```
+
+The default bind is `127.0.0.1:8001`; the SPA and `/api` share the same origin. Remote binds are
+rejected unless `--allow-remote` is combined with an explicit `IWB_ALLOWED_HOSTS` environment
+allowlist.
 
 ## First useful workflows
 

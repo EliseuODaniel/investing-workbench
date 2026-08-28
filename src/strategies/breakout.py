@@ -4,6 +4,8 @@ from typing import Any, Dict, Optional
 
 import pandas as pd
 
+from src.investing_workbench.domain.market_data import CorporateActionEvent, CorporateActionKind
+
 from .base import BaseStrategy
 
 
@@ -123,6 +125,23 @@ class BreakoutStrategy(BaseStrategy):
             "resistance_level": resistance_level,
             "breakout_pct": breakout_pct,
         }
+
+    def on_corporate_action(self, event: CorporateActionEvent, engine) -> None:
+        """Rebase breakout decision state after a stock split."""
+        if event.kind != CorporateActionKind.STOCK_SPLIT:
+            return
+
+        split_factor = event.value
+        self.adjust_price_series_for_split(self.price_history, split_factor)
+        self.adjust_price_series_for_split(self.highs, split_factor)
+        self.adjust_price_series_for_split(self.lows, split_factor)
+        if self.pending_entry is not None:
+            for key in ("signal_price", "resistance_level"):
+                self.pending_entry[key] /= split_factor
+        for position in self.positions:
+            position["quantity"] *= split_factor
+            for key in ("entry_price", "stop_loss", "highest_price"):
+                position[key] /= split_factor
 
     def _update_stops(self, timestamp, price, engine):
         """Update trailing stops and check for exits."""

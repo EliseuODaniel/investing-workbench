@@ -4,6 +4,8 @@ from typing import Any, Dict, Optional
 
 import pandas as pd
 
+from src.investing_workbench.domain.market_data import CorporateActionEvent, CorporateActionKind
+
 from .base import BaseStrategy
 
 
@@ -109,6 +111,21 @@ class TrendMACrossStrategy(BaseStrategy):
             self._exit_position(timestamp, open_price, engine)
         self.pending_action = None
         self.pending_signal_date = None
+
+    def on_corporate_action(self, event: CorporateActionEvent, engine) -> None:
+        """Rebase cached indicators and open-position state after a split."""
+        if event.kind != CorporateActionKind.STOCK_SPLIT:
+            return
+
+        split_factor = event.value
+        self.adjust_price_series_for_split(self.price_history, split_factor)
+        for item in self.ma_history:
+            item["price"] /= split_factor
+            item["short_ma"] /= split_factor
+            item["long_ma"] /= split_factor
+        if self.in_position:
+            self.position_size *= split_factor
+            self.entry_price /= split_factor
 
     def _enter_position(self, timestamp, price, engine):
         """Enter long at the first price after a completed-bar signal."""

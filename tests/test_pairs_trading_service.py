@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 
 from src.investing_workbench.application.pairs_trading import PairsTradingService
+from src.investing_workbench.application.pairs_trading.benchmarks import PairsBenchmarkService
 from src.investing_workbench.application.pairs_trading.ibov_history import SnapshotResolution
 from src.investing_workbench.infrastructure.persistence.pairs_repo import (
     LocalPairsBacktestsRepository,
@@ -207,6 +208,9 @@ def test_pairs_service_run_batch_persists_manifest_and_results(monkeypatch, tmp_
     )
 
     assert payload["manifest"]["scenario_count"] == 3
+    assert payload["manifest"]["data_fingerprints"]
+    assert payload["manifest"]["calendar_coverage"]
+    assert payload["manifest"]["provenance"]["source_revision"]
     assert payload["robustness_report"]["rankings"]
     assert len(payload["scenarios"]) == 3
     assert payload["benchmarks"][0]["benchmark_id"] == "equal_weight"
@@ -215,6 +219,7 @@ def test_pairs_service_run_batch_persists_manifest_and_results(monkeypatch, tmp_
     assert len(manifests) == 1
     backtest_id = manifests[0]["pairs_backtest_id"]
     assert service.get_manifest(backtest_id)["pairs_backtest_id"] == backtest_id
+    assert service.artifacts_service.repository.verify_integrity(backtest_id) is True
     assert service.get_results(backtest_id)["pairs_backtest_id"] == backtest_id
 
 
@@ -562,3 +567,16 @@ def test_pairs_service_run_batch_exposes_alpha_decomposition(monkeypatch, tmp_pa
     assert "alpha_decomposition" in scenario
     assert scenario["alpha_decomposition"]["initial_capital"] == 100000.0
     assert "benchmark_comparison" in scenario["alpha_decomposition"]
+
+
+def test_pairs_buy_hold_benchmark_credits_dividend_after_split() -> None:
+    source_index = pd.bdate_range("2024-01-02", periods=3)
+    data = _synthetic_frame(np.array([100.0, 50.0, 60.0]))
+    data.index = source_index
+    data.loc[source_index[1], "Stock Splits"] = 2.0
+    data.loc[source_index[1], "Dividends"] = 1.0
+    comparison_index = pd.DatetimeIndex([source_index[0], source_index[2]])
+
+    equity = PairsBenchmarkService().buy_hold_equity(data, 1000.0, comparison_index)
+
+    assert equity.tolist() == [1000.0, 1220.0]

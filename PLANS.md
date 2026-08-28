@@ -1,6 +1,6 @@
 # Active Plans
 
-Last updated: `2026-08-27T16:29:27-03:00`
+Last updated: `2026-08-28T00:00:00-03:00`
 
 ## Current Cycle: SOTA Product Simplification
 
@@ -21,11 +21,14 @@ Last updated: `2026-08-27T16:29:27-03:00`
 
 ## Highest-Value Next Work
 
-1. Migrate the next stateful server hooks (`useRunComparison`, async jobs and feature catalogs) when those flows are edited, preserving their ordering and polling contracts.
-2. Move remaining raw controls to the shared UI/form contracts and keep schema validation at user/API boundaries.
-3. Add visual-regression baselines only for stable flagship screens; keep behavior assertions as the primary browser gate.
-4. Document and test the unknown-route rewrite in the chosen production host when an external deployment target is selected.
-5. Preserve the validation baseline: lint, complete Vitest suite, TypeScript production build, Playwright desktop/mobile and WCAG audit.
+1. Integrate authoritative point-in-time and survivorship-free market/corporate-action data.
+2. Add untouched holdout and forward/paper validation with explicit research-promotion gates.
+3. Profile the remaining Investments hotspots and large research jobs before further decomposition
+   or execution-topology changes.
+4. Complete generated-client adoption for non-critical frontend calls and define a deliberate
+   breaking-contract policy.
+5. Add authentication and deployment hardening only if a supported non-loopback mode becomes a
+   concrete product requirement.
 
 ## Implemented In The 2026-08-27 SOTA Slice
 
@@ -168,6 +171,39 @@ Last updated: `2026-08-27T16:29:27-03:00`
   retirement studies to 5,000 heavy-tail paths.
 - Added probabilistic Sharpe diagnostics and multiple-testing-adjusted optimization confidence.
 - Documented validation scope and non-decision-grade limits in `docs/SIMULATION_VALIDATION.md`.
+
+## Architecture And Reliability Evolution (Delivered 2026-08-28)
+
+- Replaced close-only buy-and-hold references with a shared total-return benchmark backed by the
+  authoritative portfolio ledger, including dividends, splits, and real cash balances.
+- Introduced explicit corporate-action domain events and rebased stateful strategy quantities,
+  prices, indicators, and pending orders after splits.
+- Removed fabricated constant benchmark curves from comparative risk metrics; beta and alpha are
+  now calculated only when an explicit time series is supplied.
+- Replaced file locks and mutable JSON job manifests with SQLite WAL metadata, atomic claims,
+  expiring leases, heartbeats, fencing tokens, idempotent submissions, and legacy-manifest import
+  for both core and Pairs workers.
+- Made domain cash-yield dependencies explicit through a provider port, centralized legacy data,
+  SELIC, and engine access behind infrastructure adapters, removed the API dependency from run
+  persistence, and added executable import-boundary tests.
+- Added a committed OpenAPI contract, generated TypeScript types, typed transport for critical job
+  flows, CI drift checks, application-owned run contracts, and validated/versioned migration for
+  browser workspace state.
+- Added immutable core and Pairs research bundles with exact Parquet inputs, SHA-256 integrity
+  receipts, source/dependency provenance, BVMF/24x7 exchange calendars, and persisted coverage
+  diagnostics.
+- Added a complete optimization trial ledger, Deflated Sharpe Ratio selection correction,
+  combinatorially symmetric PBO diagnostics with explicit insufficient-data states, and
+  capital-scale-invariant Monte Carlo trade-return resampling.
+- Added loopback-only and trusted-host enforcement, bounded request/compute limits, strict payload
+  cardinality caps, request correlation, latency/status metrics, and thread-pool execution for
+  synchronous CPU-heavy API routes.
+- Added `iwb system serve`/`make start` as a single-process distribution: one production frontend
+  build, SPA deep-link fallback, same-origin `/api`, loopback-safe defaults, and explicit remote
+  authorization. Result details now show integrity and market-calendar coverage as compact visual
+  signals with explanations behind accessible tooltips.
+- Full delivery passed backend, contract, frontend, browser/accessibility and dependency-security
+  gates; remaining methodological limits are explicit in `docs/SIMULATION_VALIDATION.md`.
 
 ## Migration Guardrails
 - The existing `src/` runtime remains valid until the new architecture is feature-complete.

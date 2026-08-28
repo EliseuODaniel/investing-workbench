@@ -1,6 +1,6 @@
 """Pairs trading helpers and backtest engine."""
 
-from .backtest import CointegrationPairsBacktester, PairsTradingConfig, load_b3_universe_data
+from .backtest import CointegrationPairsBacktester, PairsTradingConfig
 from .models import (
     BorrowOverride,
     ClosedPairTrade,
@@ -33,5 +33,4 @@ __all__ = [
     "estimate_pair_stability",
     "estimate_short_borrow_profile",
     "evaluate_pair_orientations",
-    "load_b3_universe_data",
 ]

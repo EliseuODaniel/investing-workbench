@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { apiClient } from '../lib/api';
+import { readVersionedStorage, writeVersionedStorage } from '../lib/versionedStorage';
 import {
   PairsBacktestManifestPayload,
   PairsBacktestResultsPayload,
   SavedPairsRadarItemPayload,
 } from '../types/api';
 
-const STORAGE_KEY = 'investing-workbench.saved-pairs-radar.v1';
+const STORAGE_KEY = 'investing-workbench.saved-pairs-radar.v2';
+const LEGACY_STORAGE_KEY = 'investing-workbench.saved-pairs-radar.v1';
+const STORAGE_VERSION = 2;
 
 export type SavedPairsRadarItem = SavedPairsRadarItemPayload;
 
@@ -150,27 +153,17 @@ function isPairsManifest(value: unknown): value is PairsBacktestManifestPayload 
 }
 
 function readSavedPairsRadar(): SavedPairsRadarItem[] {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      return [];
-    }
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) {
-      return [];
-    }
-    return parsed.filter(isSavedPairsRadarItem);
-  } catch {
-    return [];
-  }
+  return readVersionedStorage({
+    key: STORAGE_KEY,
+    legacyKeys: [LEGACY_STORAGE_KEY],
+    schemaVersion: STORAGE_VERSION,
+    parse: (value) =>
+      Array.isArray(value) ? value.filter(isSavedPairsRadarItem) : null,
+  }) ?? [];
 }
 
 function writeSavedPairsRadar(items: SavedPairsRadarItem[]) {
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-  } catch {
-    // Local storage is a convenience layer; failed writes should not break analysis.
-  }
+  writeVersionedStorage({ key: STORAGE_KEY, schemaVersion: STORAGE_VERSION }, items);
 }
 
 function isSavedPairsRadarItem(value: unknown): value is SavedPairsRadarItem {
