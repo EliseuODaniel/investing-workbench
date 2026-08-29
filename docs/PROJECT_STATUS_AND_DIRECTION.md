@@ -29,6 +29,9 @@ The product center has shifted. The most important surface is now `Investimentos
 - Complete task-oriented CLI through `iwb`/`investing-workbench`, with hierarchical discovery,
   compatibility aliases, investment comparisons/rankings, backtests, datasets, research,
   allocation, pairs workflows, workers, and structured exports.
+- Local `iwb-mcp` server for LLM clients, with ten typed high-level tools, six explicit evidence
+  resources/templates, bounded model-facing results, strict path/input controls, and idempotent
+  asynchronous backtest submission over `stdio`.
 - Didactic investment comparisons across B3 stocks, ETFs, FIIs, international exposure through B3, fixed-income proxies, CDI/SELIC, Tesouro Direto studies, IDkA studies, and NTN-B ETFs.
 - Fixed-income study modes for index-duration studies and retail Tesouro Direto simulations with gross, net, and real return metrics.
 - Interactive investment charts with visual date filtering, rebasing from a selected date, legend focus/hide behavior, and nearest-line tooltips.
@@ -62,7 +65,9 @@ The product center has shifted. The most important surface is now `Investimentos
 
 ## Architecture Assessment
 
-The migration to `src/investing_workbench/` is real, not just decorative. API entrypoints are much thinner than before, and the application/domain/infrastructure split is visible across runs, datasets, experiments, pairs trading, allocation, and investments.
+The migration to `src/investing_workbench/` is real, not just decorative. API, CLI, and MCP
+entrypoints share one explicit service composition root, and the application/domain/infrastructure
+split is visible across runs, datasets, experiments, pairs trading, allocation, and investments.
 
 The main architecture pressure is now concentrated in backend investment
 composition and in the remaining large, feature-specific frontend panels:

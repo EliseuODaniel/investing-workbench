@@ -15,6 +15,7 @@
 - `git-hygiene`
 
 ## Recommended MCPs
+- repository-local `iwb-mcp` when an LLM needs to operate Investing Workbench product workflows
 - `openaiDeveloperDocs` for official OpenAI and Codex docs
 - `context7` for library documentation lookups
 - `playwright` for browser automation and UI checks

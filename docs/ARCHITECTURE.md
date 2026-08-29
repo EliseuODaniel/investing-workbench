@@ -3,16 +3,17 @@
 ## Overview
 
 The current runtime is a modular monolith in `src/investing_workbench/`, with a small legacy
-compatibility surface under `src/`. FastAPI and the CLI are composition interfaces; application
-services orchestrate use cases; the domain owns deterministic financial rules; infrastructure
-owns SQLite, files, reports, and external-data adapters. Legacy imports remain supported, but new
-modules do not treat them as architectural entrypoints.
+compatibility surface under `src/`. FastAPI, the CLI, and MCP are thin composition interfaces;
+application services orchestrate use cases; the domain owns deterministic financial rules;
+infrastructure owns SQLite, files, reports, and external-data adapters. Legacy imports remain
+supported, but new modules do not treat them as architectural entrypoints.
 
 ## Current vs Target
 
 ### Current Runtime
 
-- `src/investing_workbench/interfaces/`: thin HTTP and CLI adapters.
+- `src/investing_workbench/interfaces/`: thin HTTP, CLI, and MCP adapters.
+- `src/investing_workbench/bootstrap.py`: shared service graph used by all three adapters.
 - `src/investing_workbench/application/`: use cases and orchestration.
 - `src/investing_workbench/domain/`: engines, portfolios, execution, market events, statistics,
   and pure financial rules.
@@ -35,6 +36,20 @@ composition supplies `LegacySelicDataProvider`; therefore domain tests can use d
 without file or network access, while compatibility behavior remains intact.
 
 ## System Architecture
+
+```
+Browser ── FastAPI ──┐
+Human/script ── CLI ─┼── bootstrap ── application ── domain
+LLM client ── MCP ───┘                    │
+                                          └── infrastructure ── SQLite/files/data sources
+```
+
+The MCP adapter imports application contracts and services, never API routers or CLI handlers. Its
+tool results are deliberately compact; complete catalog, dataset, run, job, and validation evidence
+is available through explicit `iwb://` resources. The CLI remains the complete operator surface,
+while MCP exposes a smaller model-safe set of high-level tasks.
+
+The browser path remains:
 
 ```
 ┌─────────────────────────────────────────────────────────────┐

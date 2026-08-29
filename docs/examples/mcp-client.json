@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "investing-workbench": {
+      "command": "uv",
+      "args": [
+        "--directory",
+        "/ABSOLUTE/PATH/TO/investing-workbench",
+        "run",
+        "iwb-mcp"
+      ]
+    }
+  }
+}

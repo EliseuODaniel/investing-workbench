@@ -84,6 +84,8 @@ A broader investment and research platform for comparing B3 alternatives, runnin
 
 ### 🎯 Production-Ready Features
 - **RESTful API**: Full API for integration with external systems
+- **LLM-native MCP**: Ten typed tools and explicit evidence resources over local `stdio`, with
+  bounded outputs, path containment, and idempotent backtest jobs
 - **Web Interface**: Intuitive React-based UI with dark mode support
 - **Configuration-Driven**: YAML-based configuration for flexible parameter testing
 - **Data Persistence**: Intelligent caching and data validation
@@ -97,7 +99,7 @@ investing-workbench/
 │   ├── strategies/                   # Current strategy implementations
 │   ├── engine.py                     # Legacy-compatible engine entrypoint
 │   └── cli.py                        # Legacy-compatible CLI entrypoint
-├── src/investing_workbench/           # New application/domain/infrastructure architecture
+├── src/investing_workbench/           # Application/domain/infrastructure and API/CLI/MCP adapters
 ├── frontend/                         # React + TypeScript research workspace
 ├── configs/                          # Strategy and optimization presets
 ├── tests/                            # Backend test suite
@@ -201,6 +203,39 @@ uv run iwb pairs backtests run --help
 `investing-workbench` is the long executable name and `python -m src` remains compatible. See the
 [complete CLI reference](docs/CLI_REFERENCE.md) for the command tree, JSON/YAML request files,
 automation exit codes, workers, datasets, research, allocation, and pairs workflows.
+
+### Option 3: MCP for LLM Clients
+
+Investing Workbench exposes a curated local MCP server for model-driven catalog search,
+investment comparison, rankings, dataset provenance, persisted runs, and idempotent backtest jobs:
+
+```bash
+uv sync --extra dev
+uv run iwb-mcp
+```
+
+`iwb-mcp` communicates over `stdio`, so it waits for an MCP host instead of showing an interactive
+prompt. Configure the host to launch it from the repository root:
+
+```json
+{
+  "mcpServers": {
+    "investing-workbench": {
+      "command": "uv",
+      "args": [
+        "--directory",
+        "/ABSOLUTE/PATH/TO/investing-workbench",
+        "run",
+        "iwb-mcp"
+      ]
+    }
+  }
+}
+```
+
+The MCP adapter calls application services directly; it does not shell out to the CLI or require
+the web server. See the [complete MCP reference](docs/MCP_REFERENCE.md) for the tool/resource map,
+request examples, safety boundaries, client template, and validation command.
 
 ### Development Checks
 

@@ -186,6 +186,26 @@ SPA deep links and the namespaced `/api` from one loopback-only Uvicorn process.
 existing bundle. A non-loopback bind requires both `--allow-remote` and an explicit
 `IWB_ALLOWED_HOSTS` allowlist.
 
+### Model Context Protocol interface
+
+`pyproject.toml` also installs `iwb-mcp`. It starts a local `stdio` MCP server and must not print
+application output to stdout because stdout is reserved for JSON-RPC. Logging uses stderr.
+
+The adapter lives in `interfaces/mcp/` and calls the shared application service graph from
+`bootstrap.py`; it does not execute CLI subprocesses or import FastAPI routers. Tool inputs and
+bounded result contracts live in `interfaces/mcp/contracts.py`, while `presenters.py` removes large
+chart/equity series from normal model context. Full persisted evidence is available through
+explicit resources.
+
+```bash
+uv run pytest -q tests/test_mcp_server.py
+uv run iwb-mcp  # waits for an MCP client over stdio
+```
+
+See [MCP_REFERENCE.md](MCP_REFERENCE.md) before adding a tool. New tools need a concrete model
+workflow, strict boundaries, input/output schemas, accurate side-effect annotations, actionable
+errors, bounded output, and focused contract tests.
+
 ### Research Workspace Contracts
 
 Recent product work added a shared research-workspace/report contract across backend, CLI, and frontend.

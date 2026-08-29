@@ -17,6 +17,7 @@ Welcome to the documentation for Investing Workbench. This material covers the p
 - **[Master Plan](MASTER_PLAN.md)** - Current execution plan, product direction, and implementation phases
 - **[Developer Guide](DEVELOPER_GUIDE.md)** - Comprehensive development workflow and coding standards
 - **[API Reference](API_REFERENCE.md)** - Complete REST API documentation with examples
+- **[MCP Reference](MCP_REFERENCE.md)** - Typed LLM tools, resources, safety contract, and setup
 - **[Final Status](FINAL_STATUS.md)** - Handoff summary, validation status, and optional next backlog
 - **[Evolution V2](EVOLUTION_V2.md)** - Detailed roadmap and implementation plan for the next product cycle
 - **[QuantBrasil Product Audit](QUANTBRASIL_PRODUCT_AUDIT.md)** - Authenticated product audit and replication backlog for Investing Workbench
@@ -28,6 +29,7 @@ Welcome to the documentation for Investing Workbench. This material covers the p
 
 ### API & Integration
 - **[REST API Endpoints](API_REFERENCE.md#endpoints)** - All available API endpoints
+- **[LLM/MCP Integration](MCP_REFERENCE.md)** - Local model-facing tools and evidence resources
 - **[Response Formats](API_REFERENCE.md#response-formats)** - Detailed response structure documentation
 - **[Integration Examples](API_REFERENCE.md#usage-examples)** - Code samples for various languages
 

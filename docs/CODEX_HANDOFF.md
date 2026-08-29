@@ -55,6 +55,16 @@ If a future Codex session needs to continue from where this session stopped, rea
   `rankings`, with strict JSON/YAML input and full JSON export.
 - `docs/CLI_REFERENCE.md` is the canonical command and automation reference.
 
+### LLM-native MCP interface
+
+- `iwb-mcp` starts a local `stdio` server using the official Python MCP SDK 2.x.
+- Ten typed tools cover status, catalog search, comparison, rankings, dataset evidence, run
+  evidence, and idempotent backtest jobs without exposing arbitrary shell or file access.
+- Six `iwb://` resources/templates expose the complete catalog, dataset details, run manifests and
+  results, job manifests, and simulation-validation documentation.
+- API, CLI, and MCP now share `src/investing_workbench/bootstrap.py` as one composition root.
+- `docs/MCP_REFERENCE.md` is the canonical tool, resource, client setup, and safety reference.
+
 ### Novice UX and decision charts
 
 - `Comparar` now exposes one three-step journey with shareable query-string

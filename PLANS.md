@@ -81,6 +81,9 @@ Last updated: `2026-08-28T00:00:00-03:00`
 
 ## Recently Implemented In This Cycle
 
+- Added a local-first `iwb-mcp` interface for LLM clients with ten typed tools, six evidence
+  resources/templates, compact context-bounded results, safe config containment, idempotent jobs,
+  real `stdio` protocol tests, and one composition root shared with API and CLI.
 - Completed the six-phase frontend refactor: shared design primitives,
   corrected saved-run navigation and defaults, persistent guided actions in
   `Investimentos`, Organizer/product-data extraction, a two-step `Simular`

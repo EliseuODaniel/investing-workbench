@@ -6,10 +6,7 @@ from dataclasses import dataclass
 
 from src.investing_workbench.application.allocation_workspaces import AllocationWorkspaceService
 from src.investing_workbench.application.allocations import AllocationPlanningService
-from src.investing_workbench.application.backtest_jobs import (
-    BacktestJobService,
-    load_backtest_job_settings_from_env,
-)
+from src.investing_workbench.application.backtest_jobs import BacktestJobService
 from src.investing_workbench.application.datasets import DatasetCatalogService
 from src.investing_workbench.application.execution import ExecutionCalibrationService
 from src.investing_workbench.application.experiments import ExperimentRegistryService
@@ -25,6 +22,7 @@ from src.investing_workbench.application.research_workspaces import ResearchWork
 from src.investing_workbench.application.runs import RunBacktestService
 from src.investing_workbench.application.system import PlatformStatusService
 from src.investing_workbench.application.walkforward import WalkForwardValidationService
+from src.investing_workbench.bootstrap import build_platform_services
 
 
 @dataclass(frozen=True)
@@ -51,59 +49,22 @@ class CliServices:
 
 def build_services() -> CliServices:
     """Instantiate the service graph used by the CLI."""
-    job_settings = load_backtest_job_settings_from_env()
-    run_service = RunBacktestService()
-    dataset_service = DatasetCatalogService()
-    pairs_trading_service = PairsTradingService(dataset_service=dataset_service)
-    experiment_registry_service = ExperimentRegistryService(
-        runs_repository=run_service.runs_repository,
-        pairs_repository=pairs_trading_service.repository,
-    )
-    research_workspace_service = ResearchWorkspaceService(
-        experiment_registry_service=experiment_registry_service
-    )
-    allocation_service = AllocationPlanningService()
-    allocation_workspace_service = AllocationWorkspaceService(
-        allocation_service=allocation_service,
-    )
-    backtest_job_service = BacktestJobService(
-        run_service=run_service,
-        max_workers=job_settings.max_workers,
-        resume_interrupted_jobs=job_settings.resume_interrupted_jobs,
-        execution_mode=job_settings.execution_mode,
-        autostart=False,
-    )
-    pairs_backtest_job_service = PairsBacktestJobService(
-        pairs_service=pairs_trading_service,
-        max_workers=job_settings.max_workers,
-        resume_interrupted_jobs=job_settings.resume_interrupted_jobs,
-        execution_mode=job_settings.execution_mode,
-        autostart=False,
-    )
+    services = build_platform_services(autostart_jobs=False)
     return CliServices(
-        run_service=run_service,
-        dataset_service=dataset_service,
-        investment_comparison_service=InvestmentComparisonService(),
-        experiment_registry_service=experiment_registry_service,
-        execution_calibration_service=ExecutionCalibrationService(),
-        research_workspace_service=research_workspace_service,
-        optimization_planner=OptimizationPlanningService(),
-        optimization_service=OptimizationExecutionService(),
-        walkforward_service=WalkForwardValidationService(),
-        montecarlo_service=MonteCarloSimulationService(run_service=run_service),
-        pairs_trading_service=pairs_trading_service,
-        pairs_backtest_job_service=pairs_backtest_job_service,
-        allocation_service=allocation_service,
-        allocation_workspace_service=allocation_workspace_service,
-        backtest_job_service=backtest_job_service,
-        system_status_service=PlatformStatusService(
-            run_service=run_service,
-            dataset_service=dataset_service,
-            experiment_registry_service=experiment_registry_service,
-            research_workspace_service=research_workspace_service,
-            allocation_workspace_service=allocation_workspace_service,
-            pairs_trading_service=pairs_trading_service,
-            backtest_job_service=backtest_job_service,
-            pairs_backtest_job_service=pairs_backtest_job_service,
-        ),
+        run_service=services.run_service,
+        dataset_service=services.dataset_service,
+        investment_comparison_service=services.investment_comparison_service,
+        experiment_registry_service=services.experiment_registry_service,
+        execution_calibration_service=services.execution_calibration_service,
+        research_workspace_service=services.research_workspace_service,
+        optimization_planner=services.optimization_planner,
+        optimization_service=services.optimization_service,
+        walkforward_service=services.walkforward_service,
+        montecarlo_service=services.montecarlo_service,
+        pairs_trading_service=services.pairs_trading_service,
+        pairs_backtest_job_service=services.pairs_backtest_job_service,
+        allocation_service=services.allocation_service,
+        allocation_workspace_service=services.allocation_workspace_service,
+        backtest_job_service=services.backtest_job_service,
+        system_status_service=services.system_status_service,
     )

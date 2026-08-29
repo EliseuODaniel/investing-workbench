@@ -49,6 +49,24 @@
 - Delivery gate: 302 backend tests, Ruff, Black, mypy, complete frontend validation, and 12
   desktop/mobile Playwright journeys with WCAG A/AA checks passed.
 
+## MCP delivery (2026-08-28)
+
+- Added the installable `iwb-mcp` local `stdio` server on the official Python MCP SDK 2.x.
+- Added ten discoverable high-level tools with strict input schemas, output schemas, side-effect
+  annotations, bounded list/cardinality limits, and structured model-facing results.
+- Added explicit resources for the catalog, datasets, run manifests/results, backtest jobs, and
+  simulation-validation methodology.
+- Added compact presenters that omit chart/equity time series from normal tool results while
+  preserving metrics, assumptions, sources, warnings, quality, integrity, reproduction commands,
+  and disclaimers.
+- Added config-path containment, no arbitrary shell/filesystem operations, bounded comparison
+  concurrency, and required idempotency keys for asynchronous backtest submission.
+- Unified API, CLI, and MCP service construction through `src/investing_workbench/bootstrap.py`.
+- Added a real subprocess `stdio` negotiation test in addition to tool/schema/error/resource tests
+  and documented client setup in `docs/MCP_REFERENCE.md`.
+- Delivery gate: 421 backend tests, Ruff, Black, mypy, lock/install consistency, and a pinned
+  dependency audit with no known vulnerabilities passed.
+
 Last updated: `2026-08-27T16:29:27-03:00`
 Reference point: repository state validated locally on `2026-08-27`
 
