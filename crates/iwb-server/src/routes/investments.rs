@@ -16,7 +16,7 @@ use iwb_domain::investments::{
 };
 
 use crate::market_data::{
-    load_ipca_monthly_rows, load_local_price_series, load_selic_daily_rates,
+    load_cdi_daily_rates, load_ipca_monthly_rows, load_local_price_series, load_selic_daily_rates,
 };
 use crate::state::AppState;
 
@@ -199,6 +199,7 @@ pub async fn compare_investments(
 
     let profile = normalize_decision_profile(&body.decision_profile.unwrap_or_default());
     let selic_map = load_selic_daily_rates(state.workspace_root());
+    let cdi_map = load_cdi_daily_rates(state.workspace_root());
     let ipca_rows = load_ipca_monthly_rows(state.workspace_root());
     let inflation =
         build_inflation_curve(start_date, end_date, &ipca_rows, 0.004).unwrap_or_else(|_| {
@@ -209,6 +210,7 @@ pub async fn compare_investments(
         });
 
     let mut results = Vec::new();
+    let mut warnings: Vec<String> = Vec::new();
     let mut nominal_curves: Vec<(String, String, DatedSeries)> = Vec::new();
     let mut real_curves: Vec<(String, String, DatedSeries)> = Vec::new();
 
@@ -218,11 +220,37 @@ pub async fn compare_investments(
             .as_ref()
             .map(|i| i.label.clone())
             .unwrap_or_else(|| asset_id.clone());
+        let use_adjusted_close = inst
+            .as_ref()
+            .map(|i| i.uses_adjusted_close)
+            .unwrap_or(true);
+        let upper_id = asset_id.trim().to_ascii_uppercase();
+        let is_rate_proxy = upper_id.contains("SELIC")
+            || upper_id.contains("CDI")
+            || upper_id.contains("POUPANCA")
+            || upper_id.starts_with("CDB")
+            || upper_id.starts_with("LCI")
+            || upper_id.starts_with("LCA")
+            || upper_id.starts_with("TESOURO")
+            || inst
+                .as_ref()
+                .is_some_and(|i| !i.listed_on_b3 && i.fixed_rate_annual.is_some());
 
-        // Use real local Parquet price series when available; otherwise simulate via SELIC/rate proxy
-        let sim_outcome = if let Some(prices) =
-            load_local_price_series(state.workspace_root(), asset_id)
-        {
+        // Prefer real local Parquet / fixed-income index / audited FX proxy when available
+        let (local_series, mut asset_warnings) = if upper_id == "SELIC_PROXY" {
+            (None, Vec::new())
+        } else {
+            load_local_price_series(
+                state.workspace_root(),
+                asset_id,
+                Some(start_date),
+                Some(end_date),
+                use_adjusted_close,
+            )
+        };
+        warnings.append(&mut asset_warnings);
+
+        let sim_outcome = if let Some(prices) = local_series {
             let eff_start = start_date.max(prices.first_date());
             simulate_buy_and_hold_with_aportes(
                 &prices,
@@ -230,7 +258,7 @@ pub async fn compare_investments(
                 initial_capital,
                 monthly_contribution,
             )
-        } else {
+        } else if is_rate_proxy {
             let fallback_daily = (1.0
                 + inst
                     .as_ref()
@@ -238,14 +266,19 @@ pub async fn compare_investments(
                     .unwrap_or(0.1125))
             .powf(1.0 / 252.0)
                 - 1.0;
+            let use_cdi = upper_id.contains("CDI")
+                || upper_id.starts_with("CDB")
+                || upper_id.starts_with("LCI")
+                || upper_id.starts_with("LCA");
+            let rate_map = if use_cdi { &cdi_map } else { &selic_map };
             simulate_selic_proxy(
                 start_date,
                 end_date,
                 initial_capital,
                 monthly_contribution,
                 |dt| {
-                    if asset_id.contains("SELIC") || asset_id.contains("CDI") {
-                        selic_map
+                    if upper_id.contains("SELIC") || use_cdi {
+                        rate_map
                             .range(..=dt)
                             .next_back()
                             .map(|(_, &r)| r)
@@ -255,6 +288,11 @@ pub async fn compare_investments(
                     }
                 },
             )
+        } else {
+            warnings.push(format!(
+                "Serie historica local indisponivel para {asset_id} no periodo {start_date} a {end_date}. Ativo listado nao foi substituido por curva sintetica."
+            ));
+            continue;
         };
 
         if let Ok((nom_curve, flows)) = sim_outcome {
@@ -326,6 +364,77 @@ pub async fn compare_investments(
         }
     }
 
+    // Build requested benchmark summaries (selic_cash, ipca_inflation, ibov_bova11)
+    let mut benchmarks = Vec::new();
+    for bench_id in &body.benchmark_ids {
+        let (bench_label, bench_outcome) = match bench_id.as_str() {
+            "selic_cash" => (
+                "SELIC / Caixa",
+                simulate_selic_proxy(
+                    start_date,
+                    end_date,
+                    initial_capital,
+                    monthly_contribution,
+                    |dt| {
+                        selic_map
+                            .range(..=dt)
+                            .next_back()
+                            .map(|(_, &r)| r)
+                            .unwrap_or(0.0004)
+                    },
+                ),
+            ),
+            "ipca_inflation" => (
+                "IPCA (Inflacao)",
+                simulate_buy_and_hold_with_aportes(
+                    &inflation,
+                    start_date.max(inflation.first_date()),
+                    initial_capital,
+                    monthly_contribution,
+                ),
+            ),
+            "ibov_bova11" => {
+                let (bova_opt, mut b_warn) = load_local_price_series(
+                    state.workspace_root(),
+                    "BOVA11",
+                    Some(start_date),
+                    Some(end_date),
+                    true,
+                );
+                warnings.append(&mut b_warn);
+                match bova_opt {
+                    Some(series) => (
+                        "Ibovespa (BOVA11)",
+                        simulate_buy_and_hold_with_aportes(
+                            &series,
+                            start_date.max(series.first_date()),
+                            initial_capital,
+                            monthly_contribution,
+                        ),
+                    ),
+                    None => continue,
+                }
+            }
+            _ => continue,
+        };
+        if let Ok((b_curve, b_flows)) = bench_outcome {
+            let b_nom = summarize_curves(&b_curve, &b_flows);
+            let b_real_curve = deflate_curve(&b_curve, &inflation);
+            let b_real_flows = deflate_curve(&b_flows, &inflation);
+            let b_real = summarize_curves(&b_real_curve, &b_real_flows);
+            benchmarks.push(json!({
+                "benchmark_id": bench_id,
+                "label": bench_label,
+                "invested_total": b_nom.invested_total,
+                "final_value": b_nom.final_value,
+                "cagr": b_nom.cagr,
+                "max_drawdown": b_nom.max_drawdown,
+                "final_value_real": b_real.final_value,
+                "real_cagr": b_real.cagr,
+            }));
+        }
+    }
+
     let chart = build_chart_payload(&nominal_curves);
     let real_chart = build_chart_payload(&real_curves);
     let fi_equiv = build_retail_fixed_income_equivalence(profile.horizon_years, false);
@@ -338,11 +447,11 @@ pub async fn compare_investments(
         "monthly_contribution": monthly_contribution,
         "decision_profile": profile,
         "results": results,
-        "benchmarks": [],
+        "benchmarks": benchmarks,
         "chart": chart,
         "real_chart": real_chart,
         "retail_fixed_income_equivalence": fi_equiv,
-        "warnings": [],
+        "warnings": warnings,
         "disclaimer": "Simulacao historica para pesquisa educacional — nao constitui recomendacao personalizada de investimento."
     }))
 }

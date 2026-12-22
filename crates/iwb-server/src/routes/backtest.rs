@@ -4,7 +4,7 @@ use axum::extract::{Path, Query, State};
 use axum::http::{header, HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::Json;
-use chrono::Utc;
+use chrono::{NaiveDate, Utc};
 use serde::Deserialize;
 use serde_json::{json, Value};
 use uuid::Uuid;
@@ -16,18 +16,24 @@ use iwb_domain::strategies::{
     build_strategy_by_key, build_strategy_catalog, build_strategy_setup_plan, StrategySetupDraft,
 };
 
-use crate::market_data::load_market_bars;
+use crate::market_data::{load_market_bars, parse_backtest_config_yaml};
 use crate::state::AppState;
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Default, Deserialize)]
 pub struct BacktestRequestBody {
     pub config_path: Option<String>,
     pub data_path: Option<String>,
+    pub cache_path: Option<String>,
+    pub data_source: Option<String>,
+    pub start_date: Option<String>,
+    pub end_date: Option<String>,
     #[serde(default)]
     pub strategies: Vec<String>,
     pub initial_capital: Option<f64>,
     pub fee_rate: Option<f64>,
     pub slippage: Option<f64>,
+    pub buy_slippage: Option<f64>,
+    pub sell_slippage: Option<f64>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -165,14 +171,61 @@ pub fn execute_backtest_sync(state: &AppState, body: &BacktestRequestBody) -> Va
         .config_path
         .clone()
         .unwrap_or_else(|| "configs/balanced.yaml".to_string());
-    let initial_capital = body.initial_capital.unwrap_or(10_000.0).max(100.0);
-    let fee_rate = body.fee_rate.unwrap_or(0.001).max(0.0);
+    let yaml_defaults = parse_backtest_config_yaml(state.workspace_root(), &config_path);
 
-    let bars = load_market_bars(state.workspace_root(), body.data_path.as_deref());
-    let strategy_keys = if body.strategies.is_empty() {
-        vec!["buy_and_hold".to_string(), "trend_ma_cross".to_string()]
-    } else {
+    let initial_capital = body
+        .initial_capital
+        .or(yaml_defaults.initial_capital)
+        .unwrap_or(10_000.0)
+        .max(100.0);
+    let fee_rate = body
+        .fee_rate
+        .or(yaml_defaults.fee_rate)
+        .unwrap_or(0.001)
+        .max(0.0);
+    let buy_slippage = body
+        .buy_slippage
+        .or(body.slippage)
+        .or(yaml_defaults.buy_slippage)
+        .unwrap_or(0.0)
+        .max(0.0);
+    let sell_slippage = body
+        .sell_slippage
+        .or(body.slippage)
+        .or(yaml_defaults.sell_slippage)
+        .unwrap_or(0.0)
+        .max(0.0);
+
+    let start_date = body
+        .start_date
+        .as_deref()
+        .and_then(|s| NaiveDate::parse_from_str(s.trim(), "%Y-%m-%d").ok())
+        .or(yaml_defaults.start_date);
+    let end_date = body
+        .end_date
+        .as_deref()
+        .and_then(|s| NaiveDate::parse_from_str(s.trim(), "%Y-%m-%d").ok())
+        .or(yaml_defaults.end_date);
+    let effective_data_path = body
+        .data_path
+        .clone()
+        .or_else(|| body.cache_path.clone())
+        .or(yaml_defaults.cache_path);
+    let effective_data_source = body.data_source.clone().or(yaml_defaults.data_source);
+
+    let (bars, resolved_source, warnings) = load_market_bars(
+        state.workspace_root(),
+        effective_data_path.as_deref(),
+        effective_data_source.as_deref(),
+        start_date,
+        end_date,
+    );
+    let strategy_keys = if !body.strategies.is_empty() {
         body.strategies.clone()
+    } else if !yaml_defaults.strategies.is_empty() {
+        yaml_defaults.strategies
+    } else {
+        vec!["buy_and_hold".to_string(), "trend_ma_cross".to_string()]
     };
 
     let mut strategy_results: BTreeMap<String, Value> = BTreeMap::new();
@@ -183,6 +236,8 @@ pub fn execute_backtest_sync(state: &AppState, body: &BacktestRequestBody) -> Va
         let mut engine = BacktestEngine::new(BacktestEngineConfig {
             initial_cash: initial_capital,
             fee_rate,
+            buy_slippage,
+            sell_slippage,
             ..BacktestEngineConfig::default()
         })
         .expect("valid backtest engine config");
@@ -266,14 +321,26 @@ pub fn execute_backtest_sync(state: &AppState, body: &BacktestRequestBody) -> Va
         );
     }
 
+    let effective_start_str = bars
+        .first()
+        .map(|b| b.timestamp.date_naive().to_string())
+        .or_else(|| start_date.map(|d| d.to_string()));
+    let effective_end_str = bars
+        .last()
+        .map(|b| b.timestamp.date_naive().to_string())
+        .or_else(|| end_date.map(|d| d.to_string()));
+
     let payload = json!({
         "run_id": run_id,
         "config_path": config_path,
+        "data_source": resolved_source,
+        "start_date": effective_start_str,
+        "end_date": effective_end_str,
         "created_at": now,
         "bar_count": bars.len(),
         "best_strategy": best_strategy_name,
         "results": strategy_results,
-        "warnings": [],
+        "warnings": warnings,
     });
 
     let metrics_summary = json!({
@@ -632,7 +699,7 @@ pub async fn run_wege3_scenario(
         .and_then(Value::as_f64)
         .unwrap_or(10_000.0)
         .max(100.0);
-    let bars = load_market_bars(state.workspace_root(), Some("WEGE3"));
+    let (bars, _, _) = load_market_bars(state.workspace_root(), None, Some("WEGE3"), None, None);
     let variants = standard_wege3_variants();
     match run_wege3_regra_a_scenario(&bars, initial_capital, 0.001, Some(&variants)) {
         Ok(report) => Json(serde_json::to_value(report).unwrap_or_else(|_| json!({ "status": "ok" }))),

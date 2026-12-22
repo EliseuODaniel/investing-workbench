@@ -25,3 +25,4 @@ pub use db::{
     StrategyRadarRecord, StrategySetupRunRecord, TableCounts, WorkspaceRepository,
 };
 pub use error::{DataError, DataResult};
+pub use parquet_io::{read_ohlcv_full_parquet, OhlcvFullRow};

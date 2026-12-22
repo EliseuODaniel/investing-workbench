@@ -1578,6 +1578,7 @@ dependencies = [
 name = "iwb-server"
 version = "2.0.0-alpha.1"
 dependencies = [
+ "arrow",
  "axum",
  "chrono",
  "clap",
@@ -1587,6 +1588,7 @@ dependencies = [
  "iwb-domain",
  "iwb-mcp",
  "mime_guess",
+ "parquet",
  "rust-embed",
  "serde",
  "serde_json",

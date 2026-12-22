@@ -1,13 +1,16 @@
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
 use axum::Json;
-use chrono::Utc;
+use chrono::{NaiveDate, Utc};
 use serde_json::{json, Value};
 
-use iwb_data::parquet_io::inspect_parquet_metadata;
+use iwb_data::parquet_io::{inspect_parquet_metadata, write_ohlcv_parquet, OhlcvRow};
+use iwb_data::providers::{
+    BcbSgsProvider, MarketDataProvider, ProviderFetchRequest, YahooFinanceProvider,
+};
 use iwb_data::DatasetRecord;
 
-use crate::market_data::scan_local_parquet_files;
+use crate::market_data::{detect_series_anomalies, resolve_asset_parquet, scan_local_parquet_files};
 use crate::state::AppState;
 
 /// List catalogued datasets (SQLite + local Parquet discovery fallback) (`GET /api/datasets`).
@@ -147,12 +150,110 @@ pub async fn import_dataset(
     )
 }
 
-/// Refresh one dataset (`POST /api/datasets/{dataset_id}/refresh`).
+/// Refresh one dataset (`POST /api/datasets/{dataset_id}/refresh`) via live BCB/Yahoo provider
+/// with anti-flatline/anti-jump quality gate protecting local caches.
 pub async fn refresh_dataset(
     State(state): State<AppState>,
     Path(dataset_id): Path<String>,
 ) -> Result<Json<Value>, (StatusCode, Json<Value>)> {
-    get_dataset(State(state), Path(dataset_id)).await
+    let lower = dataset_id.trim().to_ascii_lowercase();
+    let start = NaiveDate::from_ymd_opt(2020, 1, 1);
+    let end = Some(Utc::now().date_naive());
+
+    if matches!(lower.as_str(), "selic_daily" | "selic" | "ipca_monthly" | "ipca") {
+        let provider = BcbSgsProvider::default();
+        let req = ProviderFetchRequest {
+            series_id: lower.clone(),
+            start_date: start,
+            end_date: end,
+        };
+        match provider.fetch_series(&req).await {
+            Ok(res) => {
+                return Ok(Json(json!({
+                    "dataset_id": dataset_id,
+                    "provider": res.provider,
+                    "row_count": res.bars.len(),
+                    "last_date": res.bars.last().map(|b| b.date.to_string()),
+                    "refreshed_at": Utc::now().to_rfc3339(),
+                    "status": "refreshed",
+                    "warnings": [],
+                })));
+            }
+            Err(err) => {
+                return Err((
+                    StatusCode::BAD_GATEWAY,
+                    Json(json!({ "detail": format!("Falha ao atualizar serie BCB '{dataset_id}': {err}") })),
+                ));
+            }
+        }
+    }
+
+    let provider = YahooFinanceProvider::default();
+    let req = ProviderFetchRequest {
+        series_id: dataset_id.clone(),
+        start_date: start,
+        end_date: end,
+    };
+    let fetched = provider.fetch_series(&req).await.map_err(|err| {
+        (
+            StatusCode::BAD_GATEWAY,
+            Json(json!({ "detail": format!("Falha ao atualizar '{dataset_id}' via Yahoo Finance: {err}") })),
+        )
+    })?;
+
+    let dates: Vec<NaiveDate> = fetched.bars.iter().map(|b| b.date).collect();
+    let closes: Vec<f64> = fetched.bars.iter().map(|b| b.close).collect();
+    let anomalies = detect_series_anomalies(&dataset_id, &dates, &closes);
+    if !anomalies.is_empty() {
+        return Ok(Json(json!({
+            "dataset_id": dataset_id,
+            "provider": fetched.provider,
+            "row_count": fetched.bars.len(),
+            "status": "rejected_by_quality_gate",
+            "refreshed_at": Utc::now().to_rfc3339(),
+            "warnings": anomalies,
+        })));
+    }
+
+    let target_path = resolve_asset_parquet(state.workspace_root(), &dataset_id).unwrap_or_else(|| {
+        state
+            .workspace_root()
+            .join("data")
+            .join(format!("{lower}.parquet"))
+    });
+    let rows: Vec<OhlcvRow> = fetched
+        .bars
+        .iter()
+        .filter_map(|b| {
+            let ts = b.date.and_hms_opt(0, 0, 0)?.and_utc().timestamp_millis();
+            Some(OhlcvRow {
+                timestamp_ms: ts,
+                open: b.open,
+                high: b.high,
+                low: b.low,
+                close: b.close,
+                volume: b.volume,
+            })
+        })
+        .collect();
+    write_ohlcv_parquet(&target_path, &rows).map_err(|err| {
+        (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(json!({ "detail": format!("Falha ao gravar Parquet para '{dataset_id}': {err}") })),
+        )
+    })?;
+
+    Ok(Json(json!({
+        "dataset_id": dataset_id,
+        "provider": fetched.provider,
+        "file_path": target_path.display().to_string(),
+        "row_count": rows.len(),
+        "start_date": dates.first().map(|d| d.to_string()),
+        "end_date": dates.last().map(|d| d.to_string()),
+        "refreshed_at": Utc::now().to_rfc3339(),
+        "status": "refreshed",
+        "warnings": [],
+    })))
 }
 
 /// Set dataset refresh policy (`POST /api/datasets/{dataset_id}/refresh-policy`).

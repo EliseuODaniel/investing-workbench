@@ -142,11 +142,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             let state = AppState::new(db, "127.0.0.1".into(), false);
             let body = BacktestRequestBody {
                 config_path: Some(config.display().to_string()),
-                data_path: None,
                 strategies,
                 initial_capital: Some(10_000.0),
                 fee_rate: Some(0.001),
                 slippage: Some(0.0005),
+                ..Default::default()
             };
             let result = execute_backtest_sync(&state, &body);
             println!("{}", serde_json::to_string_pretty(&result)?);

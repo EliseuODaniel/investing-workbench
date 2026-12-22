@@ -27,6 +27,19 @@ pub struct OhlcvRow {
     pub volume: f64,
 }
 
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct OhlcvFullRow {
+    pub timestamp_ms: i64,
+    pub open: f64,
+    pub high: f64,
+    pub low: f64,
+    pub close: f64,
+    pub adj_close: Option<f64>,
+    pub volume: f64,
+    pub dividends: f64,
+    pub stock_splits: f64,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ParquetMetadataSummary {
     pub num_rows: i64,
@@ -86,6 +99,22 @@ pub fn write_ohlcv_parquet(path: impl AsRef<Path>, rows: &[OhlcvRow]) -> DataRes
 /// Read OHLCV rows from a Parquet file. Supports both the canonical `timestamp_ms` schema
 /// and legacy pandas/pyarrow `data/*.parquet` files (`timestamp`/`date`/`Date`, Timestamp/Date32/Utf8).
 pub fn read_ohlcv_parquet(path: impl AsRef<Path>) -> DataResult<Vec<OhlcvRow>> {
+    let full = read_ohlcv_full_parquet(path)?;
+    Ok(full
+        .into_iter()
+        .map(|r| OhlcvRow {
+            timestamp_ms: r.timestamp_ms,
+            open: r.open,
+            high: r.high,
+            low: r.low,
+            close: r.close,
+            volume: r.volume,
+        })
+        .collect())
+}
+
+/// Read full OHLCV + adjusted close + corporate actions (`Dividends`, `Stock Splits`) from Parquet.
+pub fn read_ohlcv_full_parquet(path: impl AsRef<Path>) -> DataResult<Vec<OhlcvFullRow>> {
     let file = File::open(path.as_ref())?;
     let builder = ParquetRecordBatchReaderBuilder::try_new(file)?;
     let reader = builder.build()?;
@@ -100,12 +129,15 @@ pub fn read_ohlcv_parquet(path: impl AsRef<Path>) -> DataResult<Vec<OhlcvRow>> {
         .ok_or_else(|| {
             DataError::InvalidData("missing timestamp/date column in parquet".into())
         })?;
-        let close_col = find_column_ci(&batch, &["close", "adj_close", "price"])
+        let close_col = find_column_ci(&batch, &["close", "adj_close", "adj close", "price"])
             .ok_or_else(|| DataError::InvalidData("missing close column in parquet".into()))?;
+        let adj_close_col = find_column_ci(&batch, &["adj_close", "adj close", "adjusted_close"]);
         let open_col = find_column_ci(&batch, &["open"]).unwrap_or_else(|| close_col.clone());
         let high_col = find_column_ci(&batch, &["high"]).unwrap_or_else(|| close_col.clone());
         let low_col = find_column_ci(&batch, &["low"]).unwrap_or_else(|| close_col.clone());
         let vol_col = find_column_ci(&batch, &["volume", "vol"]);
+        let div_col = find_column_ci(&batch, &["dividends", "dividend"]);
+        let split_col = find_column_ci(&batch, &["stock_splits", "stock splits", "splits"]);
 
         for i in 0..batch.num_rows() {
             let Some(timestamp_ms) = extract_timestamp_ms(ts_col.as_ref(), i)? else {
@@ -114,6 +146,10 @@ pub fn read_ohlcv_parquet(path: impl AsRef<Path>) -> DataResult<Vec<OhlcvRow>> {
             let Some(close) = extract_f64_at(close_col.as_ref(), i)? else {
                 continue;
             };
+            let adj_close = adj_close_col
+                .as_deref()
+                .and_then(|c| extract_f64_at(c, i).ok().flatten())
+                .filter(|v| v.is_finite() && *v > 0.0);
             let open = extract_f64_at(open_col.as_ref(), i)?.unwrap_or(close);
             let high = extract_f64_at(high_col.as_ref(), i)?.unwrap_or(close);
             let low = extract_f64_at(low_col.as_ref(), i)?.unwrap_or(close);
@@ -121,14 +157,27 @@ pub fn read_ohlcv_parquet(path: impl AsRef<Path>) -> DataResult<Vec<OhlcvRow>> {
                 .as_deref()
                 .and_then(|c| extract_f64_at(c, i).ok().flatten())
                 .unwrap_or(0.0);
+            let dividends = div_col
+                .as_deref()
+                .and_then(|c| extract_f64_at(c, i).ok().flatten())
+                .filter(|v| v.is_finite() && *v >= 0.0)
+                .unwrap_or(0.0);
+            let stock_splits = split_col
+                .as_deref()
+                .and_then(|c| extract_f64_at(c, i).ok().flatten())
+                .filter(|v| v.is_finite() && *v >= 0.0)
+                .unwrap_or(0.0);
 
-            out.push(OhlcvRow {
+            out.push(OhlcvFullRow {
                 timestamp_ms,
                 open,
                 high,
                 low,
                 close,
+                adj_close,
                 volume,
+                dividends,
+                stock_splits,
             });
         }
     }
