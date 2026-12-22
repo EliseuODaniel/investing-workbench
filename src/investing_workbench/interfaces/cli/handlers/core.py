@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import ipaddress
 import os
+import shutil
 import subprocess
 import sys
 import threading
@@ -85,8 +86,9 @@ def _handle_serve(args: argparse.Namespace) -> None:
         try:
             build_environment = os.environ.copy()
             build_environment["VITE_API_BASE"] = "/api"
+            npm_executable = shutil.which("npm") or "npm"
             subprocess.run(
-                ["npm", "run", "build"],
+                [npm_executable, "run", "build"],
                 cwd=frontend_dir,
                 check=True,
                 env=build_environment,

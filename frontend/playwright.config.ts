@@ -24,7 +24,10 @@ export default defineConfig({
   webServer: {
     command: process.env.CI
       ? `npm run preview -- --host 127.0.0.1 --port ${port} --strictPort`
-      : `VITE_API_BASE=/api npm run build && npm run preview -- --host 127.0.0.1 --port ${port} --strictPort`,
+      : `npm run build && npm run preview -- --host 127.0.0.1 --port ${port} --strictPort`,
+    env: {
+      VITE_API_BASE: '/api',
+    },
     url: baseURL,
     // Never validate an unrelated application that happens to own the test port.
     // `strictPort` then turns a collision into an explicit startup failure.

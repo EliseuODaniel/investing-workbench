@@ -2,6 +2,8 @@ import { FileText } from 'lucide-react';
 import { openPortfolioFactsheet } from '../../lib/portfolioFactsheet';
 import { formatCurrency, formatPercent } from '../../lib/utils';
 import type { InvestmentComparisonResponsePayload } from '../../types/api';
+import { resolveEvidenceBadge } from '../CatalogRankingsSection';
+import Badge from '../ui/Badge';
 
 interface InvestmentComparisonSummaryPanelProps {
   comparison: InvestmentComparisonResponsePayload;
@@ -41,11 +43,19 @@ export default function InvestmentComparisonSummaryPanel({
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200 dark:divide-gray-800">
-              {comparison.results.map((row) => (
+              {comparison.results.map((row) => {
+                const evidence = resolveEvidenceBadge({
+                  instrument_id: row.instrument_id,
+                  source_kind: row.source_kind,
+                });
+                return (
                 <tr key={row.instrument_id}>
                   <td className="px-4 py-4 align-top">
-                    <div className="font-semibold text-gray-900 dark:text-gray-100">
-                      {row.label}
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-semibold text-gray-900 dark:text-gray-100">
+                        {row.label}
+                      </span>
+                      <Badge tone={evidence.tone}>{evidence.label}</Badge>
                     </div>
                     <div className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                       {row.description}
@@ -59,29 +69,30 @@ export default function InvestmentComparisonSummaryPanel({
                   <td className="px-4 py-4 text-gray-600 dark:text-gray-300">
                     {row.category_label}
                   </td>
-                  <td className="px-4 py-4 text-gray-900 dark:text-gray-100">
+                  <td className="kpi-value font-mono-ticker px-4 py-4 text-gray-900 dark:text-gray-100">
                     <div className="font-semibold">{formatCurrency(row.final_value)}</div>
                     <div className="text-xs text-gray-500 dark:text-gray-400">
                       real {formatCurrency(row.final_value_real)}
                     </div>
                   </td>
-                  <td className="px-4 py-4 text-gray-600 dark:text-gray-300">
+                  <td className="kpi-value font-mono-ticker px-4 py-4 text-gray-600 dark:text-gray-300">
                     <div>{formatCurrency(row.net_profit)}</div>
                     <div className="text-xs text-gray-500 dark:text-gray-400">
                       real {formatCurrency(row.net_profit_real)}
                     </div>
                   </td>
-                  <td className="px-4 py-4 text-gray-600 dark:text-gray-300">
+                  <td className="kpi-value font-mono-ticker px-4 py-4 text-gray-600 dark:text-gray-300">
                     <div>{formatPercent(row.cagr)}</div>
                     <div className="text-xs text-gray-500 dark:text-gray-400">
                       real {formatPercent(row.real_cagr)}
                     </div>
                   </td>
-                  <td className="px-4 py-4 text-gray-600 dark:text-gray-300">
+                  <td className="kpi-value font-mono-ticker px-4 py-4 text-gray-600 dark:text-gray-300">
                     {formatPercent(row.max_drawdown)}
                   </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         </div>

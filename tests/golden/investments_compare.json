@@ -1,0 +1,1254 @@
+{
+  "expected": {
+    "benchmarks": [
+      {
+        "annual_volatility": 2.73818e-05,
+        "availability_end": "2021-03-31",
+        "availability_start": "2021-01-04",
+        "benchmark_id": "selic_cash",
+        "cagr": 0.025602305,
+        "cagr_net": 0.025602305,
+        "category_breakdown": [],
+        "category_id": "fixed_income_b3",
+        "category_label": "Renda fixa / juros na B3",
+        "component_breakdown": [],
+        "description": "Acumulacao por taxa SELIC diaria para representar caixa/Tesouro Selic via B3.",
+        "equity_curve": [
+          {
+            "date": "2021-01-04",
+            "equity": 10001.0
+          },
+          {
+            "date": "2021-01-05",
+            "equity": 10002.0001
+          },
+          {
+            "date": "2021-01-06",
+            "equity": 10003.00030001
+          },
+          {
+            "date": "2021-01-07",
+            "equity": 10004.00060004
+          },
+          {
+            "date": "2021-01-08",
+            "equity": 10005.0010001
+          },
+          {
+            "date": "2021-01-11",
+            "equity": 10006.0015002
+          },
+          {
+            "date": "2021-01-12",
+            "equity": 10007.00210035
+          },
+          {
+            "date": "2021-01-13",
+            "equity": 10008.0028005601
+          },
+          {
+            "date": "2021-01-14",
+            "equity": 10009.0036008401
+          },
+          {
+            "date": "2021-01-15",
+            "equity": 10010.0045012002
+          },
+          {
+            "date": "2021-01-18",
+            "equity": 10011.0055016503
+          },
+          {
+            "date": "2021-01-19",
+            "equity": 10012.0066022005
+          },
+          {
+            "date": "2021-01-20",
+            "equity": 10013.0078028607
+          },
+          {
+            "date": "2021-01-21",
+            "equity": 10014.009103641
+          },
+          {
+            "date": "2021-01-22",
+            "equity": 10015.0105045514
+          },
+          {
+            "date": "2021-01-26",
+            "equity": 10016.0120056018
+          },
+          {
+            "date": "2021-01-27",
+            "equity": 10017.0136068024
+          },
+          {
+            "date": "2021-01-28",
+            "equity": 10018.0153081631
+          },
+          {
+            "date": "2021-01-29",
+            "equity": 10019.0171096939
+          },
+          {
+            "date": "2021-02-01",
+            "equity": 11020.1190114048
+          },
+          {
+            "date": "2021-02-02",
+            "equity": 11021.221023306
+          },
+          {
+            "date": "2021-02-03",
+            "equity": 11022.3231454083
+          },
+          {
+            "date": "2021-02-04",
+            "equity": 11023.4253777229
+          },
+          {
+            "date": "2021-02-05",
+            "equity": 11024.5277202606
+          },
+          {
+            "date": "2021-02-08",
+            "equity": 11025.6301730327
+          },
+          {
+            "date": "2021-02-09",
+            "equity": 11026.73273605
+          },
+          {
+            "date": "2021-02-10",
+            "equity": 11027.8354093236
+          },
+          {
+            "date": "2021-02-11",
+            "equity": 11028.9381928645
+          },
+          {
+            "date": "2021-02-12",
+            "equity": 11030.0410866838
+          },
+          {
+            "date": "2021-02-17",
+            "equity": 11031.1440907924
+          },
+          {
+            "date": "2021-02-18",
+            "equity": 11032.2472052015
+          },
+          {
+            "date": "2021-02-19",
+            "equity": 11033.350429922
+          },
+          {
+            "date": "2021-02-22",
+            "equity": 11034.453764965
+          },
+          {
+            "date": "2021-02-23",
+            "equity": 11035.5572103415
+          },
+          {
+            "date": "2021-02-24",
+            "equity": 11036.6607660626
+          },
+          {
+            "date": "2021-02-25",
+            "equity": 11037.7644321392
+          },
+          {
+            "date": "2021-02-26",
+            "equity": 11038.8682085824
+          },
+          {
+            "date": "2021-03-01",
+            "equity": 12040.0720954032
+          },
+          {
+            "date": "2021-03-02",
+            "equity": 12041.2761026128
+          },
+          {
+            "date": "2021-03-03",
+            "equity": 12042.480230223
+          },
+          {
+            "date": "2021-03-04",
+            "equity": 12043.6844782461
+          },
+          {
+            "date": "2021-03-05",
+            "equity": 12044.8888466939
+          },
+          {
+            "date": "2021-03-08",
+            "equity": 12046.0933355786
+          },
+          {
+            "date": "2021-03-09",
+            "equity": 12047.2979449121
+          },
+          {
+            "date": "2021-03-10",
+            "equity": 12048.5026747066
+          },
+          {
+            "date": "2021-03-11",
+            "equity": 12049.7075249741
+          },
+          {
+            "date": "2021-03-12",
+            "equity": 12050.9124957266
+          },
+          {
+            "date": "2021-03-15",
+            "equity": 12052.1175869762
+          },
+          {
+            "date": "2021-03-16",
+            "equity": 12053.3227987348
+          },
+          {
+            "date": "2021-03-17",
+            "equity": 12054.5281310147
+          },
+          {
+            "date": "2021-03-18",
+            "equity": 12055.7335838278
+          },
+          {
+            "date": "2021-03-19",
+            "equity": 12056.9391571862
+          },
+          {
+            "date": "2021-03-22",
+            "equity": 12058.1448511019
+          },
+          {
+            "date": "2021-03-23",
+            "equity": 12059.350665587
+          },
+          {
+            "date": "2021-03-24",
+            "equity": 12060.5566006536
+          },
+          {
+            "date": "2021-03-25",
+            "equity": 12061.7626563137
+          },
+          {
+            "date": "2021-03-26",
+            "equity": 12062.9688325793
+          },
+          {
+            "date": "2021-03-29",
+            "equity": 12064.1751294625
+          },
+          {
+            "date": "2021-03-30",
+            "equity": 12065.3815469755
+          },
+          {
+            "date": "2021-03-31",
+            "equity": 12066.5880851302
+          }
+        ],
+        "estimated_exit_taxes": 0.0,
+        "final_value": 12066.5880851302,
+        "final_value_net": 12066.5880851302,
+        "final_value_real": 11922.939744026,
+        "final_value_real_net": 11922.939744026,
+        "instrument_id": "SELIC_PROXY",
+        "invested_total": 12000.0,
+        "invested_total_real": 11985.569796568,
+        "label": "SELIC / caixa",
+        "max_drawdown": 0.0,
+        "net_profit": 66.5880851302,
+        "net_profit_net": 66.5880851302,
+        "net_profit_real": -62.630052542,
+        "net_profit_real_net": -62.630052542,
+        "rationale": "Serve como piso de comparacao e proxy simples de renda fixa liquida.",
+        "real_cagr": -0.0246652594,
+        "real_cagr_net": -0.0246652594,
+        "real_time_weighted_return": -0.0058301528,
+        "real_total_return_on_invested": -0.0052254547,
+        "realized_taxes_paid": 0.0,
+        "region_label": "Brasil",
+        "risk_label": "Baixa",
+        "source_kind": "selic_proxy",
+        "strategy_metadata": {},
+        "taxes_paid_total": 0.0,
+        "ticker": null,
+        "time_weighted_return": 0.0059362933,
+        "total_return_on_invested": 0.0055490071
+      },
+      {
+        "annual_volatility": 0.000267693,
+        "availability_end": "2021-03-31",
+        "availability_start": "2021-01-04",
+        "benchmark_id": "bova11",
+        "cagr": 0.2769783071,
+        "cagr_net": 0.2769783071,
+        "category_breakdown": [],
+        "category_id": "etfs_brazil",
+        "category_label": "ETFs de bolsa local",
+        "component_breakdown": [],
+        "description": "ETF amplo de bolsa brasileira, usado como proxy simples do Ibovespa.",
+        "equity_curve": [
+          {
+            "date": "2021-01-04",
+            "equity": 10000.0
+          },
+          {
+            "date": "2021-01-05",
+            "equity": 10010.0
+          },
+          {
+            "date": "2021-01-06",
+            "equity": 10020.0
+          },
+          {
+            "date": "2021-01-07",
+            "equity": 10030.0
+          },
+          {
+            "date": "2021-01-08",
+            "equity": 10040.0
+          },
+          {
+            "date": "2021-01-11",
+            "equity": 10050.0
+          },
+          {
+            "date": "2021-01-12",
+            "equity": 10060.0
+          },
+          {
+            "date": "2021-01-13",
+            "equity": 10070.0
+          },
+          {
+            "date": "2021-01-14",
+            "equity": 10080.0
+          },
+          {
+            "date": "2021-01-15",
+            "equity": 10090.0
+          },
+          {
+            "date": "2021-01-18",
+            "equity": 10100.0
+          },
+          {
+            "date": "2021-01-19",
+            "equity": 10110.0
+          },
+          {
+            "date": "2021-01-20",
+            "equity": 10120.0
+          },
+          {
+            "date": "2021-01-21",
+            "equity": 10130.0
+          },
+          {
+            "date": "2021-01-22",
+            "equity": 10140.0
+          },
+          {
+            "date": "2021-01-25",
+            "equity": 10150.0
+          },
+          {
+            "date": "2021-01-26",
+            "equity": 10160.0
+          },
+          {
+            "date": "2021-01-27",
+            "equity": 10170.0
+          },
+          {
+            "date": "2021-01-28",
+            "equity": 10180.0
+          },
+          {
+            "date": "2021-01-29",
+            "equity": 10190.0
+          },
+          {
+            "date": "2021-02-01",
+            "equity": 11200.0
+          },
+          {
+            "date": "2021-02-02",
+            "equity": 11210.9803921569
+          },
+          {
+            "date": "2021-02-03",
+            "equity": 11221.9607843137
+          },
+          {
+            "date": "2021-02-04",
+            "equity": 11232.9411764706
+          },
+          {
+            "date": "2021-02-05",
+            "equity": 11243.9215686275
+          },
+          {
+            "date": "2021-02-08",
+            "equity": 11254.9019607843
+          },
+          {
+            "date": "2021-02-09",
+            "equity": 11265.8823529412
+          },
+          {
+            "date": "2021-02-10",
+            "equity": 11276.862745098
+          },
+          {
+            "date": "2021-02-11",
+            "equity": 11287.8431372549
+          },
+          {
+            "date": "2021-02-12",
+            "equity": 11298.8235294118
+          },
+          {
+            "date": "2021-02-15",
+            "equity": 11309.8039215686
+          },
+          {
+            "date": "2021-02-16",
+            "equity": 11320.7843137255
+          },
+          {
+            "date": "2021-02-17",
+            "equity": 11331.7647058824
+          },
+          {
+            "date": "2021-02-18",
+            "equity": 11342.7450980392
+          },
+          {
+            "date": "2021-02-19",
+            "equity": 11353.7254901961
+          },
+          {
+            "date": "2021-02-22",
+            "equity": 11364.7058823529
+          },
+          {
+            "date": "2021-02-23",
+            "equity": 11375.6862745098
+          },
+          {
+            "date": "2021-02-24",
+            "equity": 11386.6666666667
+          },
+          {
+            "date": "2021-02-25",
+            "equity": 11397.6470588235
+          },
+          {
+            "date": "2021-02-26",
+            "equity": 11408.6274509804
+          },
+          {
+            "date": "2021-03-01",
+            "equity": 12419.6078431373
+          },
+          {
+            "date": "2021-03-02",
+            "equity": 12431.5497737557
+          },
+          {
+            "date": "2021-03-03",
+            "equity": 12443.4917043741
+          },
+          {
+            "date": "2021-03-04",
+            "equity": 12455.4336349925
+          },
+          {
+            "date": "2021-03-05",
+            "equity": 12467.3755656109
+          },
+          {
+            "date": "2021-03-08",
+            "equity": 12479.3174962293
+          },
+          {
+            "date": "2021-03-09",
+            "equity": 12491.2594268477
+          },
+          {
+            "date": "2021-03-10",
+            "equity": 12503.2013574661
+          },
+          {
+            "date": "2021-03-11",
+            "equity": 12515.1432880845
+          },
+          {
+            "date": "2021-03-12",
+            "equity": 12527.0852187029
+          },
+          {
+            "date": "2021-03-15",
+            "equity": 12539.0271493213
+          },
+          {
+            "date": "2021-03-16",
+            "equity": 12550.9690799397
+          },
+          {
+            "date": "2021-03-17",
+            "equity": 12562.9110105581
+          },
+          {
+            "date": "2021-03-18",
+            "equity": 12574.8529411765
+          },
+          {
+            "date": "2021-03-19",
+            "equity": 12586.7948717949
+          },
+          {
+            "date": "2021-03-22",
+            "equity": 12598.7368024133
+          },
+          {
+            "date": "2021-03-23",
+            "equity": 12610.6787330317
+          },
+          {
+            "date": "2021-03-24",
+            "equity": 12622.6206636501
+          },
+          {
+            "date": "2021-03-25",
+            "equity": 12634.5625942685
+          },
+          {
+            "date": "2021-03-26",
+            "equity": 12646.5045248869
+          },
+          {
+            "date": "2021-03-29",
+            "equity": 12658.4464555053
+          },
+          {
+            "date": "2021-03-30",
+            "equity": 12670.3883861237
+          },
+          {
+            "date": "2021-03-31",
+            "equity": 12682.3303167421
+          }
+        ],
+        "estimated_exit_taxes": 0.0,
+        "final_value": 12682.3303167421,
+        "final_value_net": 12682.3303167421,
+        "final_value_real": 12531.3517883891,
+        "final_value_real_net": 12531.3517883891,
+        "instrument_id": "BOVA11",
+        "invested_total": 12000.0,
+        "invested_total_real": 11985.569796568,
+        "label": "BOVA11 (referencia)",
+        "max_drawdown": 0.0,
+        "net_profit": 682.3303167421,
+        "net_profit_net": 682.3303167421,
+        "net_profit_real": 545.781991821,
+        "net_profit_real_net": 545.781991821,
+        "rationale": "Funciona como benchmark acionario local e comparador de diversificacao.",
+        "real_cagr": 0.217346714,
+        "real_cagr_net": 0.217346714,
+        "real_time_weighted_return": 0.0495777762,
+        "real_total_return_on_invested": 0.0455365912,
+        "realized_taxes_paid": 0.0,
+        "region_label": "Brasil",
+        "risk_label": "Media",
+        "source_kind": "listed_security",
+        "strategy_metadata": {},
+        "taxes_paid_total": 0.0,
+        "ticker": "BOVA11",
+        "time_weighted_return": 0.062,
+        "total_return_on_invested": 0.0568608597
+      }
+    ],
+    "chart_first_point": {
+      "HGLG11": 10000.0,
+      "PETR4": 10000.0,
+      "SELIC_PROXY": 10001.0,
+      "bova11": 10000.0,
+      "date": "2021-01-04",
+      "selic_cash": 10001.0
+    },
+    "chart_last_point": {
+      "HGLG11": 12213.5836017177,
+      "PETR4": 18707.1428571429,
+      "SELIC_PROXY": 12066.5880851302,
+      "bova11": 12682.3303167421,
+      "date": "2021-03-31",
+      "selic_cash": 12066.5880851302
+    },
+    "chart_point_count": 63,
+    "class_summary": [
+      {
+        "asset_count": 1,
+        "average_cagr": 6.1052138859,
+        "average_final_value": 18707.1428571429,
+        "average_max_drawdown": 0.0,
+        "average_real_cagr": 5.7734187246,
+        "category_label": "Acoes brasileiras",
+        "leader_label": "PETR4"
+      },
+      {
+        "asset_count": 1,
+        "average_cagr": 0.0811192233,
+        "average_final_value": 12213.5836017177,
+        "average_max_drawdown": 0.0,
+        "average_real_cagr": 0.0306337442,
+        "category_label": "FIIs",
+        "leader_label": "HGLG11"
+      },
+      {
+        "asset_count": 1,
+        "average_cagr": 0.025602305,
+        "average_final_value": 12066.5880851302,
+        "average_max_drawdown": 0.0,
+        "average_real_cagr": -0.0246652594,
+        "category_label": "Renda fixa / juros na B3",
+        "leader_label": "Tesouro Selic (proxy)"
+      }
+    ],
+    "highlights": {
+      "beats_bova11_count": 1,
+      "beats_inflation_count": 2,
+      "beats_selic_count": 2,
+      "best_final_value": {
+        "annual_volatility": 0.0174044631,
+        "availability_end": "2021-03-31",
+        "availability_start": "2021-01-04",
+        "cagr": 6.1052138859,
+        "cagr_net": 6.1052138859,
+        "category_breakdown": [],
+        "category_id": "stocks_brazil",
+        "category_label": "Acoes brasileiras",
+        "component_breakdown": [],
+        "description": "Acao liquida e representativa do setor de energia no Brasil.",
+        "estimated_exit_taxes": 0.0,
+        "final_value": 18707.1428571429,
+        "final_value_net": 18707.1428571429,
+        "final_value_real": 18484.4411274353,
+        "final_value_real_net": 18484.4411274353,
+        "instrument_id": "PETR4",
+        "invested_total": 12000.0,
+        "invested_total_real": 11985.569796568,
+        "label": "PETR4",
+        "max_drawdown": 0.0,
+        "net_profit": 6707.1428571429,
+        "net_profit_net": 6707.1428571429,
+        "net_profit_real": 6498.8713308673,
+        "net_profit_real_net": 6498.8713308673,
+        "rationale": "Serve como exemplo de tese ciclica e fortemente ligada a commodities.",
+        "real_cagr": 5.7734187246,
+        "real_cagr_net": 5.7734187246,
+        "real_time_weighted_return": 0.6010508451,
+        "real_total_return_on_invested": 0.5422246452,
+        "realized_taxes_paid": 0.0,
+        "region_label": "Brasil",
+        "risk_label": "Alta",
+        "source_kind": "listed_security",
+        "strategy_metadata": {},
+        "taxes_paid_total": 0.0,
+        "ticker": "PETR4",
+        "time_weighted_return": 0.62,
+        "total_return_on_invested": 0.5589285714
+      },
+      "best_real_cagr": {
+        "annual_volatility": 0.0174044631,
+        "availability_end": "2021-03-31",
+        "availability_start": "2021-01-04",
+        "cagr": 6.1052138859,
+        "cagr_net": 6.1052138859,
+        "category_breakdown": [],
+        "category_id": "stocks_brazil",
+        "category_label": "Acoes brasileiras",
+        "component_breakdown": [],
+        "description": "Acao liquida e representativa do setor de energia no Brasil.",
+        "estimated_exit_taxes": 0.0,
+        "final_value": 18707.1428571429,
+        "final_value_net": 18707.1428571429,
+        "final_value_real": 18484.4411274353,
+        "final_value_real_net": 18484.4411274353,
+        "instrument_id": "PETR4",
+        "invested_total": 12000.0,
+        "invested_total_real": 11985.569796568,
+        "label": "PETR4",
+        "max_drawdown": 0.0,
+        "net_profit": 6707.1428571429,
+        "net_profit_net": 6707.1428571429,
+        "net_profit_real": 6498.8713308673,
+        "net_profit_real_net": 6498.8713308673,
+        "rationale": "Serve como exemplo de tese ciclica e fortemente ligada a commodities.",
+        "real_cagr": 5.7734187246,
+        "real_cagr_net": 5.7734187246,
+        "real_time_weighted_return": 0.6010508451,
+        "real_total_return_on_invested": 0.5422246452,
+        "realized_taxes_paid": 0.0,
+        "region_label": "Brasil",
+        "risk_label": "Alta",
+        "source_kind": "listed_security",
+        "strategy_metadata": {},
+        "taxes_paid_total": 0.0,
+        "ticker": "PETR4",
+        "time_weighted_return": 0.62,
+        "total_return_on_invested": 0.5589285714
+      },
+      "insights": [
+        "PETR4 foi o melhor comparativo em valor final nominal no periodo.",
+        "PETR4 entregou o melhor CAGR real, ou seja, o melhor ganho de poder de compra.",
+        "PETR4 teve a queda maxima menos dolorosa entre os ativos escolhidos.",
+        "2 de 3 comparativos preservaram ou ampliaram poder de compra acima da inflacao.",
+        "2 de 3 investimentos terminaram acima da referencia de SELIC.",
+        "1 de 3 investimentos superaram o BOVA11 no mesmo fluxo de aportes."
+      ],
+      "most_defensive": {
+        "annual_volatility": 0.0174044631,
+        "availability_end": "2021-03-31",
+        "availability_start": "2021-01-04",
+        "cagr": 6.1052138859,
+        "cagr_net": 6.1052138859,
+        "category_breakdown": [],
+        "category_id": "stocks_brazil",
+        "category_label": "Acoes brasileiras",
+        "component_breakdown": [],
+        "description": "Acao liquida e representativa do setor de energia no Brasil.",
+        "estimated_exit_taxes": 0.0,
+        "final_value": 18707.1428571429,
+        "final_value_net": 18707.1428571429,
+        "final_value_real": 18484.4411274353,
+        "final_value_real_net": 18484.4411274353,
+        "instrument_id": "PETR4",
+        "invested_total": 12000.0,
+        "invested_total_real": 11985.569796568,
+        "label": "PETR4",
+        "max_drawdown": 0.0,
+        "net_profit": 6707.1428571429,
+        "net_profit_net": 6707.1428571429,
+        "net_profit_real": 6498.8713308673,
+        "net_profit_real_net": 6498.8713308673,
+        "rationale": "Serve como exemplo de tese ciclica e fortemente ligada a commodities.",
+        "real_cagr": 5.7734187246,
+        "real_cagr_net": 5.7734187246,
+        "real_time_weighted_return": 0.6010508451,
+        "real_total_return_on_invested": 0.5422246452,
+        "realized_taxes_paid": 0.0,
+        "region_label": "Brasil",
+        "risk_label": "Alta",
+        "source_kind": "listed_security",
+        "strategy_metadata": {},
+        "taxes_paid_total": 0.0,
+        "ticker": "PETR4",
+        "time_weighted_return": 0.62,
+        "total_return_on_invested": 0.5589285714
+      }
+    },
+    "inflation": {
+      "accumulated_rate": 0.012048064,
+      "availability_end": "2021-03-31",
+      "availability_start": "2021-01-04",
+      "label": "IPCA acumulado",
+      "purchasing_power_loss": 0.0119046362,
+      "source_label": "Banco Central do Brasil / SGS 433"
+    },
+    "real_chart_first_point": {
+      "HGLG11": 9997.8991568819,
+      "PETR4": 9997.8991568819,
+      "SELIC_PROXY": 9998.8989467976,
+      "bova11": 9997.8991568819,
+      "date": "2021-01-04",
+      "selic_cash": 9998.8989467976
+    },
+    "real_chart_last_point": {
+      "HGLG11": 12068.1853324682,
+      "PETR4": 18484.4411274353,
+      "SELIC_PROXY": 11922.939744026,
+      "bova11": 12531.3517883891,
+      "date": "2021-03-31",
+      "selic_cash": 11922.939744026
+    },
+    "real_chart_point_count": 63,
+    "request": {
+      "asset_ids": [
+        "PETR4",
+        "SELIC_PROXY",
+        "HGLG11"
+      ],
+      "benchmark_ids": [
+        "selic_cash",
+        "bova11"
+      ],
+      "custom_portfolios": [],
+      "decision_profile": {
+        "horizon_years": 5,
+        "liquidity_need": "monthly",
+        "liquidity_need_label": "Posso esperar algumas semanas",
+        "mark_to_market_tolerance": "medium",
+        "mark_to_market_tolerance_label": "Media",
+        "monthly_income_target": 0.0,
+        "objective": "balanced",
+        "objective_label": "Equilibrar retorno e risco",
+        "tax_view": "gross",
+        "tax_view_label": "Bruta"
+      },
+      "end_date": "2021-03-31",
+      "fixed_income_study_mode": "auto",
+      "fixed_income_tax_treatment": "gross",
+      "fixed_income_window_frequency": "monthly",
+      "force_download": false,
+      "initial_capital": 10000.0,
+      "monthly_contribution": 1000.0,
+      "start_date": "2021-01-04"
+    },
+    "results": [
+      {
+        "annual_volatility": 0.0174044631,
+        "availability_end": "2021-03-31",
+        "availability_start": "2021-01-04",
+        "cagr": 6.1052138859,
+        "cagr_net": 6.1052138859,
+        "category_breakdown": [],
+        "category_id": "stocks_brazil",
+        "category_label": "Acoes brasileiras",
+        "component_breakdown": [],
+        "description": "Acao liquida e representativa do setor de energia no Brasil.",
+        "estimated_exit_taxes": 0.0,
+        "final_value": 18707.1428571429,
+        "final_value_net": 18707.1428571429,
+        "final_value_real": 18484.4411274353,
+        "final_value_real_net": 18484.4411274353,
+        "instrument_id": "PETR4",
+        "invested_total": 12000.0,
+        "invested_total_real": 11985.569796568,
+        "label": "PETR4",
+        "max_drawdown": 0.0,
+        "net_profit": 6707.1428571429,
+        "net_profit_net": 6707.1428571429,
+        "net_profit_real": 6498.8713308673,
+        "net_profit_real_net": 6498.8713308673,
+        "rationale": "Serve como exemplo de tese ciclica e fortemente ligada a commodities.",
+        "real_cagr": 5.7734187246,
+        "real_cagr_net": 5.7734187246,
+        "real_time_weighted_return": 0.6010508451,
+        "real_total_return_on_invested": 0.5422246452,
+        "realized_taxes_paid": 0.0,
+        "region_label": "Brasil",
+        "risk_label": "Alta",
+        "source_kind": "listed_security",
+        "strategy_metadata": {},
+        "taxes_paid_total": 0.0,
+        "ticker": "PETR4",
+        "time_weighted_return": 0.62,
+        "total_return_on_invested": 0.5589285714
+      },
+      {
+        "annual_volatility": 2.72229e-05,
+        "availability_end": "2021-03-31",
+        "availability_start": "2021-01-04",
+        "cagr": 0.0811192233,
+        "cagr_net": 0.0811192233,
+        "category_breakdown": [],
+        "category_id": "fiis",
+        "category_label": "FIIs",
+        "component_breakdown": [],
+        "description": "FII de tijolo com foco logistica, muito acompanhado pelo mercado.",
+        "estimated_exit_taxes": 0.0,
+        "final_value": 12213.5836017177,
+        "final_value_net": 12213.5836017177,
+        "final_value_real": 12068.1853324682,
+        "final_value_real_net": 12068.1853324682,
+        "instrument_id": "HGLG11",
+        "invested_total": 12000.0,
+        "invested_total_real": 11985.569796568,
+        "label": "HGLG11",
+        "max_drawdown": 0.0,
+        "net_profit": 213.5836017177,
+        "net_profit_net": 213.5836017177,
+        "net_profit_real": 82.6155359002,
+        "net_profit_real_net": 82.6155359002,
+        "rationale": "Serve como referencia de renda imobiliaria listada na bolsa.",
+        "real_cagr": 0.0306337442,
+        "real_cagr_net": 0.0306337442,
+        "real_time_weighted_return": 0.0074513612,
+        "real_total_return_on_invested": 0.0068929168,
+        "realized_taxes_paid": 0.0,
+        "region_label": "Brasil",
+        "risk_label": "Media",
+        "source_kind": "listed_security",
+        "strategy_metadata": {},
+        "taxes_paid_total": 0.0,
+        "ticker": "HGLG11",
+        "time_weighted_return": 0.019375,
+        "total_return_on_invested": 0.0177986335
+      },
+      {
+        "annual_volatility": 2.73818e-05,
+        "availability_end": "2021-03-31",
+        "availability_start": "2021-01-04",
+        "cagr": 0.025602305,
+        "cagr_net": 0.025602305,
+        "category_breakdown": [],
+        "category_id": "fixed_income_b3",
+        "category_label": "Renda fixa / juros na B3",
+        "component_breakdown": [],
+        "description": "Acumulacao por taxa SELIC diaria para representar caixa/Tesouro Selic via B3.",
+        "estimated_exit_taxes": 0.0,
+        "final_value": 12066.5880851302,
+        "final_value_net": 12066.5880851302,
+        "final_value_real": 11922.939744026,
+        "final_value_real_net": 11922.939744026,
+        "instrument_id": "SELIC_PROXY",
+        "invested_total": 12000.0,
+        "invested_total_real": 11985.569796568,
+        "label": "Tesouro Selic (proxy)",
+        "max_drawdown": 0.0,
+        "net_profit": 66.5880851302,
+        "net_profit_net": 66.5880851302,
+        "net_profit_real": -62.630052542,
+        "net_profit_real_net": -62.630052542,
+        "rationale": "Serve como piso de comparacao e proxy simples de renda fixa liquida.",
+        "real_cagr": -0.0246652594,
+        "real_cagr_net": -0.0246652594,
+        "real_time_weighted_return": -0.0058301528,
+        "real_total_return_on_invested": -0.0052254547,
+        "realized_taxes_paid": 0.0,
+        "region_label": "Brasil",
+        "risk_label": "Baixa",
+        "source_kind": "selic_proxy",
+        "strategy_metadata": {},
+        "taxes_paid_total": 0.0,
+        "ticker": null,
+        "time_weighted_return": 0.0059362933,
+        "total_return_on_invested": 0.0055490071
+      }
+    ]
+  },
+  "inputs": {
+    "asset_ids": [
+      "PETR4",
+      "SELIC_PROXY",
+      "HGLG11"
+    ],
+    "benchmark_ids": [
+      "selic_cash",
+      "bova11"
+    ],
+    "end_date": "2021-03-31",
+    "initial_capital": 10000.0,
+    "ipca_monthly_fallback_rate": 0.004,
+    "ipca_table": [
+      {
+        "month": 1,
+        "rate": 0.004,
+        "year": 2021
+      },
+      {
+        "month": 2,
+        "rate": 0.005,
+        "year": 2021
+      },
+      {
+        "month": 3,
+        "rate": 0.006,
+        "year": 2021
+      },
+      {
+        "month": 4,
+        "rate": 0.005,
+        "year": 2021
+      },
+      {
+        "month": 5,
+        "rate": 0.004,
+        "year": 2021
+      },
+      {
+        "month": 6,
+        "rate": 0.005,
+        "year": 2021
+      }
+    ],
+    "monthly_contribution": 1000.0,
+    "selic_daily_rate": 0.0001,
+    "series": {
+      "BOVA11": [
+        100.0,
+        100.1,
+        100.2,
+        100.3,
+        100.4,
+        100.5,
+        100.6,
+        100.7,
+        100.8,
+        100.9,
+        101.0,
+        101.1,
+        101.2,
+        101.3,
+        101.4,
+        101.5,
+        101.6,
+        101.7,
+        101.8,
+        101.9,
+        102.0,
+        102.1,
+        102.2,
+        102.3,
+        102.4,
+        102.5,
+        102.6,
+        102.7,
+        102.8,
+        102.9,
+        103.0,
+        103.1,
+        103.2,
+        103.3,
+        103.4,
+        103.5,
+        103.6,
+        103.7,
+        103.8,
+        103.9,
+        104.0,
+        104.1,
+        104.2,
+        104.3,
+        104.4,
+        104.5,
+        104.6,
+        104.7,
+        104.8,
+        104.9,
+        105.0,
+        105.1,
+        105.2,
+        105.3,
+        105.4,
+        105.5,
+        105.6,
+        105.7,
+        105.8,
+        105.9,
+        106.0,
+        106.1,
+        106.2
+      ],
+      "HGLG11": [
+        160.0,
+        160.05,
+        160.1,
+        160.15,
+        160.2,
+        160.25,
+        160.3,
+        160.35,
+        160.4,
+        160.45,
+        160.5,
+        160.55,
+        160.6,
+        160.65,
+        160.7,
+        160.75,
+        160.8,
+        160.85,
+        160.9,
+        160.95,
+        161.0,
+        161.05,
+        161.1,
+        161.15,
+        161.2,
+        161.25,
+        161.3,
+        161.35,
+        161.4,
+        161.45,
+        161.5,
+        161.55,
+        161.6,
+        161.65,
+        161.7,
+        161.75,
+        161.8,
+        161.85,
+        161.9,
+        161.95,
+        162.0,
+        162.05,
+        162.1,
+        162.15,
+        162.2,
+        162.25,
+        162.3,
+        162.35,
+        162.4,
+        162.45,
+        162.5,
+        162.55,
+        162.6,
+        162.65,
+        162.7,
+        162.75,
+        162.8,
+        162.85,
+        162.9,
+        162.95,
+        163.0,
+        163.05,
+        163.1
+      ],
+      "PETR4": [
+        20.0,
+        20.2,
+        20.4,
+        20.6,
+        20.8,
+        21.0,
+        21.2,
+        21.4,
+        21.6,
+        21.8,
+        22.0,
+        22.2,
+        22.4,
+        22.6,
+        22.8,
+        23.0,
+        23.2,
+        23.4,
+        23.6,
+        23.8,
+        24.0,
+        24.2,
+        24.4,
+        24.6,
+        24.8,
+        25.0,
+        25.2,
+        25.4,
+        25.6,
+        25.8,
+        26.0,
+        26.2,
+        26.4,
+        26.6,
+        26.8,
+        27.0,
+        27.2,
+        27.4,
+        27.6,
+        27.8,
+        28.0,
+        28.2,
+        28.4,
+        28.6,
+        28.8,
+        29.0,
+        29.2,
+        29.4,
+        29.6,
+        29.8,
+        30.0,
+        30.2,
+        30.4,
+        30.6,
+        30.8,
+        31.0,
+        31.2,
+        31.4,
+        31.6,
+        31.8,
+        32.0,
+        32.2,
+        32.4
+      ],
+      "dates": [
+        "2021-01-04",
+        "2021-01-05",
+        "2021-01-06",
+        "2021-01-07",
+        "2021-01-08",
+        "2021-01-11",
+        "2021-01-12",
+        "2021-01-13",
+        "2021-01-14",
+        "2021-01-15",
+        "2021-01-18",
+        "2021-01-19",
+        "2021-01-20",
+        "2021-01-21",
+        "2021-01-22",
+        "2021-01-25",
+        "2021-01-26",
+        "2021-01-27",
+        "2021-01-28",
+        "2021-01-29",
+        "2021-02-01",
+        "2021-02-02",
+        "2021-02-03",
+        "2021-02-04",
+        "2021-02-05",
+        "2021-02-08",
+        "2021-02-09",
+        "2021-02-10",
+        "2021-02-11",
+        "2021-02-12",
+        "2021-02-15",
+        "2021-02-16",
+        "2021-02-17",
+        "2021-02-18",
+        "2021-02-19",
+        "2021-02-22",
+        "2021-02-23",
+        "2021-02-24",
+        "2021-02-25",
+        "2021-02-26",
+        "2021-03-01",
+        "2021-03-02",
+        "2021-03-03",
+        "2021-03-04",
+        "2021-03-05",
+        "2021-03-08",
+        "2021-03-09",
+        "2021-03-10",
+        "2021-03-11",
+        "2021-03-12",
+        "2021-03-15",
+        "2021-03-16",
+        "2021-03-17",
+        "2021-03-18",
+        "2021-03-19",
+        "2021-03-22",
+        "2021-03-23",
+        "2021-03-24",
+        "2021-03-25",
+        "2021-03-26",
+        "2021-03-29",
+        "2021-03-30",
+        "2021-03-31"
+      ]
+    },
+    "start_date": "2021-01-04"
+  },
+  "schema_version": "iwb.golden.investments-compare.v1"
+}

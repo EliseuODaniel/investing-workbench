@@ -9,10 +9,20 @@ import {
   searchForResultsTab,
   searchForSimulateTab,
   sectionFromPath,
+  type DepthMode,
 } from '../app/navigation';
 import { ResearchWorkspacePayload } from '../types/api';
 
-export type PrimarySection = 'home' | 'investments' | 'simulate' | 'results' | 'advanced';
+export type PrimarySection =
+  | 'home'
+  | 'investments'
+  | 'fixed-income'
+  | 'portfolios'
+  | 'catalog'
+  | 'simulate'
+  | 'results'
+  | 'advanced';
+
 export type SimulateTab = 'configure' | 'datasets';
 export type ResultsTab = 'history' | 'compare' | 'workspaces';
 export type AdvancedTool =
@@ -26,6 +36,23 @@ export type AdvancedTool =
   | 'pairs'
   | 'wege3'
   | 'drilldown';
+
+const DEPTH_STORAGE_KEY = 'iwb.depthMode';
+const SIDEBAR_STORAGE_KEY = 'iwb.sidebarCollapsed';
+
+function readInitialDepthMode(): DepthMode {
+  if (typeof window === 'undefined') return 'investor';
+  const stored = window.localStorage.getItem(DEPTH_STORAGE_KEY);
+  if (stored === 'investor' || stored === 'research' || stored === 'quant') {
+    return stored;
+  }
+  return 'investor';
+}
+
+function readInitialSidebarCollapsed(): boolean {
+  if (typeof window === 'undefined') return false;
+  return window.localStorage.getItem(SIDEBAR_STORAGE_KEY) === 'true';
+}
 
 interface UseAppShellStateOptions {
   runsCount: number;
@@ -41,10 +68,34 @@ export function useAppShellState({
   const location = useLocation();
   const navigate = useNavigate();
   const [workspaceToOpen, setWorkspaceToOpen] = useState<ResearchWorkspacePayload | null>(null);
+  const [depthMode, setDepthModeState] = useState<DepthMode>(readInitialDepthMode);
+  const [sidebarCollapsed, setSidebarCollapsedState] = useState<boolean>(readInitialSidebarCollapsed);
+
   const primarySection = sectionFromPath(location.pathname);
   const simulateTab = readSimulateTab(location.search);
   const resultsTab = readResultsTab(location.search);
   const advancedTool = advancedToolFromPath(location.pathname);
+
+  const setDepthMode = useCallback((mode: DepthMode) => {
+    setDepthModeState(mode);
+    try {
+      window.localStorage.setItem(DEPTH_STORAGE_KEY, mode);
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  const toggleSidebarCollapsed = useCallback(() => {
+    setSidebarCollapsedState((current) => {
+      const next = !current;
+      try {
+        window.localStorage.setItem(SIDEBAR_STORAGE_KEY, String(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  }, []);
 
   const primaryTabs = [
     { id: 'home' as const, label: 'Início' },
@@ -94,14 +145,14 @@ export function useAppShellState({
   ];
 
   const advancedTools = [
-    { id: 'allocation' as const, label: 'Planejamento de carteira' },
-    { id: 'organizer' as const, label: 'Organizador pessoal' },
-    { id: 'product-data' as const, label: 'Dados de produtos' },
-    { id: 'optimization' as const, label: 'Otimização' },
-    { id: 'research' as const, label: 'Pesquisa guiada' },
+    { id: 'pairs' as const, label: 'Pairs B3' },
+    { id: 'optimization' as const, label: 'Otimização DSR/PBO' },
     { id: 'walkforward' as const, label: 'Walk-Forward' },
     { id: 'montecarlo' as const, label: 'Monte Carlo' },
-    { id: 'pairs' as const, label: 'Pares B3' },
+    { id: 'product-data' as const, label: 'Dados & Auditoria COTAHIST' },
+    { id: 'research' as const, label: 'Pesquisa guiada' },
+    { id: 'allocation' as const, label: 'Planejamento de carteira' },
+    { id: 'organizer' as const, label: 'Organizador pessoal' },
     { id: 'wege3' as const, label: 'WEGE3 Regra A' },
     { id: 'drilldown' as const, label: 'Análise detalhada' },
   ];
@@ -117,6 +168,10 @@ export function useAppShellState({
 
   return {
     workspaceToOpen,
+    depthMode,
+    setDepthMode,
+    sidebarCollapsed,
+    toggleSidebarCollapsed,
     primarySection,
     simulateTab,
     resultsTab,

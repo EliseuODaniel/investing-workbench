@@ -1,0 +1,5 @@
+{
+  "data_source": "BTC-BRL-SYNTH",
+  "interval": "1d",
+  "schema_version": "iwb.market-cache.v1"
+}

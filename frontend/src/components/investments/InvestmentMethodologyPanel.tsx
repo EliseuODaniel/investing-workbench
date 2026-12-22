@@ -16,7 +16,7 @@ export default function InvestmentMethodologyPanel({ guide }: InvestmentMethodol
           <div className="text-sm font-semibold text-slate-950 dark:text-slate-100">
             {guide.title}
           </div>
-          <p className="mt-2 max-w-4xl text-sm leading-6 text-slate-700 dark:text-slate-300">
+          <p className="prose-measure mt-2 text-sm leading-6 text-slate-700 dark:text-slate-300">
             {guide.plain_language_summary}
           </p>
         </div>

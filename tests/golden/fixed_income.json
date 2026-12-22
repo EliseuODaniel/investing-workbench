@@ -1,0 +1,1985 @@
+{
+  "cdi_and_idka_comparison": {
+    "benchmarks": [
+      {
+        "annual_volatility": 5.38391e-05,
+        "availability_end": "2021-06-30",
+        "availability_start": "2021-01-04",
+        "benchmark_id": "selic_cash",
+        "cagr": 0.1006695425,
+        "cagr_net": 0.1006695425,
+        "category_breakdown": [],
+        "category_id": "fixed_income_b3",
+        "category_label": "Renda fixa / juros na B3",
+        "component_breakdown": [],
+        "description": "Acumulacao por taxa SELIC diaria para representar caixa/Tesouro Selic via B3.",
+        "equity_curve": [
+          {
+            "date": "2021-01-04",
+            "equity": 10003.8
+          },
+          {
+            "date": "2021-01-05",
+            "equity": 10007.601444
+          },
+          {
+            "date": "2021-01-06",
+            "equity": 10011.4043325487
+          },
+          {
+            "date": "2021-01-07",
+            "equity": 10015.2086661951
+          },
+          {
+            "date": "2021-01-08",
+            "equity": 10019.0144454882
+          },
+          {
+            "date": "2021-01-11",
+            "equity": 10022.8216709775
+          },
+          {
+            "date": "2021-01-12",
+            "equity": 10026.6303432125
+          },
+          {
+            "date": "2021-01-13",
+            "equity": 10030.4404627429
+          },
+          {
+            "date": "2021-01-14",
+            "equity": 10034.2520301188
+          },
+          {
+            "date": "2021-01-15",
+            "equity": 10038.0650458902
+          },
+          {
+            "date": "2021-01-18",
+            "equity": 10041.8795106077
+          },
+          {
+            "date": "2021-01-19",
+            "equity": 10045.6954248217
+          },
+          {
+            "date": "2021-01-20",
+            "equity": 10049.5127890831
+          },
+          {
+            "date": "2021-01-21",
+            "equity": 10053.331603943
+          },
+          {
+            "date": "2021-01-22",
+            "equity": 10057.1518699525
+          },
+          {
+            "date": "2021-01-26",
+            "equity": 10060.9735876631
+          },
+          {
+            "date": "2021-01-27",
+            "equity": 10064.7967576264
+          },
+          {
+            "date": "2021-01-28",
+            "equity": 10068.6213803943
+          },
+          {
+            "date": "2021-01-29",
+            "equity": 10072.4474565188
+          },
+          {
+            "date": "2021-02-01",
+            "equity": 10576.4649865523
+          },
+          {
+            "date": "2021-02-02",
+            "equity": 10580.4840432472
+          },
+          {
+            "date": "2021-02-03",
+            "equity": 10584.5046271836
+          },
+          {
+            "date": "2021-02-04",
+            "equity": 10588.5267389419
+          },
+          {
+            "date": "2021-02-05",
+            "equity": 10592.5503791027
+          },
+          {
+            "date": "2021-02-08",
+            "equity": 10596.5755482468
+          },
+          {
+            "date": "2021-02-09",
+            "equity": 10600.6022469551
+          },
+          {
+            "date": "2021-02-10",
+            "equity": 10604.630475809
+          },
+          {
+            "date": "2021-02-11",
+            "equity": 10608.6602353898
+          },
+          {
+            "date": "2021-02-12",
+            "equity": 10612.6915262792
+          },
+          {
+            "date": "2021-02-17",
+            "equity": 10616.7243490592
+          },
+          {
+            "date": "2021-02-18",
+            "equity": 10620.7587043119
+          },
+          {
+            "date": "2021-02-19",
+            "equity": 10624.7945926195
+          },
+          {
+            "date": "2021-02-22",
+            "equity": 10628.8320145647
+          },
+          {
+            "date": "2021-02-23",
+            "equity": 10632.8709707302
+          },
+          {
+            "date": "2021-02-24",
+            "equity": 10636.9114616991
+          },
+          {
+            "date": "2021-02-25",
+            "equity": 10640.9534880546
+          },
+          {
+            "date": "2021-02-26",
+            "equity": 10644.99705038
+          },
+          {
+            "date": "2021-03-01",
+            "equity": 11149.2321492592
+          },
+          {
+            "date": "2021-03-02",
+            "equity": 11153.4688574759
+          },
+          {
+            "date": "2021-03-03",
+            "equity": 11157.7071756417
+          },
+          {
+            "date": "2021-03-04",
+            "equity": 11161.9471043685
+          },
+          {
+            "date": "2021-03-05",
+            "equity": 11166.1886442681
+          },
+          {
+            "date": "2021-03-08",
+            "equity": 11170.431795953
+          },
+          {
+            "date": "2021-03-09",
+            "equity": 11174.6765600354
+          },
+          {
+            "date": "2021-03-10",
+            "equity": 11178.9229371282
+          },
+          {
+            "date": "2021-03-11",
+            "equity": 11183.1709278443
+          },
+          {
+            "date": "2021-03-12",
+            "equity": 11187.4205327969
+          },
+          {
+            "date": "2021-03-15",
+            "equity": 11191.6717525994
+          },
+          {
+            "date": "2021-03-16",
+            "equity": 11195.9245878654
+          },
+          {
+            "date": "2021-03-17",
+            "equity": 11200.1790392088
+          },
+          {
+            "date": "2021-03-18",
+            "equity": 11204.4351072437
+          },
+          {
+            "date": "2021-03-19",
+            "equity": 11208.6927925844
+          },
+          {
+            "date": "2021-03-22",
+            "equity": 11212.9520958456
+          },
+          {
+            "date": "2021-03-23",
+            "equity": 11217.213017642
+          },
+          {
+            "date": "2021-03-24",
+            "equity": 11221.4755585887
+          },
+          {
+            "date": "2021-03-25",
+            "equity": 11225.739719301
+          },
+          {
+            "date": "2021-03-26",
+            "equity": 11230.0055003943
+          },
+          {
+            "date": "2021-03-29",
+            "equity": 11234.2729024845
+          },
+          {
+            "date": "2021-03-30",
+            "equity": 11238.5419261874
+          },
+          {
+            "date": "2021-03-31",
+            "equity": 11242.8125721194
+          },
+          {
+            "date": "2021-04-01",
+            "equity": 11747.2748408968
+          },
+          {
+            "date": "2021-04-05",
+            "equity": 11751.7388053363
+          },
+          {
+            "date": "2021-04-06",
+            "equity": 11756.2044660823
+          },
+          {
+            "date": "2021-04-07",
+            "equity": 11760.6718237795
+          },
+          {
+            "date": "2021-04-08",
+            "equity": 11765.1408790725
+          },
+          {
+            "date": "2021-04-09",
+            "equity": 11769.6116326065
+          },
+          {
+            "date": "2021-04-12",
+            "equity": 11774.0840850269
+          },
+          {
+            "date": "2021-04-13",
+            "equity": 11778.5582369792
+          },
+          {
+            "date": "2021-04-14",
+            "equity": 11783.0340891093
+          },
+          {
+            "date": "2021-04-15",
+            "equity": 11787.5116420632
+          },
+          {
+            "date": "2021-04-16",
+            "equity": 11791.9908964871
+          },
+          {
+            "date": "2021-04-19",
+            "equity": 11796.4718530278
+          },
+          {
+            "date": "2021-04-20",
+            "equity": 11800.954512332
+          },
+          {
+            "date": "2021-04-22",
+            "equity": 11805.4388750466
+          },
+          {
+            "date": "2021-04-23",
+            "equity": 11809.9249418192
+          },
+          {
+            "date": "2021-04-26",
+            "equity": 11814.4127132971
+          },
+          {
+            "date": "2021-04-27",
+            "equity": 11818.9021901281
+          },
+          {
+            "date": "2021-04-28",
+            "equity": 11823.3933729604
+          },
+          {
+            "date": "2021-04-29",
+            "equity": 11827.8862624421
+          },
+          {
+            "date": "2021-04-30",
+            "equity": 11832.3808592218
+          },
+          {
+            "date": "2021-05-03",
+            "equity": 12337.0671639483
+          },
+          {
+            "date": "2021-05-04",
+            "equity": 12341.7552494706
+          },
+          {
+            "date": "2021-05-05",
+            "equity": 12346.4451164654
+          },
+          {
+            "date": "2021-05-06",
+            "equity": 12351.1367656097
+          },
+          {
+            "date": "2021-05-07",
+            "equity": 12355.8301975806
+          },
+          {
+            "date": "2021-05-10",
+            "equity": 12360.5254130557
+          },
+          {
+            "date": "2021-05-11",
+            "equity": 12365.2224127126
+          },
+          {
+            "date": "2021-05-12",
+            "equity": 12369.9211972295
+          },
+          {
+            "date": "2021-05-13",
+            "equity": 12374.6217672844
+          },
+          {
+            "date": "2021-05-14",
+            "equity": 12379.324123556
+          },
+          {
+            "date": "2021-05-17",
+            "equity": 12384.0282667229
+          },
+          {
+            "date": "2021-05-18",
+            "equity": 12388.7341974643
+          },
+          {
+            "date": "2021-05-19",
+            "equity": 12393.4419164593
+          },
+          {
+            "date": "2021-05-20",
+            "equity": 12398.1514243876
+          },
+          {
+            "date": "2021-05-21",
+            "equity": 12402.8627219289
+          },
+          {
+            "date": "2021-05-24",
+            "equity": 12407.5758097632
+          },
+          {
+            "date": "2021-05-25",
+            "equity": 12412.2906885709
+          },
+          {
+            "date": "2021-05-26",
+            "equity": 12417.0073590326
+          },
+          {
+            "date": "2021-05-27",
+            "equity": 12421.725821829
+          },
+          {
+            "date": "2021-05-28",
+            "equity": 12426.4460776413
+          },
+          {
+            "date": "2021-05-31",
+            "equity": 12431.1681271508
+          },
+          {
+            "date": "2021-06-01",
+            "equity": 12936.0819710391
+          },
+          {
+            "date": "2021-06-02",
+            "equity": 12940.9976821881
+          },
+          {
+            "date": "2021-06-04",
+            "equity": 12945.9152613073
+          },
+          {
+            "date": "2021-06-07",
+            "equity": 12950.8347091066
+          },
+          {
+            "date": "2021-06-08",
+            "equity": 12955.7560262961
+          },
+          {
+            "date": "2021-06-09",
+            "equity": 12960.6792135861
+          },
+          {
+            "date": "2021-06-10",
+            "equity": 12965.6042716873
+          },
+          {
+            "date": "2021-06-11",
+            "equity": 12970.5312013105
+          },
+          {
+            "date": "2021-06-14",
+            "equity": 12975.460003167
+          },
+          {
+            "date": "2021-06-15",
+            "equity": 12980.3906779682
+          },
+          {
+            "date": "2021-06-16",
+            "equity": 12985.3232264258
+          },
+          {
+            "date": "2021-06-17",
+            "equity": 12990.2576492519
+          },
+          {
+            "date": "2021-06-18",
+            "equity": 12995.1939471586
+          },
+          {
+            "date": "2021-06-21",
+            "equity": 13000.1321208585
+          },
+          {
+            "date": "2021-06-22",
+            "equity": 13005.0721710644
+          },
+          {
+            "date": "2021-06-23",
+            "equity": 13010.0140984894
+          },
+          {
+            "date": "2021-06-24",
+            "equity": 13014.9579038469
+          },
+          {
+            "date": "2021-06-25",
+            "equity": 13019.9035878503
+          },
+          {
+            "date": "2021-06-28",
+            "equity": 13024.8511512137
+          },
+          {
+            "date": "2021-06-29",
+            "equity": 13029.8005946512
+          },
+          {
+            "date": "2021-06-30",
+            "equity": 13034.7519188771
+          }
+        ],
+        "estimated_exit_taxes": 0.0,
+        "final_value": 13034.7519188771,
+        "final_value_net": 13034.7519188771,
+        "final_value_real": 12688.2907964481,
+        "final_value_real_net": 12688.2907964481,
+        "instrument_id": "SELIC_PROXY",
+        "invested_total": 12500.0,
+        "invested_total_real": 12463.6972723603,
+        "label": "SELIC / caixa",
+        "max_drawdown": 0.0,
+        "net_profit": 534.7519188771,
+        "net_profit_net": 534.7519188771,
+        "net_profit_real": 224.5935240878,
+        "net_profit_real_net": 224.5935240878,
+        "rationale": "Serve como piso de comparacao e proxy simples de renda fixa liquida.",
+        "real_cagr": 0.0411288513,
+        "real_cagr_net": 0.0411288513,
+        "real_time_weighted_return": 0.0195415503,
+        "real_total_return_on_invested": 0.0180198154,
+        "realized_taxes_paid": 0.0,
+        "region_label": "Brasil",
+        "risk_label": "Baixa",
+        "source_kind": "selic_proxy",
+        "strategy_metadata": {},
+        "taxes_paid_total": 0.0,
+        "ticker": null,
+        "time_weighted_return": 0.0471332442,
+        "total_return_on_invested": 0.0427801535
+      }
+    ],
+    "inputs": {
+      "daily_returns": {
+        "CDI_INDEX": 0.00038,
+        "IDKA_IPCA_5A": 0.0005,
+        "IDKA_PRE_3A": 0.00045
+      },
+      "end_date": "2021-06-30",
+      "initial_capital": 10000.0,
+      "monthly_contribution": 500.0,
+      "start_date": "2021-01-04"
+    },
+    "results": [
+      {
+        "annual_volatility": 0.0,
+        "availability_end": "2021-06-30",
+        "availability_start": "2021-01-04",
+        "cagr": 0.1342464509,
+        "cagr_net": 0.1342464509,
+        "category_breakdown": [],
+        "category_id": "fixed_income_b3",
+        "category_label": "Renda fixa / juros na B3",
+        "component_breakdown": [],
+        "description": "Indice ANBIMA de duration constante para IPCA+ longo, perto de 5 anos.",
+        "estimated_exit_taxes": 0.0,
+        "final_value": 13237.2608245363,
+        "final_value_net": 13237.2608245363,
+        "final_value_real": 12885.4170555335,
+        "final_value_real_net": 12885.4170555335,
+        "instrument_id": "IDKA_IPCA_5A",
+        "invested_total": 12500.0,
+        "invested_total_real": 12463.6972723603,
+        "label": "IDkA IPCA 5A",
+        "max_drawdown": 0.0,
+        "net_profit": 737.2608245363,
+        "net_profit_net": 737.2608245363,
+        "net_profit_real": 421.7197831732,
+        "net_profit_real_net": 421.7197831732,
+        "rationale": "Mostra quando alongar a duration real compensa em retorno e marcacao a mercado.",
+        "real_cagr": 0.0757120242,
+        "real_cagr_net": 0.0757120242,
+        "real_time_weighted_return": 0.0374658008,
+        "real_total_return_on_invested": 0.0338358493,
+        "realized_taxes_paid": 0.0,
+        "region_label": "Brasil",
+        "risk_label": "Media a alta",
+        "source_kind": "fixed_income_index",
+        "strategy_metadata": {},
+        "taxes_paid_total": 0.0,
+        "ticker": null,
+        "time_weighted_return": 0.0655425758,
+        "total_return_on_invested": 0.058980866
+      },
+      {
+        "annual_volatility": 0.0,
+        "availability_end": "2021-06-30",
+        "availability_start": "2021-01-04",
+        "cagr": 0.1200513054,
+        "cagr_net": 0.1200513054,
+        "category_breakdown": [],
+        "category_id": "fixed_income_b3",
+        "category_label": "Renda fixa / juros na B3",
+        "component_breakdown": [],
+        "description": "Indice ANBIMA de duration constante para prefixados em torno de 3 anos.",
+        "estimated_exit_taxes": 0.0,
+        "final_value": 13161.5171450496,
+        "final_value_net": 13161.5171450496,
+        "final_value_real": 12811.6866280346,
+        "final_value_real_net": 12811.6866280346,
+        "instrument_id": "IDKA_PRE_3A",
+        "invested_total": 12500.0,
+        "invested_total_real": 12463.6972723603,
+        "label": "IDkA Pre 3A",
+        "max_drawdown": 0.0,
+        "net_profit": 661.5171450496,
+        "net_profit_net": 661.5171450496,
+        "net_profit_real": 347.9893556743,
+        "net_profit_real_net": 347.9893556743,
+        "rationale": "Serve para comparar o miolo da curva prefixada com os extremos.",
+        "real_cagr": 0.0622494397,
+        "real_cagr_net": 0.0622494397,
+        "real_time_weighted_return": 0.0309018733,
+        "real_total_return_on_invested": 0.0279202349,
+        "realized_taxes_paid": 0.0,
+        "region_label": "Brasil",
+        "risk_label": "Media",
+        "source_kind": "fixed_income_index",
+        "strategy_metadata": {},
+        "taxes_paid_total": 0.0,
+        "ticker": null,
+        "time_weighted_return": 0.0588010098,
+        "total_return_on_invested": 0.0529213716
+      },
+      {
+        "annual_volatility": 0.0,
+        "availability_end": "2021-06-30",
+        "availability_start": "2021-01-04",
+        "cagr": 0.1004748959,
+        "cagr_net": 0.1004748959,
+        "category_breakdown": [],
+        "category_id": "fixed_income_b3",
+        "category_label": "Renda fixa / juros na B3",
+        "component_breakdown": [],
+        "description": "Indice diario de CDI usado para reproduzir comparativos de renda fixa sem depender de um produto especifico.",
+        "estimated_exit_taxes": 0.0,
+        "final_value": 13056.2409102704,
+        "final_value_net": 13056.2409102704,
+        "final_value_real": 12709.2086147094,
+        "final_value_real_net": 12709.2086147094,
+        "instrument_id": "CDI_INDEX",
+        "invested_total": 12500.0,
+        "invested_total_real": 12463.6972723603,
+        "label": "CDI (indice historico)",
+        "max_drawdown": 0.0,
+        "net_profit": 556.2409102704,
+        "net_profit_net": 556.2409102704,
+        "net_profit_real": 245.5113423491,
+        "net_profit_real_net": 245.5113423491,
+        "rationale": "Funciona como referencia pos-fixada para medir se assumir duration realmente valeu a pena.",
+        "real_cagr": 0.0436832991,
+        "real_cagr_net": 0.0436832991,
+        "real_time_weighted_return": 0.0217815405,
+        "real_total_return_on_invested": 0.019698115,
+        "realized_taxes_paid": 0.0,
+        "region_label": "Brasil",
+        "risk_label": "Baixa",
+        "source_kind": "fixed_income_index",
+        "strategy_metadata": {},
+        "taxes_paid_total": 0.0,
+        "ticker": null,
+        "time_weighted_return": 0.0494338549,
+        "total_return_on_invested": 0.0444992728
+      }
+    ]
+  },
+  "fii_dividends": {
+    "average_monthly_dividend": 87.81,
+    "current_yield_on_cost_pct": 11.62,
+    "final_shares": 121.0745,
+    "initial_shares": 100.0,
+    "label": "CSHG Logistica",
+    "monthly_schedule": [
+      {
+        "closing_shares": 100.8,
+        "dividend_per_share": 0.8,
+        "gross_dividend": 80.0,
+        "income_tax": 0.0,
+        "month_index": 1,
+        "net_dividend": 80.0,
+        "reinvested_shares": 0.8,
+        "shares_held": 100.0
+      },
+      {
+        "closing_shares": 101.6064,
+        "dividend_per_share": 0.8,
+        "gross_dividend": 80.64,
+        "income_tax": 0.0,
+        "month_index": 2,
+        "net_dividend": 80.64,
+        "reinvested_shares": 0.8064,
+        "shares_held": 100.8
+      },
+      {
+        "closing_shares": 102.4193,
+        "dividend_per_share": 0.8,
+        "gross_dividend": 81.29,
+        "income_tax": 0.0,
+        "month_index": 3,
+        "net_dividend": 81.29,
+        "reinvested_shares": 0.8129,
+        "shares_held": 101.6064
+      },
+      {
+        "closing_shares": 103.2386,
+        "dividend_per_share": 0.8,
+        "gross_dividend": 81.94,
+        "income_tax": 0.0,
+        "month_index": 4,
+        "net_dividend": 81.94,
+        "reinvested_shares": 0.8194,
+        "shares_held": 102.4193
+      },
+      {
+        "closing_shares": 104.0645,
+        "dividend_per_share": 0.8,
+        "gross_dividend": 82.59,
+        "income_tax": 0.0,
+        "month_index": 5,
+        "net_dividend": 82.59,
+        "reinvested_shares": 0.8259,
+        "shares_held": 103.2386
+      },
+      {
+        "closing_shares": 104.897,
+        "dividend_per_share": 0.8,
+        "gross_dividend": 83.25,
+        "income_tax": 0.0,
+        "month_index": 6,
+        "net_dividend": 83.25,
+        "reinvested_shares": 0.8325,
+        "shares_held": 104.0645
+      },
+      {
+        "closing_shares": 105.7362,
+        "dividend_per_share": 0.8,
+        "gross_dividend": 83.92,
+        "income_tax": 0.0,
+        "month_index": 7,
+        "net_dividend": 83.92,
+        "reinvested_shares": 0.8392,
+        "shares_held": 104.897
+      },
+      {
+        "closing_shares": 106.5821,
+        "dividend_per_share": 0.8,
+        "gross_dividend": 84.59,
+        "income_tax": 0.0,
+        "month_index": 8,
+        "net_dividend": 84.59,
+        "reinvested_shares": 0.8459,
+        "shares_held": 105.7362
+      },
+      {
+        "closing_shares": 107.4348,
+        "dividend_per_share": 0.8,
+        "gross_dividend": 85.27,
+        "income_tax": 0.0,
+        "month_index": 9,
+        "net_dividend": 85.27,
+        "reinvested_shares": 0.8527,
+        "shares_held": 106.5821
+      },
+      {
+        "closing_shares": 108.2942,
+        "dividend_per_share": 0.8,
+        "gross_dividend": 85.95,
+        "income_tax": 0.0,
+        "month_index": 10,
+        "net_dividend": 85.95,
+        "reinvested_shares": 0.8595,
+        "shares_held": 107.4348
+      },
+      {
+        "closing_shares": 109.1606,
+        "dividend_per_share": 0.8,
+        "gross_dividend": 86.64,
+        "income_tax": 0.0,
+        "month_index": 11,
+        "net_dividend": 86.64,
+        "reinvested_shares": 0.8664,
+        "shares_held": 108.2942
+      },
+      {
+        "closing_shares": 110.0339,
+        "dividend_per_share": 0.8,
+        "gross_dividend": 87.33,
+        "income_tax": 0.0,
+        "month_index": 12,
+        "net_dividend": 87.33,
+        "reinvested_shares": 0.8733,
+        "shares_held": 109.1606
+      },
+      {
+        "closing_shares": 110.9141,
+        "dividend_per_share": 0.8,
+        "gross_dividend": 88.03,
+        "income_tax": 0.0,
+        "month_index": 13,
+        "net_dividend": 88.03,
+        "reinvested_shares": 0.8803,
+        "shares_held": 110.0339
+      },
+      {
+        "closing_shares": 111.8015,
+        "dividend_per_share": 0.8,
+        "gross_dividend": 88.73,
+        "income_tax": 0.0,
+        "month_index": 14,
+        "net_dividend": 88.73,
+        "reinvested_shares": 0.8873,
+        "shares_held": 110.9141
+      },
+      {
+        "closing_shares": 112.6959,
+        "dividend_per_share": 0.8,
+        "gross_dividend": 89.44,
+        "income_tax": 0.0,
+        "month_index": 15,
+        "net_dividend": 89.44,
+        "reinvested_shares": 0.8944,
+        "shares_held": 111.8015
+      },
+      {
+        "closing_shares": 113.5974,
+        "dividend_per_share": 0.8,
+        "gross_dividend": 90.16,
+        "income_tax": 0.0,
+        "month_index": 16,
+        "net_dividend": 90.16,
+        "reinvested_shares": 0.9016,
+        "shares_held": 112.6959
+      },
+      {
+        "closing_shares": 114.5062,
+        "dividend_per_share": 0.8,
+        "gross_dividend": 90.88,
+        "income_tax": 0.0,
+        "month_index": 17,
+        "net_dividend": 90.88,
+        "reinvested_shares": 0.9088,
+        "shares_held": 113.5974
+      },
+      {
+        "closing_shares": 115.4223,
+        "dividend_per_share": 0.8,
+        "gross_dividend": 91.6,
+        "income_tax": 0.0,
+        "month_index": 18,
+        "net_dividend": 91.6,
+        "reinvested_shares": 0.916,
+        "shares_held": 114.5062
+      },
+      {
+        "closing_shares": 116.3456,
+        "dividend_per_share": 0.8,
+        "gross_dividend": 92.34,
+        "income_tax": 0.0,
+        "month_index": 19,
+        "net_dividend": 92.34,
+        "reinvested_shares": 0.9234,
+        "shares_held": 115.4223
+      },
+      {
+        "closing_shares": 117.2764,
+        "dividend_per_share": 0.8,
+        "gross_dividend": 93.08,
+        "income_tax": 0.0,
+        "month_index": 20,
+        "net_dividend": 93.08,
+        "reinvested_shares": 0.9308,
+        "shares_held": 116.3456
+      },
+      {
+        "closing_shares": 118.2146,
+        "dividend_per_share": 0.8,
+        "gross_dividend": 93.82,
+        "income_tax": 0.0,
+        "month_index": 21,
+        "net_dividend": 93.82,
+        "reinvested_shares": 0.9382,
+        "shares_held": 117.2764
+      },
+      {
+        "closing_shares": 119.1603,
+        "dividend_per_share": 0.8,
+        "gross_dividend": 94.57,
+        "income_tax": 0.0,
+        "month_index": 22,
+        "net_dividend": 94.57,
+        "reinvested_shares": 0.9457,
+        "shares_held": 118.2146
+      },
+      {
+        "closing_shares": 120.1136,
+        "dividend_per_share": 0.8,
+        "gross_dividend": 95.33,
+        "income_tax": 0.0,
+        "month_index": 23,
+        "net_dividend": 95.33,
+        "reinvested_shares": 0.9533,
+        "shares_held": 119.1603
+      },
+      {
+        "closing_shares": 121.0745,
+        "dividend_per_share": 0.8,
+        "gross_dividend": 96.09,
+        "income_tax": 0.0,
+        "month_index": 24,
+        "net_dividend": 96.09,
+        "reinvested_shares": 0.9609,
+        "shares_held": 120.1136
+      }
+    ],
+    "reinvest_dividends": true,
+    "tax_note": "Rendimentos mensais de FIIs sao isentos de Imposto de Renda para pessoa fisica conforme Lei 11.033/2004, desde que negociados em bolsa e com >= 100 cotistas.",
+    "ticker": "HGLG11",
+    "total_net_dividends": 2107.45,
+    "total_tax_saved": 316.12
+  },
+  "gross_up_equivalence_5y": {
+    "assumptions": [
+      "LCI/LCA e debenture incentivada sao tratadas como isentas de IR para pessoa fisica.",
+      "CDB e Tesouro seguem IR regressivo sobre o ganho e IOF para resgates antes de 30 dias.",
+      "Exemplos de Tesouro Selic e fundos DI usam percentuais aproximados do CDI e taxas informadas como premissas didaticas, nao como oferta real.",
+      "A conta usa uma taxa CDI anual de referencia e nao busca ofertas reais de mercado.",
+      "Nao inclui FGC, risco de credito, carencia, liquidez secundaria, spread ou aporte minimo."
+    ],
+    "next_steps": [
+      "Permitir editar CDI esperado, prazo e percentual do CDI.",
+      "Adicionar CDB com liquidez diaria, CDB no vencimento, LCI/LCA com carencia e debentures incentivadas.",
+      "Comparar equivalencia liquida contra Tesouro Selic e fundos DI com taxa de administracao."
+    ],
+    "plain_language_summary": "Esta tabela responde uma pergunta pratica: quanto um CDB tributado precisaria pagar em % do CDI para empatar, depois de IR e IOF, com uma LCI/LCA isenta.",
+    "profile_horizon_days": 1826,
+    "profile_horizon_label": "5 ano(s), conforme o perfil de decisao",
+    "reference_cdi_annual_rate": 0.105,
+    "rows": [
+      {
+        "equivalent_cdb_annual_rate": 0.1090308457,
+        "equivalent_cdb_pct_cdi": 1.0383890063,
+        "holding_days": 180,
+        "holding_years": 0.4928131417,
+        "interpretation": "Uma LCI/LCA a 80% do CDI por 180 dias equivale aproximadamente a um CDB a 104% do CDI.",
+        "iof_rate": 0.0,
+        "ir_rate": 0.225,
+        "net_gain_retention": 0.775,
+        "tax_exempt_annual_rate": 0.084,
+        "tax_exempt_pct_cdi": 0.8,
+        "tax_exempt_product": "LCI/LCA"
+      },
+      {
+        "equivalent_cdb_annual_rate": 0.1158862458,
+        "equivalent_cdb_pct_cdi": 1.1036785311,
+        "holding_days": 180,
+        "holding_years": 0.4928131417,
+        "interpretation": "Uma LCI/LCA a 85% do CDI por 180 dias equivale aproximadamente a um CDB a 110% do CDI.",
+        "iof_rate": 0.0,
+        "ir_rate": 0.225,
+        "net_gain_retention": 0.775,
+        "tax_exempt_annual_rate": 0.08925,
+        "tax_exempt_pct_cdi": 0.85,
+        "tax_exempt_product": "LCI/LCA"
+      },
+      {
+        "equivalent_cdb_annual_rate": 0.1227462569,
+        "equivalent_cdb_pct_cdi": 1.1690119701,
+        "holding_days": 180,
+        "holding_years": 0.4928131417,
+        "interpretation": "Uma LCI/LCA a 90% do CDI por 180 dias equivale aproximadamente a um CDB a 117% do CDI.",
+        "iof_rate": 0.0,
+        "ir_rate": 0.225,
+        "net_gain_retention": 0.775,
+        "tax_exempt_annual_rate": 0.0945,
+        "tax_exempt_pct_cdi": 0.9,
+        "tax_exempt_product": "LCI/LCA"
+      },
+      {
+        "equivalent_cdb_annual_rate": 0.1296108461,
+        "equivalent_cdb_pct_cdi": 1.2343890101,
+        "holding_days": 180,
+        "holding_years": 0.4928131417,
+        "interpretation": "Uma LCI/LCA a 95% do CDI por 180 dias equivale aproximadamente a um CDB a 123% do CDI.",
+        "iof_rate": 0.0,
+        "ir_rate": 0.225,
+        "net_gain_retention": 0.775,
+        "tax_exempt_annual_rate": 0.09975,
+        "tax_exempt_pct_cdi": 0.95,
+        "tax_exempt_product": "LCI/LCA"
+      },
+      {
+        "equivalent_cdb_annual_rate": 0.1364799809,
+        "equivalent_cdb_pct_cdi": 1.2998093416,
+        "holding_days": 180,
+        "holding_years": 0.4928131417,
+        "interpretation": "Uma LCI/LCA a 100% do CDI por 180 dias equivale aproximadamente a um CDB a 130% do CDI.",
+        "iof_rate": 0.0,
+        "ir_rate": 0.225,
+        "net_gain_retention": 0.775,
+        "tax_exempt_annual_rate": 0.105,
+        "tax_exempt_pct_cdi": 1.0,
+        "tax_exempt_product": "LCI/LCA"
+      },
+      {
+        "equivalent_cdb_annual_rate": 0.1090308457,
+        "equivalent_cdb_pct_cdi": 1.0383890063,
+        "holding_days": 180,
+        "holding_years": 0.4928131417,
+        "interpretation": "Uma Debenture incentivada a 80% do CDI por 180 dias equivale aproximadamente a um CDB a 104% do CDI.",
+        "iof_rate": 0.0,
+        "ir_rate": 0.225,
+        "net_gain_retention": 0.775,
+        "tax_exempt_annual_rate": 0.084,
+        "tax_exempt_pct_cdi": 0.8,
+        "tax_exempt_product": "Debenture incentivada"
+      },
+      {
+        "equivalent_cdb_annual_rate": 0.1158862458,
+        "equivalent_cdb_pct_cdi": 1.1036785311,
+        "holding_days": 180,
+        "holding_years": 0.4928131417,
+        "interpretation": "Uma Debenture incentivada a 85% do CDI por 180 dias equivale aproximadamente a um CDB a 110% do CDI.",
+        "iof_rate": 0.0,
+        "ir_rate": 0.225,
+        "net_gain_retention": 0.775,
+        "tax_exempt_annual_rate": 0.08925,
+        "tax_exempt_pct_cdi": 0.85,
+        "tax_exempt_product": "Debenture incentivada"
+      },
+      {
+        "equivalent_cdb_annual_rate": 0.1227462569,
+        "equivalent_cdb_pct_cdi": 1.1690119701,
+        "holding_days": 180,
+        "holding_years": 0.4928131417,
+        "interpretation": "Uma Debenture incentivada a 90% do CDI por 180 dias equivale aproximadamente a um CDB a 117% do CDI.",
+        "iof_rate": 0.0,
+        "ir_rate": 0.225,
+        "net_gain_retention": 0.775,
+        "tax_exempt_annual_rate": 0.0945,
+        "tax_exempt_pct_cdi": 0.9,
+        "tax_exempt_product": "Debenture incentivada"
+      },
+      {
+        "equivalent_cdb_annual_rate": 0.1296108461,
+        "equivalent_cdb_pct_cdi": 1.2343890101,
+        "holding_days": 180,
+        "holding_years": 0.4928131417,
+        "interpretation": "Uma Debenture incentivada a 95% do CDI por 180 dias equivale aproximadamente a um CDB a 123% do CDI.",
+        "iof_rate": 0.0,
+        "ir_rate": 0.225,
+        "net_gain_retention": 0.775,
+        "tax_exempt_annual_rate": 0.09975,
+        "tax_exempt_pct_cdi": 0.95,
+        "tax_exempt_product": "Debenture incentivada"
+      },
+      {
+        "equivalent_cdb_annual_rate": 0.1364799809,
+        "equivalent_cdb_pct_cdi": 1.2998093416,
+        "holding_days": 180,
+        "holding_years": 0.4928131417,
+        "interpretation": "Uma Debenture incentivada a 100% do CDI por 180 dias equivale aproximadamente a um CDB a 130% do CDI.",
+        "iof_rate": 0.0,
+        "ir_rate": 0.225,
+        "net_gain_retention": 0.775,
+        "tax_exempt_annual_rate": 0.105,
+        "tax_exempt_pct_cdi": 1.0,
+        "tax_exempt_product": "Debenture incentivada"
+      },
+      {
+        "equivalent_cdb_annual_rate": 0.1050149232,
+        "equivalent_cdb_pct_cdi": 1.0001421253,
+        "holding_days": 360,
+        "holding_years": 0.9856262834,
+        "interpretation": "Uma LCI/LCA a 80% do CDI por 360 dias equivale aproximadamente a um CDB a 100% do CDI.",
+        "iof_rate": 0.0,
+        "ir_rate": 0.2,
+        "net_gain_retention": 0.8,
+        "tax_exempt_annual_rate": 0.084,
+        "tax_exempt_pct_cdi": 0.8,
+        "tax_exempt_product": "LCI/LCA"
+      },
+      {
+        "equivalent_cdb_annual_rate": 0.1115792862,
+        "equivalent_cdb_pct_cdi": 1.0626598682,
+        "holding_days": 360,
+        "holding_years": 0.9856262834,
+        "interpretation": "Uma LCI/LCA a 85% do CDI por 360 dias equivale aproximadamente a um CDB a 106% do CDI.",
+        "iof_rate": 0.0,
+        "ir_rate": 0.2,
+        "net_gain_retention": 0.8,
+        "tax_exempt_annual_rate": 0.08925,
+        "tax_exempt_pct_cdi": 0.85,
+        "tax_exempt_product": "LCI/LCA"
+      },
+      {
+        "equivalent_cdb_annual_rate": 0.1181437516,
+        "equivalent_cdb_pct_cdi": 1.1251785868,
+        "holding_days": 360,
+        "holding_years": 0.9856262834,
+        "interpretation": "Uma LCI/LCA a 90% do CDI por 360 dias equivale aproximadamente a um CDB a 113% do CDI.",
+        "iof_rate": 0.0,
+        "ir_rate": 0.2,
+        "net_gain_retention": 0.8,
+        "tax_exempt_annual_rate": 0.0945,
+        "tax_exempt_pct_cdi": 0.9,
+        "tax_exempt_product": "LCI/LCA"
+      },
+      {
+        "equivalent_cdb_annual_rate": 0.1247083184,
+        "equivalent_cdb_pct_cdi": 1.1876982707,
+        "holding_days": 360,
+        "holding_years": 0.9856262834,
+        "interpretation": "Uma LCI/LCA a 95% do CDI por 360 dias equivale aproximadamente a um CDB a 119% do CDI.",
+        "iof_rate": 0.0,
+        "ir_rate": 0.2,
+        "net_gain_retention": 0.8,
+        "tax_exempt_annual_rate": 0.09975,
+        "tax_exempt_pct_cdi": 0.95,
+        "tax_exempt_product": "LCI/LCA"
+      },
+      {
+        "equivalent_cdb_annual_rate": 0.1312729855,
+        "equivalent_cdb_pct_cdi": 1.2502189097,
+        "holding_days": 360,
+        "holding_years": 0.9856262834,
+        "interpretation": "Uma LCI/LCA a 100% do CDI por 360 dias equivale aproximadamente a um CDB a 125% do CDI.",
+        "iof_rate": 0.0,
+        "ir_rate": 0.2,
+        "net_gain_retention": 0.8,
+        "tax_exempt_annual_rate": 0.105,
+        "tax_exempt_pct_cdi": 1.0,
+        "tax_exempt_product": "LCI/LCA"
+      },
+      {
+        "equivalent_cdb_annual_rate": 0.1050149232,
+        "equivalent_cdb_pct_cdi": 1.0001421253,
+        "holding_days": 360,
+        "holding_years": 0.9856262834,
+        "interpretation": "Uma Debenture incentivada a 80% do CDI por 360 dias equivale aproximadamente a um CDB a 100% do CDI.",
+        "iof_rate": 0.0,
+        "ir_rate": 0.2,
+        "net_gain_retention": 0.8,
+        "tax_exempt_annual_rate": 0.084,
+        "tax_exempt_pct_cdi": 0.8,
+        "tax_exempt_product": "Debenture incentivada"
+      },
+      {
+        "equivalent_cdb_annual_rate": 0.1115792862,
+        "equivalent_cdb_pct_cdi": 1.0626598682,
+        "holding_days": 360,
+        "holding_years": 0.9856262834,
+        "interpretation": "Uma Debenture incentivada a 85% do CDI por 360 dias equivale aproximadamente a um CDB a 106% do CDI.",
+        "iof_rate": 0.0,
+        "ir_rate": 0.2,
+        "net_gain_retention": 0.8,
+        "tax_exempt_annual_rate": 0.08925,
+        "tax_exempt_pct_cdi": 0.85,
+        "tax_exempt_product": "Debenture incentivada"
+      },
+      {
+        "equivalent_cdb_annual_rate": 0.1181437516,
+        "equivalent_cdb_pct_cdi": 1.1251785868,
+        "holding_days": 360,
+        "holding_years": 0.9856262834,
+        "interpretation": "Uma Debenture incentivada a 90% do CDI por 360 dias equivale aproximadamente a um CDB a 113% do CDI.",
+        "iof_rate": 0.0,
+        "ir_rate": 0.2,
+        "net_gain_retention": 0.8,
+        "tax_exempt_annual_rate": 0.0945,
+        "tax_exempt_pct_cdi": 0.9,
+        "tax_exempt_product": "Debenture incentivada"
+      },
+      {
+        "equivalent_cdb_annual_rate": 0.1247083184,
+        "equivalent_cdb_pct_cdi": 1.1876982707,
+        "holding_days": 360,
+        "holding_years": 0.9856262834,
+        "interpretation": "Uma Debenture incentivada a 95% do CDI por 360 dias equivale aproximadamente a um CDB a 119% do CDI.",
+        "iof_rate": 0.0,
+        "ir_rate": 0.2,
+        "net_gain_retention": 0.8,
+        "tax_exempt_annual_rate": 0.09975,
+        "tax_exempt_pct_cdi": 0.95,
+        "tax_exempt_product": "Debenture incentivada"
+      },
+      {
+        "equivalent_cdb_annual_rate": 0.1312729855,
+        "equivalent_cdb_pct_cdi": 1.2502189097,
+        "holding_days": 360,
+        "holding_years": 0.9856262834,
+        "interpretation": "Uma Debenture incentivada a 100% do CDI por 360 dias equivale aproximadamente a um CDB a 125% do CDI.",
+        "iof_rate": 0.0,
+        "ir_rate": 0.2,
+        "net_gain_retention": 0.8,
+        "tax_exempt_annual_rate": 0.105,
+        "tax_exempt_pct_cdi": 1.0,
+        "tax_exempt_product": "Debenture incentivada"
+      },
+      {
+        "equivalent_cdb_annual_rate": 0.1010174311,
+        "equivalent_cdb_pct_cdi": 0.962070772,
+        "holding_days": 720,
+        "holding_years": 1.9712525667,
+        "interpretation": "Uma LCI/LCA a 80% do CDI por 720 dias equivale aproximadamente a um CDB a 96% do CDI.",
+        "iof_rate": 0.0,
+        "ir_rate": 0.175,
+        "net_gain_retention": 0.825,
+        "tax_exempt_annual_rate": 0.084,
+        "tax_exempt_pct_cdi": 0.8,
+        "tax_exempt_product": "LCI/LCA"
+      },
+      {
+        "equivalent_cdb_annual_rate": 0.1072829443,
+        "equivalent_cdb_pct_cdi": 1.0217423266,
+        "holding_days": 720,
+        "holding_years": 1.9712525667,
+        "interpretation": "Uma LCI/LCA a 85% do CDI por 720 dias equivale aproximadamente a um CDB a 102% do CDI.",
+        "iof_rate": 0.0,
+        "ir_rate": 0.175,
+        "net_gain_retention": 0.825,
+        "tax_exempt_annual_rate": 0.08925,
+        "tax_exempt_pct_cdi": 0.85,
+        "tax_exempt_product": "LCI/LCA"
+      },
+      {
+        "equivalent_cdb_annual_rate": 0.1135433701,
+        "equivalent_cdb_pct_cdi": 1.0813654298,
+        "holding_days": 720,
+        "holding_years": 1.9712525667,
+        "interpretation": "Uma LCI/LCA a 90% do CDI por 720 dias equivale aproximadamente a um CDB a 108% do CDI.",
+        "iof_rate": 0.0,
+        "ir_rate": 0.175,
+        "net_gain_retention": 0.825,
+        "tax_exempt_annual_rate": 0.0945,
+        "tax_exempt_pct_cdi": 0.9,
+        "tax_exempt_product": "LCI/LCA"
+      },
+      {
+        "equivalent_cdb_annual_rate": 0.1197987929,
+        "equivalent_cdb_pct_cdi": 1.1409408851,
+        "holding_days": 720,
+        "holding_years": 1.9712525667,
+        "interpretation": "Uma LCI/LCA a 95% do CDI por 720 dias equivale aproximadamente a um CDB a 114% do CDI.",
+        "iof_rate": 0.0,
+        "ir_rate": 0.175,
+        "net_gain_retention": 0.825,
+        "tax_exempt_annual_rate": 0.09975,
+        "tax_exempt_pct_cdi": 0.95,
+        "tax_exempt_product": "LCI/LCA"
+      },
+      {
+        "equivalent_cdb_annual_rate": 0.1260492952,
+        "equivalent_cdb_pct_cdi": 1.2004694782,
+        "holding_days": 720,
+        "holding_years": 1.9712525667,
+        "interpretation": "Uma LCI/LCA a 100% do CDI por 720 dias equivale aproximadamente a um CDB a 120% do CDI.",
+        "iof_rate": 0.0,
+        "ir_rate": 0.175,
+        "net_gain_retention": 0.825,
+        "tax_exempt_annual_rate": 0.105,
+        "tax_exempt_pct_cdi": 1.0,
+        "tax_exempt_product": "LCI/LCA"
+      },
+      {
+        "equivalent_cdb_annual_rate": 0.1010174311,
+        "equivalent_cdb_pct_cdi": 0.962070772,
+        "holding_days": 720,
+        "holding_years": 1.9712525667,
+        "interpretation": "Uma Debenture incentivada a 80% do CDI por 720 dias equivale aproximadamente a um CDB a 96% do CDI.",
+        "iof_rate": 0.0,
+        "ir_rate": 0.175,
+        "net_gain_retention": 0.825,
+        "tax_exempt_annual_rate": 0.084,
+        "tax_exempt_pct_cdi": 0.8,
+        "tax_exempt_product": "Debenture incentivada"
+      },
+      {
+        "equivalent_cdb_annual_rate": 0.1072829443,
+        "equivalent_cdb_pct_cdi": 1.0217423266,
+        "holding_days": 720,
+        "holding_years": 1.9712525667,
+        "interpretation": "Uma Debenture incentivada a 85% do CDI por 720 dias equivale aproximadamente a um CDB a 102% do CDI.",
+        "iof_rate": 0.0,
+        "ir_rate": 0.175,
+        "net_gain_retention": 0.825,
+        "tax_exempt_annual_rate": 0.08925,
+        "tax_exempt_pct_cdi": 0.85,
+        "tax_exempt_product": "Debenture incentivada"
+      },
+      {
+        "equivalent_cdb_annual_rate": 0.1135433701,
+        "equivalent_cdb_pct_cdi": 1.0813654298,
+        "holding_days": 720,
+        "holding_years": 1.9712525667,
+        "interpretation": "Uma Debenture incentivada a 90% do CDI por 720 dias equivale aproximadamente a um CDB a 108% do CDI.",
+        "iof_rate": 0.0,
+        "ir_rate": 0.175,
+        "net_gain_retention": 0.825,
+        "tax_exempt_annual_rate": 0.0945,
+        "tax_exempt_pct_cdi": 0.9,
+        "tax_exempt_product": "Debenture incentivada"
+      },
+      {
+        "equivalent_cdb_annual_rate": 0.1197987929,
+        "equivalent_cdb_pct_cdi": 1.1409408851,
+        "holding_days": 720,
+        "holding_years": 1.9712525667,
+        "interpretation": "Uma Debenture incentivada a 95% do CDI por 720 dias equivale aproximadamente a um CDB a 114% do CDI.",
+        "iof_rate": 0.0,
+        "ir_rate": 0.175,
+        "net_gain_retention": 0.825,
+        "tax_exempt_annual_rate": 0.09975,
+        "tax_exempt_pct_cdi": 0.95,
+        "tax_exempt_product": "Debenture incentivada"
+      },
+      {
+        "equivalent_cdb_annual_rate": 0.1260492952,
+        "equivalent_cdb_pct_cdi": 1.2004694782,
+        "holding_days": 720,
+        "holding_years": 1.9712525667,
+        "interpretation": "Uma Debenture incentivada a 100% do CDI por 720 dias equivale aproximadamente a um CDB a 120% do CDI.",
+        "iof_rate": 0.0,
+        "ir_rate": 0.175,
+        "net_gain_retention": 0.825,
+        "tax_exempt_annual_rate": 0.105,
+        "tax_exempt_pct_cdi": 1.0,
+        "tax_exempt_product": "Debenture incentivada"
+      },
+      {
+        "equivalent_cdb_annual_rate": 0.0964103323,
+        "equivalent_cdb_pct_cdi": 0.9181936413,
+        "holding_days": 1826,
+        "holding_years": 4.9993155373,
+        "interpretation": "Uma LCI/LCA a 80% do CDI por 1826 dias equivale aproximadamente a um CDB a 92% do CDI.",
+        "iof_rate": 0.0,
+        "ir_rate": 0.15,
+        "net_gain_retention": 0.85,
+        "tax_exempt_annual_rate": 0.084,
+        "tax_exempt_pct_cdi": 0.8,
+        "tax_exempt_product": "LCI/LCA"
+      },
+      {
+        "equivalent_cdb_annual_rate": 0.1023056188,
+        "equivalent_cdb_pct_cdi": 0.9743392264,
+        "holding_days": 1826,
+        "holding_years": 4.9993155373,
+        "interpretation": "Uma LCI/LCA a 85% do CDI por 1826 dias equivale aproximadamente a um CDB a 97% do CDI.",
+        "iof_rate": 0.0,
+        "ir_rate": 0.15,
+        "net_gain_retention": 0.85,
+        "tax_exempt_annual_rate": 0.08925,
+        "tax_exempt_pct_cdi": 0.85,
+        "tax_exempt_product": "LCI/LCA"
+      },
+      {
+        "equivalent_cdb_annual_rate": 0.1081885938,
+        "equivalent_cdb_pct_cdi": 1.0303675603,
+        "holding_days": 1826,
+        "holding_years": 4.9993155373,
+        "interpretation": "Uma LCI/LCA a 90% do CDI por 1826 dias equivale aproximadamente a um CDB a 103% do CDI.",
+        "iof_rate": 0.0,
+        "ir_rate": 0.15,
+        "net_gain_retention": 0.85,
+        "tax_exempt_annual_rate": 0.0945,
+        "tax_exempt_pct_cdi": 0.9,
+        "tax_exempt_product": "LCI/LCA"
+      },
+      {
+        "equivalent_cdb_annual_rate": 0.1140596629,
+        "equivalent_cdb_pct_cdi": 1.0862825037,
+        "holding_days": 1826,
+        "holding_years": 4.9993155373,
+        "interpretation": "Uma LCI/LCA a 95% do CDI por 1826 dias equivale aproximadamente a um CDB a 109% do CDI.",
+        "iof_rate": 0.0,
+        "ir_rate": 0.15,
+        "net_gain_retention": 0.85,
+        "tax_exempt_annual_rate": 0.09975,
+        "tax_exempt_pct_cdi": 0.95,
+        "tax_exempt_product": "LCI/LCA"
+      },
+      {
+        "equivalent_cdb_annual_rate": 0.1199192147,
+        "equivalent_cdb_pct_cdi": 1.1420877589,
+        "holding_days": 1826,
+        "holding_years": 4.9993155373,
+        "interpretation": "Uma LCI/LCA a 100% do CDI por 1826 dias equivale aproximadamente a um CDB a 114% do CDI.",
+        "iof_rate": 0.0,
+        "ir_rate": 0.15,
+        "net_gain_retention": 0.85,
+        "tax_exempt_annual_rate": 0.105,
+        "tax_exempt_pct_cdi": 1.0,
+        "tax_exempt_product": "LCI/LCA"
+      },
+      {
+        "equivalent_cdb_annual_rate": 0.0964103323,
+        "equivalent_cdb_pct_cdi": 0.9181936413,
+        "holding_days": 1826,
+        "holding_years": 4.9993155373,
+        "interpretation": "Uma Debenture incentivada a 80% do CDI por 1826 dias equivale aproximadamente a um CDB a 92% do CDI.",
+        "iof_rate": 0.0,
+        "ir_rate": 0.15,
+        "net_gain_retention": 0.85,
+        "tax_exempt_annual_rate": 0.084,
+        "tax_exempt_pct_cdi": 0.8,
+        "tax_exempt_product": "Debenture incentivada"
+      },
+      {
+        "equivalent_cdb_annual_rate": 0.1023056188,
+        "equivalent_cdb_pct_cdi": 0.9743392264,
+        "holding_days": 1826,
+        "holding_years": 4.9993155373,
+        "interpretation": "Uma Debenture incentivada a 85% do CDI por 1826 dias equivale aproximadamente a um CDB a 97% do CDI.",
+        "iof_rate": 0.0,
+        "ir_rate": 0.15,
+        "net_gain_retention": 0.85,
+        "tax_exempt_annual_rate": 0.08925,
+        "tax_exempt_pct_cdi": 0.85,
+        "tax_exempt_product": "Debenture incentivada"
+      },
+      {
+        "equivalent_cdb_annual_rate": 0.1081885938,
+        "equivalent_cdb_pct_cdi": 1.0303675603,
+        "holding_days": 1826,
+        "holding_years": 4.9993155373,
+        "interpretation": "Uma Debenture incentivada a 90% do CDI por 1826 dias equivale aproximadamente a um CDB a 103% do CDI.",
+        "iof_rate": 0.0,
+        "ir_rate": 0.15,
+        "net_gain_retention": 0.85,
+        "tax_exempt_annual_rate": 0.0945,
+        "tax_exempt_pct_cdi": 0.9,
+        "tax_exempt_product": "Debenture incentivada"
+      },
+      {
+        "equivalent_cdb_annual_rate": 0.1140596629,
+        "equivalent_cdb_pct_cdi": 1.0862825037,
+        "holding_days": 1826,
+        "holding_years": 4.9993155373,
+        "interpretation": "Uma Debenture incentivada a 95% do CDI por 1826 dias equivale aproximadamente a um CDB a 109% do CDI.",
+        "iof_rate": 0.0,
+        "ir_rate": 0.15,
+        "net_gain_retention": 0.85,
+        "tax_exempt_annual_rate": 0.09975,
+        "tax_exempt_pct_cdi": 0.95,
+        "tax_exempt_product": "Debenture incentivada"
+      },
+      {
+        "equivalent_cdb_annual_rate": 0.1199192147,
+        "equivalent_cdb_pct_cdi": 1.1420877589,
+        "holding_days": 1826,
+        "holding_years": 4.9993155373,
+        "interpretation": "Uma Debenture incentivada a 100% do CDI por 1826 dias equivale aproximadamente a um CDB a 114% do CDI.",
+        "iof_rate": 0.0,
+        "ir_rate": 0.15,
+        "net_gain_retention": 0.85,
+        "tax_exempt_annual_rate": 0.105,
+        "tax_exempt_pct_cdi": 1.0,
+        "tax_exempt_product": "Debenture incentivada"
+      }
+    ],
+    "taxable_product_examples": [
+      {
+        "annual_fee_rate": 0.0,
+        "credit_note": "Risco de credito do emissor, normalmente com FGC ate limites aplicaveis.",
+        "gross_annual_rate": 0.105,
+        "gross_pct_cdi": 1.0,
+        "holding_days": 1826,
+        "interpretation": "CDB liquidez diaria 100% CDI entrega aproximadamente 87% do CDI liquido em 1826 dias, antes de spreads, come-cotas ou detalhes da oferta.",
+        "iof_rate": 0.0,
+        "ir_rate": 0.15,
+        "label": "CDB liquidez diaria 100% CDI",
+        "liquidity": "D+0/D+1, conforme emissor",
+        "net_annual_rate": 0.0916531396,
+        "net_pct_cdi": 0.8728870437,
+        "product_id": "cdb_liquidez_diaria_100_cdi"
+      },
+      {
+        "annual_fee_rate": 0.0,
+        "credit_note": "Risco soberano e marcacao a mercado geralmente baixa, mas nao nula.",
+        "gross_annual_rate": 0.1029,
+        "gross_pct_cdi": 0.98,
+        "holding_days": 1826,
+        "interpretation": "Tesouro Selic como referencia de varejo entrega aproximadamente 86% do CDI liquido em 1826 dias, antes de spreads, come-cotas ou detalhes da oferta.",
+        "iof_rate": 0.0,
+        "ir_rate": 0.15,
+        "label": "Tesouro Selic como referencia de varejo",
+        "liquidity": "Liquidez diaria via Tesouro Direto, sujeita a calendario e spread/preco.",
+        "net_annual_rate": 0.0897799368,
+        "net_pct_cdi": 0.8550470168,
+        "product_id": "tesouro_selic_proxy"
+      },
+      {
+        "annual_fee_rate": 0.0025,
+        "credit_note": "Risco de carteira, taxa de administracao e possivel come-cotas nao modelado.",
+        "gross_annual_rate": 0.1025,
+        "gross_pct_cdi": 1.0,
+        "holding_days": 1826,
+        "interpretation": "Fundo DI 100% CDI com taxa 0,25% a.a. entrega aproximadamente 85% do CDI liquido em 1826 dias, antes de spreads, come-cotas ou detalhes da oferta.",
+        "iof_rate": 0.0,
+        "ir_rate": 0.15,
+        "label": "Fundo DI 100% CDI com taxa 0,25% a.a.",
+        "liquidity": "Liquidez depende do fundo; pode haver D+0, D+1 ou mais.",
+        "net_annual_rate": 0.0894232936,
+        "net_pct_cdi": 0.8516504152,
+        "product_id": "fundo_di_025_fee"
+      },
+      {
+        "annual_fee_rate": 0.01,
+        "credit_note": "Risco de carteira, taxa de administracao e possivel come-cotas nao modelado.",
+        "gross_annual_rate": 0.095,
+        "gross_pct_cdi": 1.0,
+        "holding_days": 1826,
+        "interpretation": "Fundo DI 100% CDI com taxa 1,00% a.a. entrega aproximadamente 79% do CDI liquido em 1826 dias, antes de spreads, come-cotas ou detalhes da oferta.",
+        "iof_rate": 0.0,
+        "ir_rate": 0.15,
+        "label": "Fundo DI 100% CDI com taxa 1,00% a.a.",
+        "liquidity": "Liquidez depende do fundo; taxa alta pode consumir parte relevante do CDI.",
+        "net_annual_rate": 0.0827457037,
+        "net_pct_cdi": 0.788054321,
+        "product_id": "fundo_di_100_fee"
+      }
+    ],
+    "title": "Equivalencia liquida em renda fixa de varejo",
+    "uses_fixed_income_backtest": false
+  },
+  "schema_version": "iwb.golden.fixed-income.v1",
+  "tax_schedule_samples": [
+    {
+      "exit_tax_on_10k_to_12k": 1938.0,
+      "holding_days": 1,
+      "iof_rate": 0.96,
+      "ir_rate": 0.225
+    },
+    {
+      "exit_tax_on_10k_to_12k": 1473.0,
+      "holding_days": 10,
+      "iof_rate": 0.66,
+      "ir_rate": 0.225
+    },
+    {
+      "exit_tax_on_10k_to_12k": 1225.0,
+      "holding_days": 15,
+      "iof_rate": 0.5,
+      "ir_rate": 0.225
+    },
+    {
+      "exit_tax_on_10k_to_12k": 496.5,
+      "holding_days": 29,
+      "iof_rate": 0.03,
+      "ir_rate": 0.225
+    },
+    {
+      "exit_tax_on_10k_to_12k": 450.0,
+      "holding_days": 30,
+      "iof_rate": 0.0,
+      "ir_rate": 0.225
+    },
+    {
+      "exit_tax_on_10k_to_12k": 450.0,
+      "holding_days": 180,
+      "iof_rate": 0.0,
+      "ir_rate": 0.225
+    },
+    {
+      "exit_tax_on_10k_to_12k": 400.0,
+      "holding_days": 181,
+      "iof_rate": 0.0,
+      "ir_rate": 0.2
+    },
+    {
+      "exit_tax_on_10k_to_12k": 400.0,
+      "holding_days": 360,
+      "iof_rate": 0.0,
+      "ir_rate": 0.2
+    },
+    {
+      "exit_tax_on_10k_to_12k": 350.0,
+      "holding_days": 361,
+      "iof_rate": 0.0,
+      "ir_rate": 0.175
+    },
+    {
+      "exit_tax_on_10k_to_12k": 350.0,
+      "holding_days": 720,
+      "iof_rate": 0.0,
+      "ir_rate": 0.175
+    },
+    {
+      "exit_tax_on_10k_to_12k": 300.0,
+      "holding_days": 721,
+      "iof_rate": 0.0,
+      "ir_rate": 0.15
+    },
+    {
+      "exit_tax_on_10k_to_12k": 300.0,
+      "holding_days": 1000,
+      "iof_rate": 0.0,
+      "ir_rate": 0.15
+    }
+  ],
+  "tesouro_coupons": {
+    "no_reinvest": {
+      "bond_type": "NTN-B_JUROS",
+      "effective_tax_rate_pct": 16.62,
+      "principal_final_vna": 12461.82,
+      "principal_initial": 10000.0,
+      "schedule": [
+        {
+          "gross_coupon": 302.21,
+          "holding_days": 180,
+          "net_coupon": 234.21,
+          "semester_index": 1,
+          "tax_rate_pct": 22.5,
+          "tax_withheld": 68.0,
+          "updated_principal_vna": 10222.52
+        },
+        {
+          "gross_coupon": 308.93,
+          "holding_days": 360,
+          "net_coupon": 247.15,
+          "semester_index": 2,
+          "tax_rate_pct": 20.0,
+          "tax_withheld": 61.79,
+          "updated_principal_vna": 10450.0
+        },
+        {
+          "gross_coupon": 315.81,
+          "holding_days": 540,
+          "net_coupon": 260.54,
+          "semester_index": 3,
+          "tax_rate_pct": 17.5,
+          "tax_withheld": 55.27,
+          "updated_principal_vna": 10682.54
+        },
+        {
+          "gross_coupon": 322.84,
+          "holding_days": 720,
+          "net_coupon": 266.34,
+          "semester_index": 4,
+          "tax_rate_pct": 17.5,
+          "tax_withheld": 56.5,
+          "updated_principal_vna": 10920.25
+        },
+        {
+          "gross_coupon": 330.02,
+          "holding_days": 900,
+          "net_coupon": 280.52,
+          "semester_index": 5,
+          "tax_rate_pct": 15.0,
+          "tax_withheld": 49.5,
+          "updated_principal_vna": 11163.25
+        },
+        {
+          "gross_coupon": 337.36,
+          "holding_days": 1080,
+          "net_coupon": 286.76,
+          "semester_index": 6,
+          "tax_rate_pct": 15.0,
+          "tax_withheld": 50.6,
+          "updated_principal_vna": 11411.66
+        },
+        {
+          "gross_coupon": 344.87,
+          "holding_days": 1260,
+          "net_coupon": 293.14,
+          "semester_index": 7,
+          "tax_rate_pct": 15.0,
+          "tax_withheld": 51.73,
+          "updated_principal_vna": 11665.6
+        },
+        {
+          "gross_coupon": 352.54,
+          "holding_days": 1440,
+          "net_coupon": 299.66,
+          "semester_index": 8,
+          "tax_rate_pct": 15.0,
+          "tax_withheld": 52.88,
+          "updated_principal_vna": 11925.19
+        },
+        {
+          "gross_coupon": 360.39,
+          "holding_days": 1620,
+          "net_coupon": 306.33,
+          "semester_index": 9,
+          "tax_rate_pct": 15.0,
+          "tax_withheld": 54.06,
+          "updated_principal_vna": 12190.55
+        },
+        {
+          "gross_coupon": 368.41,
+          "holding_days": 1800,
+          "net_coupon": 313.15,
+          "semester_index": 10,
+          "tax_rate_pct": 15.0,
+          "tax_withheld": 55.26,
+          "updated_principal_vna": 12461.82
+        }
+      ],
+      "tax_note": "Cupons semestrais de NTN-B e NTN-F sofrem retencao de IR na fonte conforme tabela regressiva (22.5% a 15%), reduzindo a eficiencia de reinvestimento.",
+      "total_gross_coupons": 3343.38,
+      "total_net_coupons": 2787.8,
+      "total_semesters": 10,
+      "total_tax_withheld": 555.59
+    },
+    "reinvest": {
+      "bond_type": "NTN-B_JUROS",
+      "effective_tax_rate_pct": 16.62,
+      "principal_final_vna": 12461.82,
+      "principal_initial": 10000.0,
+      "schedule": [
+        {
+          "gross_coupon": 302.21,
+          "holding_days": 180,
+          "net_coupon": 234.21,
+          "semester_index": 1,
+          "tax_rate_pct": 22.5,
+          "tax_withheld": 68.0,
+          "updated_principal_vna": 10222.52
+        },
+        {
+          "gross_coupon": 308.93,
+          "holding_days": 360,
+          "net_coupon": 247.15,
+          "semester_index": 2,
+          "tax_rate_pct": 20.0,
+          "tax_withheld": 61.79,
+          "updated_principal_vna": 10450.0
+        },
+        {
+          "gross_coupon": 315.81,
+          "holding_days": 540,
+          "net_coupon": 260.54,
+          "semester_index": 3,
+          "tax_rate_pct": 17.5,
+          "tax_withheld": 55.27,
+          "updated_principal_vna": 10682.54
+        },
+        {
+          "gross_coupon": 322.84,
+          "holding_days": 720,
+          "net_coupon": 266.34,
+          "semester_index": 4,
+          "tax_rate_pct": 17.5,
+          "tax_withheld": 56.5,
+          "updated_principal_vna": 10920.25
+        },
+        {
+          "gross_coupon": 330.02,
+          "holding_days": 900,
+          "net_coupon": 280.52,
+          "semester_index": 5,
+          "tax_rate_pct": 15.0,
+          "tax_withheld": 49.5,
+          "updated_principal_vna": 11163.25
+        },
+        {
+          "gross_coupon": 337.36,
+          "holding_days": 1080,
+          "net_coupon": 286.76,
+          "semester_index": 6,
+          "tax_rate_pct": 15.0,
+          "tax_withheld": 50.6,
+          "updated_principal_vna": 11411.66
+        },
+        {
+          "gross_coupon": 344.87,
+          "holding_days": 1260,
+          "net_coupon": 293.14,
+          "semester_index": 7,
+          "tax_rate_pct": 15.0,
+          "tax_withheld": 51.73,
+          "updated_principal_vna": 11665.6
+        },
+        {
+          "gross_coupon": 352.54,
+          "holding_days": 1440,
+          "net_coupon": 299.66,
+          "semester_index": 8,
+          "tax_rate_pct": 15.0,
+          "tax_withheld": 52.88,
+          "updated_principal_vna": 11925.19
+        },
+        {
+          "gross_coupon": 360.39,
+          "holding_days": 1620,
+          "net_coupon": 306.33,
+          "semester_index": 9,
+          "tax_rate_pct": 15.0,
+          "tax_withheld": 54.06,
+          "updated_principal_vna": 12190.55
+        },
+        {
+          "gross_coupon": 368.41,
+          "holding_days": 1800,
+          "net_coupon": 313.15,
+          "semester_index": 10,
+          "tax_rate_pct": 15.0,
+          "tax_withheld": 55.26,
+          "updated_principal_vna": 12461.82
+        }
+      ],
+      "tax_note": "Cupons semestrais de NTN-B e NTN-F sofrem retencao de IR na fonte conforme tabela regressiva (22.5% a 15%), reduzindo a eficiencia de reinvestimento.",
+      "total_gross_coupons": 3343.38,
+      "total_net_coupons": 2787.8,
+      "total_semesters": 10,
+      "total_tax_withheld": 555.59
+    }
+  },
+  "tesouro_direto_rolling": {
+    "inputs": {
+      "asset_ids": [
+        "TD_SELIC",
+        "TD_PREFIXADO_3A",
+        "TD_IPCA_3A"
+      ],
+      "end_date": "2023-12-01",
+      "initial_capital": 10000.0,
+      "monthly_contribution": 500.0,
+      "start_date": "2021-01-01"
+    },
+    "results": [
+      {
+        "annual_volatility": 0.0082081265,
+        "availability_end": "2023-12-01",
+        "availability_start": "2021-01-01",
+        "cagr": 0.1325080198,
+        "cagr_net": 0.104959276,
+        "category_breakdown": [],
+        "category_id": "fixed_income_b3",
+        "category_label": "Renda fixa / juros na B3",
+        "component_breakdown": [],
+        "description": "Estrategia de rolagem com Tesouro Prefixado usando titulos oficiais perto de 3 anos de vencimento.",
+        "estimated_exit_taxes": 0.0,
+        "final_value": 35100.5503285622,
+        "final_value_net": 33421.4830906159,
+        "final_value_real": 29861.8044134439,
+        "final_value_real_net": 28433.3374239742,
+        "instrument_id": "TD_PREFIXADO_3A",
+        "invested_total": 27500.0,
+        "invested_total_real": 26129.9682090803,
+        "label": "Tesouro Prefixado 3A (rolagem oficial)",
+        "max_drawdown": 0.0,
+        "net_profit": 7600.5503285622,
+        "net_profit_net": 5921.4830906159,
+        "net_profit_real": 3731.8362043636,
+        "net_profit_real_net": 2303.3692148938,
+        "rationale": "Ajuda a enxergar o miolo da curva prefixada com produto real de prateleira.",
+        "real_cagr": 0.0731962213,
+        "real_cagr_net": 0.0470902625,
+        "real_time_weighted_return": 0.2287988889,
+        "real_total_return_on_invested": 0.1428182451,
+        "realized_taxes_paid": 1498.4535096483,
+        "region_label": "Brasil",
+        "risk_label": "Media",
+        "source_kind": "tesouro_direct_strategy",
+        "strategy_metadata": {
+          "cash_drag_note": "Quando um titulo deixa de ser ofertado e nao ha substituto imediato, o caixa fica parado ate surgir um papel compativel.",
+          "estimated_exit_taxes": 0.0,
+          "family_id": "prefixado",
+          "family_label": "Tesouro Prefixado",
+          "realized_taxes": 1498.4535096483,
+          "roll_count": 17,
+          "selection_rule": "closest_duration",
+          "study_id": "retail_treasury",
+          "target_duration_years": 3.0,
+          "tax_model": "IR regressivo + IOF inferior a 30 dias",
+          "title_type": "Tesouro Prefixado",
+          "total_taxes": 1498.4535096483
+        },
+        "taxes_paid_total": 1498.4535096483,
+        "ticker": null,
+        "time_weighted_return": 0.4375415887,
+        "total_return_on_invested": 0.2763836483
+      },
+      {
+        "annual_volatility": 0.0075310813,
+        "availability_end": "2023-12-01",
+        "availability_start": "2021-01-01",
+        "cagr": 0.1023236714,
+        "cagr_net": 0.0812410421,
+        "category_breakdown": [],
+        "category_id": "fixed_income_b3",
+        "category_label": "Renda fixa / juros na B3",
+        "component_breakdown": [],
+        "description": "Estrategia de rolagem com Tesouro IPCA+ usando titulos oficiais perto de 3 anos de vencimento.",
+        "estimated_exit_taxes": 0.0,
+        "final_value": 33260.3813727679,
+        "final_value_net": 32015.3521016611,
+        "final_value_real": 28296.2800860118,
+        "final_value_real_net": 27237.0710355898,
+        "instrument_id": "TD_IPCA_3A",
+        "invested_total": 27500.0,
+        "invested_total_real": 26129.9682090803,
+        "label": "Tesouro IPCA+ 3A (rolagem oficial)",
+        "max_drawdown": 0.0,
+        "net_profit": 5760.3813727679,
+        "net_profit_net": 4515.3521016611,
+        "net_profit_real": 2166.3118769315,
+        "net_profit_real_net": 1107.1028265095,
+        "rationale": "Mostra o miolo da curva real com historico oficial de precos ao investidor.",
+        "real_cagr": 0.04459269,
+        "real_cagr_net": 0.0246142017,
+        "real_time_weighted_return": 0.1356958316,
+        "real_total_return_on_invested": 0.0829052626,
+        "realized_taxes_paid": 1142.4445748114,
+        "region_label": "Brasil",
+        "risk_label": "Media",
+        "source_kind": "tesouro_direct_strategy",
+        "strategy_metadata": {
+          "cash_drag_note": "Quando um titulo deixa de ser ofertado e nao ha substituto imediato, o caixa fica parado ate surgir um papel compativel.",
+          "estimated_exit_taxes": 0.0,
+          "family_id": "ipca_plus",
+          "family_label": "Tesouro IPCA+ / juros reais",
+          "realized_taxes": 1142.4445748114,
+          "roll_count": 17,
+          "selection_rule": "closest_duration",
+          "study_id": "retail_treasury",
+          "target_duration_years": 3.0,
+          "tax_model": "IR regressivo + IOF inferior a 30 dias",
+          "title_type": "Tesouro IPCA+",
+          "total_taxes": 1142.4445748114
+        },
+        "taxes_paid_total": 1142.4445748114,
+        "ticker": null,
+        "time_weighted_return": 0.3286226126,
+        "total_return_on_invested": 0.2094684136
+      },
+      {
+        "annual_volatility": 0.0035519822,
+        "availability_end": "2023-12-01",
+        "availability_start": "2021-01-01",
+        "cagr": 0.0673373698,
+        "cagr_net": 0.0558124405,
+        "category_breakdown": [],
+        "category_id": "fixed_income_b3",
+        "category_label": "Renda fixa / juros na B3",
+        "component_breakdown": [],
+        "description": "Estrategia de Tesouro Direto baseada no historico oficial de precos e taxas, sempre carregando um Tesouro Selic ofertado.",
+        "estimated_exit_taxes": 8.1089829475,
+        "final_value": 31190.5307322572,
+        "final_value_net": 30555.9310846181,
+        "final_value_real": 26535.3539918794,
+        "final_value_real_net": 25995.468138773,
+        "instrument_id": "TD_SELIC",
+        "invested_total": 27500.0,
+        "invested_total_real": 26129.9682090803,
+        "label": "Tesouro Selic (rolagem oficial)",
+        "max_drawdown": 0.0,
+        "net_profit": 3690.5307322572,
+        "net_profit_net": 3055.9310846181,
+        "net_profit_real": 405.3857827991,
+        "net_profit_real_net": -134.5000703073,
+        "rationale": "Aproxima melhor a experiencia do investidor pessoa fisica do que um indice puro de CDI.",
+        "real_cagr": 0.0114386937,
+        "real_cagr_net": 0.0005173488,
+        "real_time_weighted_return": 0.0337298608,
+        "real_total_return_on_invested": 0.0155142088,
+        "realized_taxes_paid": 605.5114381146,
+        "region_label": "Brasil",
+        "risk_label": "Baixa",
+        "source_kind": "tesouro_direct_strategy",
+        "strategy_metadata": {
+          "cash_drag_note": "Quando um titulo deixa de ser ofertado e nao ha substituto imediato, o caixa fica parado ate surgir um papel compativel.",
+          "estimated_exit_taxes": 8.1089829475,
+          "family_id": "post_fixed",
+          "family_label": "Tesouro Selic / pos-fixado",
+          "realized_taxes": 605.5114381146,
+          "roll_count": 2,
+          "selection_rule": "shortest_maturity",
+          "study_id": "retail_treasury",
+          "target_duration_years": null,
+          "tax_model": "IR regressivo + IOF inferior a 30 dias",
+          "title_type": "Tesouro Selic",
+          "total_taxes": 613.620421062
+        },
+        "taxes_paid_total": 613.620421062,
+        "ticker": null,
+        "time_weighted_return": 0.209335132,
+        "total_return_on_invested": 0.1342011175
+      }
+    ]
+  }
+}

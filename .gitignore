@@ -46,3 +46,9 @@ data/tesouro_direto/
 data/ipca_monthly.csv
 data/selic_daily.csv
 data/pairs_borrow__*.csv
+
+# Rust & local runtime state
+/target
+data/iwb.sqlite3*
+*.token
+

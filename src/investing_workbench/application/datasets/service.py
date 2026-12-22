@@ -343,7 +343,7 @@ class DatasetCatalogService:
         return DatasetSummary(
             dataset_id=self._build_dataset_id(dataset_path),
             name=dataset_path.stem,
-            path=str(dataset_path),
+            path=dataset_path.as_posix(),
             format=dataset_path.suffix.lstrip("."),
             category=self._categorize_dataset(dataset_path),
             row_count=row_count,

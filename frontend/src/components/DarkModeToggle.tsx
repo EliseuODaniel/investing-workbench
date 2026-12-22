@@ -1,47 +1,33 @@
-import { useState, useEffect } from 'react';
-import { Sun, Moon } from 'lucide-react';
+import { Contrast, Moon, Sun } from 'lucide-react';
+import { THEME_OPTIONS, useTheme, type IwbTheme } from '../app/ThemeProvider';
 import Button from './ui/Button';
 
-const DarkModeToggle = () => {
-  const [isDark, setIsDark] = useState(() => {
-    // Check localStorage for saved preference
-    const saved = localStorage.getItem('darkMode');
-    if (saved) {
-      return saved === 'true';
-    }
-    // Check system preference
-    return window.matchMedia('(prefers-color-scheme: dark)').matches;
-  });
+const THEME_ICONS: Record<IwbTheme, typeof Moon> = {
+  'graphite-dark': Moon,
+  'soft-graphite-light': Contrast,
+  'porcelain-light': Sun,
+};
 
-  useEffect(() => {
-    // Update DOM class when dark mode changes
-    if (isDark) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-    // Save preference to localStorage
-    localStorage.setItem('darkMode', isDark.toString());
-  }, [isDark]);
+interface DarkModeToggleProps {
+  compact?: boolean;
+}
 
-  const toggleDarkMode = () => {
-    setIsDark(!isDark);
-  };
+const DarkModeToggle = ({ compact = false }: DarkModeToggleProps) => {
+  const { theme, cycleTheme } = useTheme();
+  const current = THEME_OPTIONS.find((item) => item.id === theme) ?? THEME_OPTIONS[0];
+  const Icon = THEME_ICONS[theme];
 
   return (
     <Button
-      onClick={toggleDarkMode}
+      onClick={cycleTheme}
       variant="ghost"
       size="sm"
-      className="h-11 w-11 px-0"
-      aria-label={isDark ? 'Usar tema claro' : 'Usar tema escuro'}
-      title={isDark ? 'Usar tema claro' : 'Usar tema escuro'}
+      className={compact ? 'h-10 w-10 px-0' : 'h-10 gap-2 px-3'}
+      aria-label={`Alternar tema (atual: ${current.label})`}
+      title={`Tema atual: ${current.label} — clique para alternar`}
     >
-      {isDark ? (
-        <Sun className="h-5 w-5 text-yellow-500" />
-      ) : (
-        <Moon className="h-5 w-5 text-gray-700" />
-      )}
+      <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+      {!compact ? <span className="hidden text-xs font-medium xl:inline">{current.shortLabel}</span> : null}
     </Button>
   );
 };

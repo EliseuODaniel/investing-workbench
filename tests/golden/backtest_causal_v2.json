@@ -1,0 +1,2121 @@
+{
+  "corporate_actions": {
+    "equity_curve": [
+      10099.9999999999,
+      10299.9999999997,
+      10599.9999999994,
+      10799.9999999992,
+      10899.9999999991,
+      11499.9999999985
+    ],
+    "final_cash": 11499.9999999985,
+    "final_equity": 11499.9999999985,
+    "inputs": {
+      "bars": [
+        {
+          "Close": 101.0,
+          "Dividends": 0.0,
+          "High": 103.0,
+          "Low": 99.0,
+          "Open": 100.0,
+          "Stock Splits": 0.0,
+          "Volume": 10000.0
+        },
+        {
+          "Close": 103.0,
+          "Dividends": 0.0,
+          "High": 104.0,
+          "Low": 101.0,
+          "Open": 102.0,
+          "Stock Splits": 0.0,
+          "Volume": 10000.0
+        },
+        {
+          "Close": 53.0,
+          "Dividends": 0.0,
+          "High": 54.0,
+          "Low": 51.0,
+          "Open": 52.0,
+          "Stock Splits": 2.0,
+          "Volume": 10000.0
+        },
+        {
+          "Close": 54.0,
+          "Dividends": 0.0,
+          "High": 55.0,
+          "Low": 52.0,
+          "Open": 53.0,
+          "Stock Splits": 0.0,
+          "Volume": 10000.0
+        },
+        {
+          "Close": 52.0,
+          "Dividends": 2.5,
+          "High": 53.0,
+          "Low": 50.0,
+          "Open": 51.0,
+          "Stock Splits": 0.0,
+          "Volume": 10000.0
+        },
+        {
+          "Close": 55.0,
+          "Dividends": 0.0,
+          "High": 56.0,
+          "Low": 53.0,
+          "Open": 54.0,
+          "Stock Splits": 0.0,
+          "Volume": 10000.0
+        }
+      ],
+      "dates": [
+        "2024-02-01",
+        "2024-02-02",
+        "2024-02-03",
+        "2024-02-04",
+        "2024-02-05",
+        "2024-02-06"
+      ]
+    },
+    "trade_count": 2
+  },
+  "execution_calibration": {
+    "fill_count": 60,
+    "profile": {
+      "calibration_id": "execution-calibration-f4720eab0d68205f",
+      "limitations": [
+        "The profile describes the supplied fills and is not a guarantee of future costs.",
+        "Recalibrate after material broker, venue, asset, order-size, or regime changes."
+      ],
+      "parameters": {
+        "default_daily_volatility": 0.018,
+        "execution_cost_model": "square_root",
+        "impact_coefficient": 0.4,
+        "impact_fallback_bps": 19.196309,
+        "max_impact_bps": 9.712061,
+        "max_volume_participation": 0.01359179,
+        "spread_bps": 20.0
+      },
+      "schema_version": "iwb.execution-calibration.v1",
+      "source": {
+        "end_timestamp": "2025-03-01T00:00:00+00:00",
+        "fills_sha256": "fcadfbd5938a4ff459001c3d8f2a11cbdd02aea9f2ada8a93669b40a371b1581",
+        "sample_count": 60,
+        "start_timestamp": "2025-01-01T00:00:00+00:00"
+      },
+      "split": {
+        "holdout_samples": 12,
+        "method": "chronological_80_20",
+        "train_samples": 48
+      },
+      "validation": {
+        "beats_fixed_baseline": true,
+        "fixed_baseline_mae_bps": 0.862117,
+        "holdout_mae_bps": 0.0,
+        "status": "holdout_improved",
+        "train_r_squared": 1.0
+      }
+    },
+    "sample_fills": [
+      {
+        "fill_price": 100.16,
+        "market_volume": 10000.0,
+        "quantity": 100.0,
+        "reference_price": 100.0,
+        "side": "buy",
+        "timestamp": "2025-01-01T00:00:00+00:00",
+        "trailing_volatility": 0.015
+      },
+      {
+        "fill_price": 99.9355196326,
+        "market_volume": 10100.0,
+        "quantity": 102.0,
+        "reference_price": 100.1,
+        "side": "sell",
+        "timestamp": "2025-01-02T00:00:00+00:00",
+        "trailing_volatility": 0.016
+      },
+      {
+        "fill_price": 100.3690007572,
+        "market_volume": 10200.0,
+        "quantity": 104.0,
+        "reference_price": 100.2,
+        "side": "buy",
+        "timestamp": "2025-01-03T00:00:00+00:00",
+        "trailing_volatility": 0.017
+      },
+      {
+        "fill_price": 100.1264398591,
+        "market_volume": 10300.0,
+        "quantity": 106.0,
+        "reference_price": 100.3,
+        "side": "sell",
+        "timestamp": "2025-01-04T00:00:00+00:00",
+        "trailing_volatility": 0.018
+      },
+      {
+        "fill_price": 100.5781575401,
+        "market_volume": 10400.0,
+        "quantity": 108.0,
+        "reference_price": 100.4,
+        "side": "buy",
+        "timestamp": "2025-01-05T00:00:00+00:00",
+        "trailing_volatility": 0.019
+      }
+    ]
+  },
+  "execution_cost_models": {
+    "fixed": {
+      "final_cash": 33252.924556757,
+      "final_equity": 33252.924556757,
+      "params": {
+        "buy_slippage": 0.001,
+        "execution_cost_model": "fixed",
+        "fee_rate": 0.001,
+        "fixed_fee": 2.0,
+        "sell_slippage": 0.0015
+      },
+      "total_fees": 0.0,
+      "trade_count": 24
+    },
+    "square_root": {
+      "final_cash": 33244.5391305023,
+      "final_equity": 33244.5391305023,
+      "params": {
+        "execution_cost_model": "square_root",
+        "fee_rate": 0.001,
+        "fixed_fee": 2.0,
+        "impact_coefficient": 0.4,
+        "max_volume_participation": 0.05,
+        "spread_bps": 20.0
+      },
+      "total_fees": 0.0,
+      "trade_count": 24
+    }
+  },
+  "inputs": {
+    "buy_slippage": 0.0005,
+    "dates": [
+      "2024-01-01",
+      "2024-01-02",
+      "2024-01-03",
+      "2024-01-04",
+      "2024-01-05",
+      "2024-01-06",
+      "2024-01-07",
+      "2024-01-08",
+      "2024-01-09",
+      "2024-01-10",
+      "2024-01-11",
+      "2024-01-12",
+      "2024-01-13",
+      "2024-01-14",
+      "2024-01-15",
+      "2024-01-16",
+      "2024-01-17",
+      "2024-01-18",
+      "2024-01-19",
+      "2024-01-20",
+      "2024-01-21",
+      "2024-01-22",
+      "2024-01-23",
+      "2024-01-24",
+      "2024-01-25",
+      "2024-01-26",
+      "2024-01-27",
+      "2024-01-28",
+      "2024-01-29",
+      "2024-01-30",
+      "2024-01-31",
+      "2024-02-01",
+      "2024-02-02",
+      "2024-02-03",
+      "2024-02-04",
+      "2024-02-05",
+      "2024-02-06",
+      "2024-02-07",
+      "2024-02-08",
+      "2024-02-09",
+      "2024-02-10",
+      "2024-02-11",
+      "2024-02-12",
+      "2024-02-13",
+      "2024-02-14",
+      "2024-02-15",
+      "2024-02-16",
+      "2024-02-17",
+      "2024-02-18",
+      "2024-02-19",
+      "2024-02-20",
+      "2024-02-21",
+      "2024-02-22",
+      "2024-02-23",
+      "2024-02-24",
+      "2024-02-25",
+      "2024-02-26",
+      "2024-02-27",
+      "2024-02-28",
+      "2024-02-29",
+      "2024-03-01",
+      "2024-03-02",
+      "2024-03-03",
+      "2024-03-04",
+      "2024-03-05",
+      "2024-03-06",
+      "2024-03-07",
+      "2024-03-08",
+      "2024-03-09",
+      "2024-03-10",
+      "2024-03-11",
+      "2024-03-12",
+      "2024-03-13",
+      "2024-03-14",
+      "2024-03-15",
+      "2024-03-16",
+      "2024-03-17",
+      "2024-03-18",
+      "2024-03-19",
+      "2024-03-20",
+      "2024-03-21",
+      "2024-03-22",
+      "2024-03-23",
+      "2024-03-24",
+      "2024-03-25",
+      "2024-03-26",
+      "2024-03-27",
+      "2024-03-28",
+      "2024-03-29",
+      "2024-03-30",
+      "2024-03-31",
+      "2024-04-01",
+      "2024-04-02",
+      "2024-04-03",
+      "2024-04-04",
+      "2024-04-05",
+      "2024-04-06",
+      "2024-04-07",
+      "2024-04-08",
+      "2024-04-09",
+      "2024-04-10",
+      "2024-04-11",
+      "2024-04-12",
+      "2024-04-13",
+      "2024-04-14",
+      "2024-04-15",
+      "2024-04-16",
+      "2024-04-17",
+      "2024-04-18",
+      "2024-04-19",
+      "2024-04-20",
+      "2024-04-21",
+      "2024-04-22",
+      "2024-04-23",
+      "2024-04-24",
+      "2024-04-25",
+      "2024-04-26",
+      "2024-04-27",
+      "2024-04-28",
+      "2024-04-29"
+    ],
+    "fee_rate": 0.001,
+    "initial_cash": 30000.0,
+    "ohlcv": [
+      {
+        "Close": 104.0,
+        "High": 105.872,
+        "Low": 102.128,
+        "Open": 104.0,
+        "Volume": 50000.0
+      },
+      {
+        "Close": 105.8174,
+        "High": 107.7221,
+        "Low": 102.2999,
+        "Open": 104.175,
+        "Volume": 51986.69
+      },
+      {
+        "Close": 107.2331,
+        "High": 109.1633,
+        "Low": 104.1017,
+        "Open": 106.0099,
+        "Volume": 53894.18
+      },
+      {
+        "Close": 108.2691,
+        "High": 110.2179,
+        "Low": 105.3326,
+        "Open": 107.2634,
+        "Volume": 55646.42
+      },
+      {
+        "Close": 108.979,
+        "High": 110.9406,
+        "Low": 106.1593,
+        "Open": 108.1052,
+        "Volume": 57173.56
+      },
+      {
+        "Close": 109.4404,
+        "High": 111.4103,
+        "Low": 106.8121,
+        "Open": 108.77,
+        "Volume": 58414.71
+      },
+      {
+        "Close": 109.7449,
+        "High": 111.7203,
+        "Low": 107.4104,
+        "Open": 109.3792,
+        "Volume": 59320.39
+      },
+      {
+        "Close": 109.9871,
+        "High": 111.9669,
+        "Low": 107.9111,
+        "Open": 109.8891,
+        "Volume": 59854.5
+      },
+      {
+        "Close": 110.2538,
+        "High": 112.2383,
+        "Low": 108.2211,
+        "Open": 110.2048,
+        "Volume": 59995.74
+      },
+      {
+        "Close": 110.6132,
+        "High": 112.6042,
+        "Low": 108.3584,
+        "Open": 110.3446,
+        "Volume": 59738.48
+      },
+      {
+        "Close": 111.1077,
+        "High": 113.1076,
+        "Low": 108.504,
+        "Open": 110.4929,
+        "Volume": 59092.97
+      },
+      {
+        "Close": 111.748,
+        "High": 113.7595,
+        "Low": 108.8895,
+        "Open": 110.8855,
+        "Volume": 58084.96
+      },
+      {
+        "Close": 112.5118,
+        "High": 114.537,
+        "Low": 109.6188,
+        "Open": 111.6281,
+        "Volume": 56754.63
+      },
+      {
+        "Close": 113.3451,
+        "High": 115.3853,
+        "Low": 110.5794,
+        "Open": 112.6063,
+        "Volume": 55155.01
+      },
+      {
+        "Close": 114.1676,
+        "High": 116.2226,
+        "Low": 111.5254,
+        "Open": 113.5696,
+        "Volume": 53349.88
+      },
+      {
+        "Close": 114.8806,
+        "High": 116.9485,
+        "Low": 112.2584,
+        "Open": 114.3161,
+        "Volume": 51411.2
+      },
+      {
+        "Close": 115.3773,
+        "High": 117.4541,
+        "Low": 112.7478,
+        "Open": 114.8145,
+        "Volume": 49416.26
+      },
+      {
+        "Close": 115.5539,
+        "High": 117.6339,
+        "Low": 113.0827,
+        "Open": 115.1555,
+        "Volume": 47444.59
+      },
+      {
+        "Close": 115.3209,
+        "High": 117.4572,
+        "Low": 113.2451,
+        "Open": 115.3803,
+        "Volume": 45574.8
+      },
+      {
+        "Close": 114.6135,
+        "High": 117.4319,
+        "Low": 112.5505,
+        "Open": 115.3555,
+        "Volume": 43881.42
+      },
+      {
+        "Close": 113.3996,
+        "High": 116.8896,
+        "Low": 111.3584,
+        "Open": 114.8228,
+        "Volume": 42431.98
+      },
+      {
+        "Close": 111.6848,
+        "High": 115.634,
+        "Low": 109.6745,
+        "Open": 113.5894,
+        "Volume": 41284.24
+      },
+      {
+        "Close": 109.5143,
+        "High": 113.6931,
+        "Low": 107.5431,
+        "Open": 111.6828,
+        "Volume": 40483.98
+      },
+      {
+        "Close": 106.9709,
+        "High": 111.2969,
+        "Low": 105.0454,
+        "Open": 109.329,
+        "Volume": 40063.09
+      },
+      {
+        "Close": 104.1693,
+        "High": 108.6991,
+        "Low": 102.2943,
+        "Open": 106.7771,
+        "Volume": 40038.35
+      },
+      {
+        "Close": 101.2479,
+        "High": 106.0163,
+        "Low": 99.4255,
+        "Open": 104.1417,
+        "Volume": 40410.76
+      },
+      {
+        "Close": 98.3578,
+        "High": 103.2276,
+        "Low": 96.5874,
+        "Open": 101.4023,
+        "Volume": 41165.45
+      },
+      {
+        "Close": 95.6509,
+        "High": 100.3198,
+        "Low": 93.9291,
+        "Open": 98.546,
+        "Volume": 42272.36
+      },
+      {
+        "Close": 93.2673,
+        "High": 97.4253,
+        "Low": 91.5885,
+        "Open": 95.7027,
+        "Volume": 43687.33
+      },
+      {
+        "Close": 91.325,
+        "High": 94.8201,
+        "Low": 89.6811,
+        "Open": 93.1435,
+        "Volume": 45353.98
+      },
+      {
+        "Close": 89.9097,
+        "High": 92.7851,
+        "Low": 88.2913,
+        "Open": 91.1445,
+        "Volume": 47205.85
+      },
+      {
+        "Close": 89.0695,
+        "High": 91.4541,
+        "Low": 87.4663,
+        "Open": 89.8371,
+        "Volume": 49169.11
+      },
+      {
+        "Close": 88.8115,
+        "High": 90.7728,
+        "Low": 87.2129,
+        "Open": 89.1678,
+        "Volume": 51165.49
+      },
+      {
+        "Close": 89.1028,
+        "High": 90.7067,
+        "Low": 87.3873,
+        "Open": 88.9891,
+        "Volume": 53115.41
+      },
+      {
+        "Close": 89.8752,
+        "High": 91.493,
+        "Low": 87.5916,
+        "Open": 89.1971,
+        "Volume": 54941.13
+      },
+      {
+        "Close": 91.0325,
+        "High": 92.671,
+        "Low": 88.1819,
+        "Open": 89.7983,
+        "Volume": 56569.87
+      },
+      {
+        "Close": 92.4605,
+        "High": 94.1247,
+        "Low": 89.2166,
+        "Open": 90.8519,
+        "Volume": 57936.68
+      },
+      {
+        "Close": 94.0385,
+        "High": 95.7312,
+        "Low": 90.6793,
+        "Open": 92.3415,
+        "Volume": 58987.08
+      },
+      {
+        "Close": 95.6509,
+        "High": 97.3726,
+        "Low": 92.4005,
+        "Open": 94.0942,
+        "Volume": 59679.2
+      },
+      {
+        "Close": 97.198,
+        "High": 98.9475,
+        "Low": 94.1103,
+        "Open": 95.8353,
+        "Volume": 59985.43
+      },
+      {
+        "Close": 98.6046,
+        "High": 100.3795,
+        "Low": 95.5906,
+        "Open": 97.3428,
+        "Volume": 59893.58
+      },
+      {
+        "Close": 99.8267,
+        "High": 101.6236,
+        "Low": 96.799,
+        "Open": 98.5733,
+        "Volume": 59407.31
+      },
+      {
+        "Close": 100.8542,
+        "High": 102.6696,
+        "Low": 97.8501,
+        "Open": 99.6437,
+        "Volume": 58545.99
+      },
+      {
+        "Close": 101.71,
+        "High": 103.5408,
+        "Low": 98.8741,
+        "Open": 100.6864,
+        "Volume": 57343.97
+      },
+      {
+        "Close": 102.4462,
+        "High": 104.2902,
+        "Low": 99.8828,
+        "Open": 101.7136,
+        "Volume": 55849.17
+      },
+      {
+        "Close": 103.1366,
+        "High": 104.993,
+        "Low": 100.7733,
+        "Open": 102.6205,
+        "Volume": 54121.18
+      },
+      {
+        "Close": 103.8675,
+        "High": 105.7371,
+        "Low": 101.4628,
+        "Open": 103.3226,
+        "Volume": 52228.9
+      },
+      {
+        "Close": 104.7269,
+        "High": 106.6119,
+        "Low": 102.0231,
+        "Open": 103.8932,
+        "Volume": 50247.75
+      },
+      {
+        "Close": 105.7929,
+        "High": 107.6972,
+        "Low": 102.6838,
+        "Open": 104.566,
+        "Volume": 48256.73
+      },
+      {
+        "Close": 107.1244,
+        "High": 109.0526,
+        "Low": 103.6905,
+        "Open": 105.5911,
+        "Volume": 46335.21
+      },
+      {
+        "Close": 108.7519,
+        "High": 110.7094,
+        "Low": 105.1409,
+        "Open": 107.0682,
+        "Volume": 44559.79
+      },
+      {
+        "Close": 110.6725,
+        "High": 112.6646,
+        "Low": 106.9375,
+        "Open": 108.8977,
+        "Volume": 43001.25
+      },
+      {
+        "Close": 112.8476,
+        "High": 114.8789,
+        "Low": 108.8948,
+        "Open": 110.8909,
+        "Volume": 41721.74
+      },
+      {
+        "Close": 115.2042,
+        "High": 117.2779,
+        "Low": 110.9041,
+        "Open": 112.937,
+        "Volume": 40772.25
+      },
+      {
+        "Close": 117.6398,
+        "High": 119.7574,
+        "Low": 113.0041,
+        "Open": 115.0755,
+        "Volume": 40190.64
+      },
+      {
+        "Close": 120.0304,
+        "High": 122.191,
+        "Low": 115.2913,
+        "Open": 117.4046,
+        "Volume": 40000.1
+      },
+      {
+        "Close": 122.2407,
+        "High": 124.4411,
+        "Low": 117.7469,
+        "Open": 119.9052,
+        "Volume": 40208.22
+      },
+      {
+        "Close": 124.1359,
+        "High": 126.3703,
+        "Low": 120.1451,
+        "Open": 122.3474,
+        "Volume": 40806.71
+      },
+      {
+        "Close": 125.5934,
+        "High": 127.8541,
+        "Low": 122.1435,
+        "Open": 124.3824,
+        "Volume": 41771.71
+      },
+      {
+        "Close": 126.5141,
+        "High": 128.7913,
+        "Low": 123.4898,
+        "Open": 125.7533,
+        "Volume": 43064.75
+      },
+      {
+        "Close": 126.8312,
+        "High": 129.1142,
+        "Low": 124.1611,
+        "Open": 126.4369,
+        "Volume": 44634.27
+      },
+      {
+        "Close": 126.5169,
+        "High": 128.8647,
+        "Low": 124.2396,
+        "Open": 126.5861,
+        "Volume": 46417.71
+      },
+      {
+        "Close": 125.5851,
+        "High": 128.6038,
+        "Low": 123.3245,
+        "Open": 126.3299,
+        "Volume": 48343.96
+      },
+      {
+        "Close": 124.0904,
+        "High": 127.8884,
+        "Low": 121.8567,
+        "Open": 125.6271,
+        "Volume": 50336.23
+      },
+      {
+        "Close": 122.1241,
+        "High": 126.5564,
+        "Low": 119.9258,
+        "Open": 124.3187,
+        "Volume": 52315.1
+      },
+      {
+        "Close": 119.8063,
+        "High": 124.5279,
+        "Low": 117.6498,
+        "Open": 122.326,
+        "Volume": 54201.67
+      },
+      {
+        "Close": 117.276,
+        "High": 121.9563,
+        "Low": 115.165,
+        "Open": 119.7999,
+        "Volume": 55920.74
+      },
+      {
+        "Close": 114.679,
+        "High": 119.1826,
+        "Low": 112.6148,
+        "Open": 117.0753,
+        "Volume": 57403.76
+      },
+      {
+        "Close": 112.1563,
+        "High": 116.5336,
+        "Low": 110.1375,
+        "Open": 114.473,
+        "Volume": 58591.62
+      },
+      {
+        "Close": 109.8323,
+        "High": 114.1489,
+        "Low": 107.8554,
+        "Open": 112.1306,
+        "Volume": 59436.96
+      },
+      {
+        "Close": 107.8054,
+        "High": 111.9824,
+        "Low": 105.8649,
+        "Open": 110.0023,
+        "Volume": 59906.07
+      },
+      {
+        "Close": 106.1406,
+        "High": 109.9546,
+        "Low": 104.2301,
+        "Open": 108.0104,
+        "Volume": 59980.27
+      },
+      {
+        "Close": 104.8662,
+        "High": 108.106,
+        "Low": 102.9786,
+        "Open": 106.1945,
+        "Volume": 59656.58
+      },
+      {
+        "Close": 103.9735,
+        "High": 106.6093,
+        "Low": 102.102,
+        "Open": 104.7243,
+        "Volume": 58947.91
+      },
+      {
+        "Close": 103.4202,
+        "High": 105.6365,
+        "Low": 101.5587,
+        "Open": 103.7687,
+        "Volume": 57882.52
+      },
+      {
+        "Close": 103.1372,
+        "High": 105.2002,
+        "Low": 101.2807,
+        "Open": 103.34,
+        "Volume": 56502.88
+      },
+      {
+        "Close": 103.0375,
+        "High": 105.1126,
+        "Low": 101.1828,
+        "Open": 103.254,
+        "Volume": 54863.99
+      },
+      {
+        "Close": 103.027,
+        "High": 105.1018,
+        "Low": 101.1725,
+        "Open": 103.2434,
+        "Volume": 53031.18
+      },
+      {
+        "Close": 103.016,
+        "High": 104.9893,
+        "Low": 101.1617,
+        "Open": 103.1329,
+        "Volume": 51077.54
+      },
+      {
+        "Close": 102.9293,
+        "High": 104.782,
+        "Low": 101.0718,
+        "Open": 102.9245,
+        "Volume": 49080.93
+      },
+      {
+        "Close": 102.7153,
+        "High": 104.5737,
+        "Low": 100.8664,
+        "Open": 102.7247,
+        "Volume": 47120.97
+      },
+      {
+        "Close": 102.3524,
+        "High": 104.4324,
+        "Low": 100.5101,
+        "Open": 102.5859,
+        "Volume": 45275.78
+      },
+      {
+        "Close": 101.8522,
+        "High": 104.2601,
+        "Low": 100.0188,
+        "Open": 102.4166,
+        "Volume": 43618.93
+      },
+      {
+        "Close": 101.2585,
+        "High": 103.8863,
+        "Low": 99.4359,
+        "Open": 102.0494,
+        "Volume": 42216.48
+      },
+      {
+        "Close": 100.6441,
+        "High": 103.2323,
+        "Low": 98.8325,
+        "Open": 101.407,
+        "Volume": 41124.33
+      },
+      {
+        "Close": 100.1033,
+        "High": 102.4196,
+        "Low": 98.3014,
+        "Open": 100.6087,
+        "Volume": 40386.03
+      },
+      {
+        "Close": 99.7425,
+        "High": 101.7169,
+        "Low": 97.9471,
+        "Open": 99.9184,
+        "Volume": 40031.0
+      },
+      {
+        "Close": 99.6692,
+        "High": 101.4633,
+        "Low": 97.7861,
+        "Open": 99.5785,
+        "Volume": 40073.41
+      },
+      {
+        "Close": 99.9808,
+        "High": 101.7804,
+        "Low": 97.8821,
+        "Open": 99.6763,
+        "Volume": 40511.56
+      },
+      {
+        "Close": 100.7532,
+        "High": 102.5667,
+        "Low": 98.35,
+        "Open": 100.1527,
+        "Volume": 41327.98
+      },
+      {
+        "Close": 102.0325,
+        "High": 103.8691,
+        "Low": 99.1165,
+        "Open": 100.9333,
+        "Volume": 42490.13
+      },
+      {
+        "Close": 103.8283,
+        "High": 105.6972,
+        "Low": 100.2172,
+        "Open": 102.0541,
+        "Volume": 43951.67
+      },
+      {
+        "Close": 106.1107,
+        "High": 108.0207,
+        "Low": 101.8005,
+        "Open": 103.6665,
+        "Volume": 45654.34
+      },
+      {
+        "Close": 108.811,
+        "High": 110.7696,
+        "Low": 104.0031,
+        "Open": 105.9095,
+        "Volume": 47530.26
+      },
+      {
+        "Close": 111.8256,
+        "High": 113.8384,
+        "Low": 106.7999,
+        "Open": 108.7576,
+        "Volume": 49504.64
+      },
+      {
+        "Close": 115.0239,
+        "High": 117.0943,
+        "Low": 109.9628,
+        "Open": 111.9784,
+        "Volume": 51498.77
+      },
+      {
+        "Close": 118.2581,
+        "High": 120.3868,
+        "Low": 113.1756,
+        "Open": 115.2502,
+        "Volume": 53433.15
+      },
+      {
+        "Close": 121.3751,
+        "High": 123.5599,
+        "Low": 116.2177,
+        "Open": 118.3479,
+        "Volume": 55230.66
+      },
+      {
+        "Close": 124.2283,
+        "High": 126.4645,
+        "Low": 119.0537,
+        "Open": 121.2359,
+        "Volume": 56819.64
+      },
+      {
+        "Close": 126.6899,
+        "High": 128.9703,
+        "Low": 121.7484,
+        "Open": 123.9801,
+        "Volume": 58136.74
+      },
+      {
+        "Close": 128.6604,
+        "High": 130.9763,
+        "Low": 124.2835,
+        "Open": 126.5616,
+        "Volume": 59129.45
+      },
+      {
+        "Close": 130.0763,
+        "High": 132.4176,
+        "Low": 126.4587,
+        "Open": 128.7767,
+        "Volume": 59758.21
+      },
+      {
+        "Close": 130.9141,
+        "High": 133.2706,
+        "Low": 127.989,
+        "Open": 130.3351,
+        "Volume": 59997.93
+      },
+      {
+        "Close": 131.1911,
+        "High": 133.5526,
+        "Low": 128.7178,
+        "Open": 131.0772,
+        "Volume": 59839.07
+      },
+      {
+        "Close": 130.9619,
+        "High": 133.4666,
+        "Low": 128.6045,
+        "Open": 131.1067,
+        "Volume": 59287.95
+      },
+      {
+        "Close": 130.3119,
+        "High": 133.0604,
+        "Low": 127.9663,
+        "Open": 130.7076,
+        "Volume": 58366.56
+      },
+      {
+        "Close": 129.3485,
+        "High": 132.4646,
+        "Low": 127.0203,
+        "Open": 130.1224,
+        "Volume": 57111.61
+      },
+      {
+        "Close": 128.1901,
+        "High": 131.7255,
+        "Low": 125.8827,
+        "Open": 129.3964,
+        "Volume": 55573.15
+      },
+      {
+        "Close": 126.954,
+        "High": 130.7394,
+        "Low": 124.6689,
+        "Open": 128.4277,
+        "Volume": 53812.5
+      },
+      {
+        "Close": 125.7458,
+        "High": 129.4503,
+        "Low": 123.4824,
+        "Open": 127.1614,
+        "Volume": 51899.87
+      },
+      {
+        "Close": 124.6493,
+        "High": 127.9979,
+        "Low": 122.4056,
+        "Open": 125.7347,
+        "Volume": 49911.49
+      },
+      {
+        "Close": 123.7193,
+        "High": 126.6736,
+        "Low": 121.4923,
+        "Open": 124.4337,
+        "Volume": 47926.64
+      },
+      {
+        "Close": 122.9776,
+        "High": 125.722,
+        "Low": 120.764,
+        "Open": 123.4991,
+        "Volume": 46024.44
+      },
+      {
+        "Close": 122.4122,
+        "High": 125.1668,
+        "Low": 120.2087,
+        "Open": 122.9537,
+        "Volume": 44280.74
+      },
+      {
+        "Close": 121.9803,
+        "High": 124.8112,
+        "Low": 119.7846,
+        "Open": 122.6043,
+        "Volume": 42765.05
+      },
+      {
+        "Close": 121.6144,
+        "High": 124.4107,
+        "Low": 119.4253,
+        "Open": 122.2109,
+        "Volume": 41537.8
+      },
+      {
+        "Close": 121.231,
+        "High": 123.862,
+        "Low": 119.0488,
+        "Open": 121.6719,
+        "Volume": 40647.9
+      },
+      {
+        "Close": 120.7412,
+        "High": 123.2429,
+        "Low": 118.5679,
+        "Open": 121.0638,
+        "Volume": 40130.84
+      },
+      {
+        "Close": 120.0617,
+        "High": 122.6732,
+        "Low": 117.9006,
+        "Open": 120.5041,
+        "Volume": 40007.24
+      },
+      {
+        "Close": 119.1253,
+        "High": 122.132,
+        "Low": 116.981,
+        "Open": 119.9725,
+        "Volume": 40282.02
+      }
+    ],
+    "sell_slippage": 0.0005
+  },
+  "schema_version": "iwb.golden.backtest-causal-v2.v1",
+  "strategies": {
+    "adaptive_core_grid": {
+      "final_cash": 31539.7289259387,
+      "final_equity": 31539.7289259387,
+      "first_trade": {
+        "action": "BUY",
+        "cash_after": 19984.995,
+        "cost": 10015.005,
+        "event_notes": null,
+        "fill_ratio": 1.0,
+        "layer": 1,
+        "notional": 10015.005,
+        "pnl": null,
+        "position_after": 96.1538461538,
+        "price": 104.052,
+        "quantity": 96.1538461538,
+        "reference_after": 104.052,
+        "requested_quantity": 96.1538461538,
+        "timestamp": "2024-01-01T00:00:00"
+      },
+      "last_trade": {
+        "action": "SELL",
+        "cash_after": 31539.7289259387,
+        "cost": 10015.005,
+        "event_notes": null,
+        "fill_ratio": 1.0,
+        "layer": 1,
+        "notional": 11437.1799627548,
+        "pnl": 1422.1749627548,
+        "position_after": 0.0,
+        "price": 119.06573735,
+        "quantity": 96.1538461538,
+        "reference_after": 119.06573735,
+        "requested_quantity": 96.1538461538,
+        "timestamp": "2024-04-29T00:00:00"
+      },
+      "metrics": {
+        "alpha": null,
+        "avg_trade_pnl": 219.9612751341,
+        "beta": null,
+        "buy_trades": 4,
+        "cagr": 0.1678416132,
+        "cagr_pct": 0.1678416132,
+        "hit_rate": 1.0,
+        "layer_pnl": {
+          "1": 1422.1749627548,
+          "2": 30.6113781515,
+          "3": 47.3752324179,
+          "4": 39.5673526145
+        },
+        "mar_ratio": 1.9236446355,
+        "max_drawdown": -0.0872518812,
+        "max_drawdown_pct": -0.0872518812,
+        "probabilistic_sharpe_ratio": 0.7052744194,
+        "profit_factor": 999.99,
+        "return_kurtosis": 2.3665994265,
+        "return_observations": 119,
+        "return_skewness": -0.1229725848,
+        "sell_trades": 7,
+        "sharpe_ratio": 0.7757759374,
+        "sortino_ratio": 1.3166474614,
+        "total_interest_earned": 0.0,
+        "total_return": 0.0513242975,
+        "total_return_pct": 0.0513242975,
+        "total_trades": 11,
+        "volatility": 0.0773953995,
+        "win_rate_pct": 1.0
+      },
+      "trade_count": 11
+    },
+    "breakout": {
+      "final_cash": 33260.4717357325,
+      "final_equity": 33260.4717357325,
+      "first_trade": {
+        "action": "BUY",
+        "cash_after": 15500.0000000145,
+        "cost": 14499.9999999855,
+        "event_notes": null,
+        "fill_ratio": 1.0,
+        "layer": 1,
+        "notional": 14499.9999999855,
+        "pnl": null,
+        "position_after": 128.1978036235,
+        "price": 112.9934685,
+        "quantity": 128.1978036235,
+        "reference_after": 112.9934685,
+        "requested_quantity": 128.1978036235,
+        "timestamp": "2024-02-23T00:00:00"
+      },
+      "last_trade": {
+        "action": "SELL",
+        "cash_after": 33260.4717357325,
+        "cost": 14917.5273036295,
+        "event_notes": null,
+        "fill_ratio": 1.0,
+        "layer": 1,
+        "notional": 17342.9444320731,
+        "pnl": 2425.4171284437,
+        "position_after": 0.0,
+        "price": 123.43735045,
+        "quantity": 140.6406138298,
+        "reference_after": 123.43735045,
+        "requested_quantity": 140.6406138298,
+        "timestamp": "2024-04-22T00:00:00"
+      },
+      "metrics": {
+        "alpha": null,
+        "avg_trade_pnl": 1630.2358678662,
+        "beta": null,
+        "buy_trades": 2,
+        "cagr": 0.3725489047,
+        "cagr_pct": 0.3725489047,
+        "hit_rate": 1.0,
+        "layer_pnl": {
+          "1": 3260.4717357325
+        },
+        "mar_ratio": 11.5573893254,
+        "max_drawdown": -0.0322346937,
+        "max_drawdown_pct": -0.0322346937,
+        "probabilistic_sharpe_ratio": 0.9784431241,
+        "profit_factor": 999.99,
+        "return_kurtosis": 6.3471073174,
+        "return_observations": 119,
+        "return_skewness": 1.5631857296,
+        "sell_trades": 2,
+        "sharpe_ratio": 2.5908186074,
+        "sortino_ratio": 4.278867928,
+        "total_interest_earned": 0.0,
+        "total_return": 0.1086823912,
+        "total_return_pct": 0.1086823912,
+        "total_trades": 4,
+        "volatility": 0.0658938606,
+        "win_rate_pct": 1.0
+      },
+      "trade_count": 4
+    },
+    "buy_and_hold": {
+      "final_cash": 34260.1325593548,
+      "final_equity": 34260.1325593548,
+      "first_trade": {
+        "action": "BUY",
+        "cash_after": 3e-08,
+        "cost": 29999.99999997,
+        "event_notes": null,
+        "fill_ratio": 1.0,
+        "layer": 1,
+        "notional": 29999.99999997,
+        "pnl": null,
+        "position_after": 288.0293504209,
+        "price": 104.052,
+        "quantity": 288.0293504209,
+        "reference_after": 104.052,
+        "requested_quantity": 288.0293504209,
+        "timestamp": "2024-01-01T00:00:00"
+      },
+      "last_trade": {
+        "action": "SELL",
+        "cash_after": 34260.1325593548,
+        "cost": 29999.99999997,
+        "event_notes": null,
+        "fill_ratio": 1.0,
+        "layer": 1,
+        "notional": 34260.1325593248,
+        "pnl": 4260.1325593548,
+        "position_after": 0.0,
+        "price": 119.06573735,
+        "quantity": 288.0293504209,
+        "reference_after": 119.06573735,
+        "requested_quantity": 288.0293504209,
+        "timestamp": "2024-04-29T00:00:00"
+      },
+      "metrics": {
+        "alpha": null,
+        "avg_trade_pnl": 4260.1325593548,
+        "beta": null,
+        "buy_trades": 1,
+        "cagr": 0.5100801021,
+        "cagr_pct": 0.5100801021,
+        "hit_rate": 1.0,
+        "layer_pnl": {
+          "1": 4260.1325593548
+        },
+        "mar_ratio": 2.2040559228,
+        "max_drawdown": -0.231427931,
+        "max_drawdown_pct": -0.231427931,
+        "probabilistic_sharpe_ratio": 0.7903638972,
+        "profit_factor": 999.99,
+        "return_kurtosis": 2.458570831,
+        "return_observations": 119,
+        "return_skewness": -0.1544164246,
+        "sell_trades": 1,
+        "sharpe_ratio": 1.1828024651,
+        "sortino_ratio": 1.9563389473,
+        "total_interest_earned": 0.0,
+        "total_return": 0.1420044186,
+        "total_return_pct": 0.1420044186,
+        "total_trades": 2,
+        "volatility": 0.2182555373,
+        "win_rate_pct": 1.0
+      },
+      "trade_count": 2
+    },
+    "dca_hybrid": {
+      "final_cash": 30344.3804135779,
+      "final_equity": 30344.3804135779,
+      "first_trade": {
+        "action": "BUY",
+        "cash_after": 29500.000000001,
+        "cost": 499.999999999,
+        "event_notes": null,
+        "fill_ratio": 1.0,
+        "layer": 0,
+        "notional": 499.999999999,
+        "pnl": null,
+        "position_after": 4.8004891737,
+        "price": 104.052,
+        "quantity": 4.8004891737,
+        "reference_after": 104.052,
+        "requested_quantity": 4.8004891737,
+        "timestamp": "2024-01-01T00:00:00"
+      },
+      "last_trade": {
+        "action": "SELL",
+        "cash_after": 30344.3804135779,
+        "cost": 499.999999999,
+        "event_notes": null,
+        "fill_ratio": 1.0,
+        "layer": 0,
+        "notional": 505.8083735172,
+        "pnl": 5.8083735182,
+        "position_after": 0.0,
+        "price": 119.06573735,
+        "quantity": 4.2523961928,
+        "reference_after": 119.06573735,
+        "requested_quantity": 4.2523961928,
+        "timestamp": "2024-04-29T00:00:00"
+      },
+      "metrics": {
+        "alpha": null,
+        "avg_trade_pnl": 68.8760827156,
+        "beta": null,
+        "buy_trades": 5,
+        "cagr": 0.0357334537,
+        "cagr_pct": 0.0357334537,
+        "hit_rate": 1.0,
+        "layer_pnl": {
+          "0": 79.3725967948,
+          "1": 191.4435935066,
+          "2": 73.5642232766
+        },
+        "mar_ratio": 8.3323396979,
+        "max_drawdown": -0.0042885258,
+        "max_drawdown_pct": -0.0042885258,
+        "probabilistic_sharpe_ratio": 0.0103068338,
+        "profit_factor": 999.99,
+        "return_kurtosis": 5.9387578387,
+        "return_observations": 119,
+        "return_skewness": 1.4313267166,
+        "sell_trades": 5,
+        "sharpe_ratio": -4.2711855352,
+        "sortino_ratio": -11.8974053522,
+        "total_interest_earned": 0.0,
+        "total_return": 0.0114793471,
+        "total_return_pct": 0.0114793471,
+        "total_trades": 10,
+        "volatility": 0.0060304559,
+        "win_rate_pct": 1.0
+      },
+      "trade_count": 10
+    },
+    "dca_simple": {
+      "final_cash": 31535.4725957427,
+      "final_equity": 31535.4725957427,
+      "first_trade": {
+        "action": "BUY",
+        "cash_after": 29000.000000001,
+        "cost": 999.999999999,
+        "event_notes": null,
+        "fill_ratio": 1.0,
+        "layer": 1,
+        "notional": 999.999999999,
+        "pnl": null,
+        "position_after": 9.6009783474,
+        "price": 104.052,
+        "quantity": 9.6009783474,
+        "reference_after": 104.052,
+        "requested_quantity": 9.6009783474,
+        "timestamp": "2024-01-01T00:00:00"
+      },
+      "last_trade": {
+        "action": "SELL",
+        "cash_after": 31535.4725957427,
+        "cost": 999.999999999,
+        "event_notes": null,
+        "fill_ratio": 1.0,
+        "layer": 1,
+        "notional": 1142.0044186442,
+        "pnl": 142.0044186452,
+        "position_after": 0.0,
+        "price": 119.06573735,
+        "quantity": 9.6009783474,
+        "reference_after": 119.06573735,
+        "requested_quantity": 9.6009783474,
+        "timestamp": "2024-04-29T00:00:00"
+      },
+      "metrics": {
+        "alpha": null,
+        "avg_trade_pnl": 85.3040330968,
+        "beta": null,
+        "buy_trades": 18,
+        "cagr": 0.165745462,
+        "cagr_pct": 0.165745462,
+        "hit_rate": 0.6666666667,
+        "layer_pnl": {
+          "1": 142.0044186452,
+          "10": -54.5952303355,
+          "11": 79.6906931864,
+          "12": 150.3733850212,
+          "13": 171.2057307592,
+          "14": 163.7794026805,
+          "15": -20.352391172,
+          "16": -91.342358523,
+          "17": -38.305060206,
+          "18": -10.0359704173,
+          "2": 80.8029143846,
+          "3": 45.7768587642,
+          "4": 45.5945672669,
+          "5": 241.0147209963,
+          "6": 322.6136746362,
+          "7": 191.9314471371,
+          "8": 124.7961195508,
+          "9": -9.4803266321
+        },
+        "mar_ratio": 1.9677707084,
+        "max_drawdown": -0.0842300687,
+        "max_drawdown_pct": -0.0842300687,
+        "probabilistic_sharpe_ratio": 0.7122146853,
+        "profit_factor": 7.8513829525,
+        "return_kurtosis": 3.9626953388,
+        "return_observations": 119,
+        "return_skewness": 0.8955645402,
+        "sell_trades": 18,
+        "sharpe_ratio": 0.7841466873,
+        "sortino_ratio": 1.7161094477,
+        "total_interest_earned": 0.0,
+        "total_return": 0.0511824199,
+        "total_return_pct": 0.0511824199,
+        "total_trades": 36,
+        "volatility": 0.0747194436,
+        "win_rate_pct": 0.6666666667
+      },
+      "trade_count": 36
+    },
+    "martingale_atr": {
+      "final_cash": 30728.7519329783,
+      "final_equity": 30728.7519329783,
+      "first_trade": {
+        "action": "BUY",
+        "cash_after": 28998.4995,
+        "cost": 1001.5005,
+        "event_notes": null,
+        "fill_ratio": 1.0,
+        "layer": 0,
+        "notional": 1001.5005,
+        "pnl": null,
+        "position_after": 9.6153846154,
+        "price": 104.052,
+        "quantity": 9.6153846154,
+        "reference_after": 104.052,
+        "requested_quantity": 9.6153846154,
+        "timestamp": "2024-01-01T00:00:00"
+      },
+      "last_trade": {
+        "action": "SELL",
+        "cash_after": 30728.7519329783,
+        "cost": 1001.5005,
+        "event_notes": null,
+        "fill_ratio": 1.0,
+        "layer": 0,
+        "notional": 1013.1346779653,
+        "pnl": 11.6341779653,
+        "position_after": 0.0,
+        "price": 119.06573735,
+        "quantity": 8.5175538267,
+        "reference_after": 119.06573735,
+        "requested_quantity": 8.5175538267,
+        "timestamp": "2024-04-29T00:00:00"
+      },
+      "metrics": {
+        "alpha": null,
+        "avg_trade_pnl": 145.7503865957,
+        "beta": null,
+        "buy_trades": 5,
+        "cagr": 0.0766147436,
+        "cagr_pct": 0.0766147436,
+        "hit_rate": 1.0,
+        "layer_pnl": {
+          "0": 158.9833907528,
+          "1": 308.6845522902,
+          "2": 261.0839899352
+        },
+        "mar_ratio": 7.0098866694,
+        "max_drawdown": -0.0109295267,
+        "max_drawdown_pct": -0.0109295267,
+        "probabilistic_sharpe_ratio": 0.5426078176,
+        "profit_factor": 999.99,
+        "return_kurtosis": 7.5372213,
+        "return_observations": 119,
+        "return_skewness": 1.6429697979,
+        "sell_trades": 5,
+        "sharpe_ratio": 0.0719099993,
+        "sortino_ratio": 0.1882303193,
+        "total_interest_earned": 0.0,
+        "total_return": 0.0242917311,
+        "total_return_pct": 0.0242917311,
+        "total_trades": 10,
+        "volatility": 0.0144816223,
+        "win_rate_pct": 1.0
+      },
+      "trade_count": 10
+    },
+    "martingale_fixed": {
+      "final_cash": 31678.1562478056,
+      "final_equity": 31678.1562478056,
+      "first_trade": {
+        "action": "BUY",
+        "cash_after": 28998.4995,
+        "cost": 1001.5005,
+        "event_notes": null,
+        "fill_ratio": 1.0,
+        "layer": 0,
+        "notional": 1001.5005,
+        "pnl": null,
+        "position_after": 9.6153846154,
+        "price": 104.052,
+        "quantity": 9.6153846154,
+        "reference_after": 104.052,
+        "requested_quantity": 9.6153846154,
+        "timestamp": "2024-01-01T00:00:00"
+      },
+      "last_trade": {
+        "action": "SELL",
+        "cash_after": 31678.1562478056,
+        "cost": 1001.5005,
+        "event_notes": null,
+        "fill_ratio": 1.0,
+        "layer": 0,
+        "notional": 945.8731628725,
+        "pnl": -55.6273371275,
+        "position_after": 0.0,
+        "price": 119.06573735,
+        "quantity": 7.9520775996,
+        "reference_after": 119.06573735,
+        "requested_quantity": 7.9520775996,
+        "timestamp": "2024-04-29T00:00:00"
+      },
+      "metrics": {
+        "alpha": null,
+        "avg_trade_pnl": 139.8463539838,
+        "beta": null,
+        "buy_trades": 12,
+        "cagr": 0.1820107122,
+        "cagr_pct": 0.1820107122,
+        "hit_rate": 0.9166666667,
+        "layer_pnl": {
+          "0": 176.6303536825,
+          "1": 238.6247003437,
+          "2": 348.386536215,
+          "3": 522.5798043225,
+          "4": 391.9348532419
+        },
+        "mar_ratio": 6.9409224493,
+        "max_drawdown": -0.0262228419,
+        "max_drawdown_pct": -0.0262228419,
+        "probabilistic_sharpe_ratio": 0.9150412655,
+        "profit_factor": 31.1678335592,
+        "return_kurtosis": 6.3841461634,
+        "return_observations": 119,
+        "return_skewness": 1.2493421733,
+        "sell_trades": 12,
+        "sharpe_ratio": 1.8386962203,
+        "sortino_ratio": 3.4832789769,
+        "total_interest_earned": 0.0,
+        "total_return": 0.0559385416,
+        "total_return_pct": 0.0559385416,
+        "total_trades": 24,
+        "volatility": 0.0359133972,
+        "win_rate_pct": 0.9166666667
+      },
+      "trade_count": 24
+    },
+    "martingale_risk_cap": {
+      "final_cash": 31503.4417760189,
+      "final_equity": 31503.4417760189,
+      "first_trade": {
+        "action": "BUY",
+        "cash_after": 28998.4995,
+        "cost": 1001.5005,
+        "event_notes": null,
+        "fill_ratio": 1.0,
+        "layer": 0,
+        "notional": 1001.5005,
+        "pnl": null,
+        "position_after": 9.6153846154,
+        "price": 104.052,
+        "quantity": 9.6153846154,
+        "reference_after": 104.052,
+        "requested_quantity": 9.6153846154,
+        "timestamp": "2024-01-01T00:00:00"
+      },
+      "last_trade": {
+        "action": "SELL",
+        "cash_after": 31503.4417760189,
+        "cost": 1001.5005,
+        "event_notes": null,
+        "fill_ratio": 1.0,
+        "layer": 0,
+        "notional": 945.8731628725,
+        "pnl": -55.6273371275,
+        "position_after": 0.0,
+        "price": 119.06573735,
+        "quantity": 7.9520775996,
+        "reference_after": 119.06573735,
+        "requested_quantity": 7.9520775996,
+        "timestamp": "2024-04-29T00:00:00"
+      },
+      "metrics": {
+        "alpha": null,
+        "avg_trade_pnl": 125.2868146682,
+        "beta": null,
+        "buy_trades": 12,
+        "cagr": 0.1621152897,
+        "cagr_pct": 0.1621152897,
+        "hit_rate": 0.9166666667,
+        "layer_pnl": {
+          "0": 176.6303536825,
+          "1": 238.6247003437,
+          "2": 348.386536215,
+          "3": 522.5798043225,
+          "4": 217.2203814552
+        },
+        "mar_ratio": 6.0650854327,
+        "max_drawdown": -0.0267292673,
+        "max_drawdown_pct": -0.0267292673,
+        "probabilistic_sharpe_ratio": 0.8782668252,
+        "profit_factor": 28.0270311982,
+        "return_kurtosis": 5.7309125627,
+        "return_observations": 119,
+        "return_skewness": 1.0468948055,
+        "sell_trades": 12,
+        "sharpe_ratio": 1.5866126999,
+        "sortino_ratio": 2.8643926269,
+        "total_interest_earned": 0.0,
+        "total_return": 0.0501147259,
+        "total_return_pct": 0.0501147259,
+        "total_trades": 24,
+        "volatility": 0.0341971786,
+        "win_rate_pct": 0.9166666667
+      },
+      "trade_count": 24
+    },
+    "martingale_trailing_tp": {
+      "final_cash": 31001.4220210335,
+      "final_equity": 31001.4220210335,
+      "first_trade": {
+        "action": "BUY",
+        "cash_after": 28998.4995,
+        "cost": 1001.5005,
+        "event_notes": null,
+        "fill_ratio": 1.0,
+        "layer": 0,
+        "notional": 1001.5005,
+        "pnl": null,
+        "position_after": 9.6153846154,
+        "price": 104.052,
+        "quantity": 9.6153846154,
+        "reference_after": 104.052,
+        "requested_quantity": 9.6153846154,
+        "timestamp": "2024-01-01T00:00:00"
+      },
+      "last_trade": {
+        "action": "SELL",
+        "cash_after": 31001.4220210335,
+        "cost": 1001.5005,
+        "event_notes": null,
+        "fill_ratio": 1.0,
+        "layer": 0,
+        "notional": 907.4550845811,
+        "pnl": -94.0454154189,
+        "position_after": 0.0,
+        "price": 119.06573735,
+        "quantity": 7.6290918634,
+        "reference_after": 119.06573735,
+        "requested_quantity": 7.6290918634,
+        "timestamp": "2024-04-29T00:00:00"
+      },
+      "metrics": {
+        "alpha": null,
+        "avg_trade_pnl": 91.0383655485,
+        "beta": null,
+        "buy_trades": 11,
+        "cagr": 0.106206977,
+        "cagr_pct": 0.106206977,
+        "hit_rate": 0.8181818182,
+        "layer_pnl": {
+          "0": 104.9010746068,
+          "1": 172.7781973143,
+          "2": 281.2275568845,
+          "3": 442.515192228
+        },
+        "mar_ratio": 3.935302298,
+        "max_drawdown": -0.0269882639,
+        "max_drawdown_pct": -0.0269882639,
+        "probabilistic_sharpe_ratio": 0.6924608627,
+        "profit_factor": 7.7230642683,
+        "return_kurtosis": 5.2095919134,
+        "return_observations": 119,
+        "return_skewness": 0.6544450792,
+        "sell_trades": 11,
+        "sharpe_ratio": 0.6835595066,
+        "sortino_ratio": 1.1400491057,
+        "total_interest_earned": 0.0,
+        "total_return": 0.033380734,
+        "total_return_pct": 0.033380734,
+        "total_trades": 22,
+        "volatility": 0.0293715736,
+        "win_rate_pct": 0.8181818182
+      },
+      "trade_count": 22
+    },
+    "martingale_vol_adj": {
+      "final_cash": 30534.7700098398,
+      "final_equity": 30534.7700098398,
+      "first_trade": {
+        "action": "BUY",
+        "cash_after": 28998.4995,
+        "cost": 1001.5005,
+        "event_notes": null,
+        "fill_ratio": 1.0,
+        "layer": 0,
+        "notional": 1001.5005,
+        "pnl": null,
+        "position_after": 9.6153846154,
+        "price": 104.052,
+        "quantity": 9.6153846154,
+        "reference_after": 104.052,
+        "requested_quantity": 9.6153846154,
+        "timestamp": "2024-01-01T00:00:00"
+      },
+      "last_trade": {
+        "action": "SELL",
+        "cash_after": 30534.7700098398,
+        "cost": 927.7595601959,
+        "event_notes": null,
+        "fill_ratio": 1.0,
+        "layer": 0,
+        "notional": 918.9640965291,
+        "pnl": -8.7954636667,
+        "position_after": 0.0,
+        "price": 119.06573735,
+        "quantity": 7.7258496103,
+        "reference_after": 119.06573735,
+        "requested_quantity": 7.7258496103,
+        "timestamp": "2024-04-29T00:00:00"
+      },
+      "metrics": {
+        "alpha": null,
+        "avg_trade_pnl": 133.6925024599,
+        "beta": null,
+        "buy_trades": 4,
+        "cagr": 0.0558904168,
+        "cagr_pct": 0.0558904168,
+        "hit_rate": 0.75,
+        "layer_pnl": {
+          "0": 144.2408978474,
+          "1": 390.5291119924
+        },
+        "mar_ratio": 5.7680209694,
+        "max_drawdown": -0.0096897042,
+        "max_drawdown_pct": -0.0096897042,
+        "probabilistic_sharpe_ratio": 0.2397085228,
+        "profit_factor": 61.80066158,
+        "return_kurtosis": 3.630903665,
+        "return_observations": 119,
+        "return_skewness": 0.7750450257,
+        "sell_trades": 4,
+        "sharpe_ratio": -1.1755222543,
+        "sortino_ratio": -2.7728339614,
+        "total_interest_earned": 0.0,
+        "total_return": 0.017825667,
+        "total_return_pct": 0.017825667,
+        "total_trades": 8,
+        "volatility": 0.0105655133,
+        "win_rate_pct": 0.75
+      },
+      "trade_count": 8
+    },
+    "mean_reversion": {
+      "final_cash": 34086.2439551009,
+      "final_equity": 34086.2439551009,
+      "first_trade": {
+        "action": "BUY",
+        "cash_after": 21200.2351529462,
+        "cost": 8799.7648470538,
+        "event_notes": null,
+        "fill_ratio": 1.0,
+        "layer": 1,
+        "notional": 8799.7648470538,
+        "pnl": null,
+        "position_after": 82.2889981362,
+        "price": 106.83048855,
+        "quantity": 82.2889981362,
+        "reference_after": 106.83048855,
+        "requested_quantity": 82.2889981362,
+        "timestamp": "2024-01-25T00:00:00"
+      },
+      "last_trade": {
+        "action": "SELL",
+        "cash_after": 34086.2439551009,
+        "cost": 10116.8093968625,
+        "event_notes": null,
+        "fill_ratio": 1.0,
+        "layer": 1,
+        "notional": 9800.2914050826,
+        "pnl": -316.5179917799,
+        "position_after": 0.0,
+        "price": 119.06573735,
+        "quantity": 82.3923130611,
+        "reference_after": 119.06573735,
+        "requested_quantity": 82.3923130611,
+        "timestamp": "2024-04-29T00:00:00"
+      },
+      "metrics": {
+        "alpha": null,
+        "avg_trade_pnl": 454.0271061223,
+        "beta": null,
+        "buy_trades": 9,
+        "cagr": 0.4798525647,
+        "cagr_pct": 0.4798525647,
+        "hit_rate": 0.6666666667,
+        "layer_pnl": {
+          "1": 1506.9465900032,
+          "2": 1423.5450128019,
+          "3": 1155.7523522958
+        },
+        "mar_ratio": 4.8384248727,
+        "max_drawdown": -0.0991753675,
+        "max_drawdown_pct": -0.0991753675,
+        "probabilistic_sharpe_ratio": 0.9171294088,
+        "profit_factor": 7.4402676964,
+        "return_kurtosis": 3.9250284504,
+        "return_observations": 119,
+        "return_skewness": 0.1849397953,
+        "sell_trades": 9,
+        "sharpe_ratio": 2.002967508,
+        "sortino_ratio": 2.7544567084,
+        "total_interest_earned": 0.0,
+        "total_return": 0.1362081318,
+        "total_return_pct": 0.1362081318,
+        "total_trades": 18,
+        "volatility": 0.1132881755,
+        "win_rate_pct": 0.6666666667
+      },
+      "trade_count": 18
+    },
+    "regra_a_grid": {
+      "final_cash": 32583.3928999842,
+      "final_equity": 32583.3928999842,
+      "first_trade": {
+        "action": "BUY",
+        "cash_after": 19984.995,
+        "cost": 10015.005,
+        "event_notes": null,
+        "fill_ratio": 1.0,
+        "layer": 1,
+        "notional": 10015.005,
+        "pnl": null,
+        "position_after": 96.1538461538,
+        "price": 104.052,
+        "quantity": 96.1538461538,
+        "reference_after": 104.052,
+        "requested_quantity": 96.1538461538,
+        "timestamp": "2024-01-01T00:00:00"
+      },
+      "last_trade": {
+        "action": "SELL",
+        "cash_after": 32583.3928999842,
+        "cost": 3274.4392201251,
+        "event_notes": null,
+        "fill_ratio": 1.0,
+        "layer": 1,
+        "notional": 3739.4240579684,
+        "pnl": 464.9848378432,
+        "position_after": 0.0,
+        "price": 119.06573735,
+        "quantity": 31.4378200522,
+        "reference_after": 119.06573735,
+        "requested_quantity": 31.4378200522,
+        "timestamp": "2024-04-29T00:00:00"
+      },
+      "metrics": {
+        "alpha": null,
+        "avg_trade_pnl": 21.5282741665,
+        "beta": null,
+        "buy_trades": 58,
+        "cagr": 0.2905628892,
+        "cagr_pct": 0.2905628892,
+        "hit_rate": 0.9,
+        "layer_pnl": {
+          "1": 1316.4472005404,
+          "10": 24.9548008045,
+          "11": 34.7147992296,
+          "12": 33.9918302433,
+          "13": 33.22832094,
+          "14": 32.420763023,
+          "15": 31.5652313684,
+          "16": 31.6225731248,
+          "17": 31.6855244009,
+          "18": 31.7548415364,
+          "19": 28.4742529804,
+          "2": 25.7588504248,
+          "20": 27.5139623477,
+          "21": 26.6104569554,
+          "22": 25.7588504248,
+          "23": 23.4742960736,
+          "24": 22.7912720416,
+          "25": 21.5256685313,
+          "26": 21.5256685313,
+          "27": 34.748590397,
+          "28": 22.1425699672,
+          "29": 33.5976548821,
+          "3": 25.7588504248,
+          "30": 33.6273664275,
+          "31": 23.4742960736,
+          "32": 33.0083758985,
+          "33": 24.1944368706,
+          "34": 32.357368618,
+          "35": 31.6717945793,
+          "36": 30.9488255929,
+          "37": 30.9928742066,
+          "38": 27.5139623477,
+          "39": 27.5139623477,
+          "4": 24.9548008045,
+          "40": 29.329784635,
+          "41": 28.4742529804,
+          "42": 28.4742529804,
+          "43": 25.7588504248,
+          "44": 24.9548008045,
+          "45": 22.1425699672,
+          "46": 21.5256685313,
+          "47": 18.2810123353,
+          "48": 18.2810123353,
+          "49": 18.2810123353,
+          "5": 24.9548008045,
+          "50": -72.2296280262,
+          "51": 19.3025009274,
+          "52": -49.9271270988,
+          "53": 20.3993452353,
+          "54": 20.3993452353,
+          "55": -26.5277818635,
+          "56": 21.5791441547,
+          "57": 21.5791441547,
+          "58": -1.9486377088,
+          "6": 24.1944368706,
+          "7": 24.1944368706,
+          "8": 24.1944368706,
+          "9": 35.4003732684
+        },
+        "mar_ratio": 3.3875464598,
+        "max_drawdown": -0.0857738462,
+        "max_drawdown_pct": -0.0857738462,
+        "probabilistic_sharpe_ratio": 0.8951315452,
+        "profit_factor": 17.3366448791,
+        "return_kurtosis": 3.173361727,
+        "return_observations": 119,
+        "return_skewness": -0.4061277495,
+        "sell_trades": 120,
+        "sharpe_ratio": 1.8659399107,
+        "sortino_ratio": 2.6793006077,
+        "total_interest_earned": 0.0,
+        "total_return": 0.0861130967,
+        "total_return_pct": 0.0861130967,
+        "total_trades": 178,
+        "volatility": 0.0688117739,
+        "win_rate_pct": 0.9
+      },
+      "trade_count": 178
+    },
+    "trend_ma_cross": {
+      "final_cash": 38976.912166543,
+      "final_equity": 38976.912166543,
+      "first_trade": {
+        "action": "BUY",
+        "cash_after": 1000.000000029,
+        "cost": 28999.999999971,
+        "event_notes": null,
+        "fill_ratio": 1.0,
+        "layer": 1,
+        "notional": 28999.999999971,
+        "pnl": null,
+        "position_after": 253.3024717923,
+        "price": 114.37325805,
+        "quantity": 253.3024717923,
+        "reference_after": 114.37325805,
+        "requested_quantity": 253.3024717923,
+        "timestamp": "2024-01-16T00:00:00"
+      },
+      "last_trade": {
+        "action": "SELL",
+        "cash_after": 38976.912166543,
+        "cost": 32420.4797180837,
+        "event_notes": null,
+        "fill_ratio": 1.0,
+        "layer": 1,
+        "notional": 37976.9121665105,
+        "pnl": 5556.4324484269,
+        "position_after": 0.0,
+        "price": 124.37148315,
+        "quantity": 305.6562978167,
+        "reference_after": 124.37148315,
+        "requested_quantity": 305.6562978167,
+        "timestamp": "2024-04-21T00:00:00"
+      },
+      "metrics": {
+        "alpha": null,
+        "avg_trade_pnl": 2992.3040555143,
+        "beta": null,
+        "buy_trades": 3,
+        "cagr": 1.233264342,
+        "cagr_pct": 1.233264342,
+        "hit_rate": 0.6666666667,
+        "layer_pnl": {
+          "1": 8976.912166543
+        },
+        "mar_ratio": 12.8305089762,
+        "max_drawdown": -0.0961196742,
+        "max_drawdown_pct": -0.0961196742,
+        "probabilistic_sharpe_ratio": 0.9928553533,
+        "profit_factor": 7.6583428597,
+        "return_kurtosis": 4.1716264389,
+        "return_observations": 119,
+        "return_skewness": 0.5863070918,
+        "sell_trades": 3,
+        "sharpe_ratio": 3.4083724752,
+        "sortino_ratio": 5.1627141416,
+        "total_interest_earned": 0.0,
+        "total_return": 0.2992304056,
+        "total_return_pct": 0.2992304056,
+        "total_trades": 6,
+        "volatility": 0.1514684186,
+        "win_rate_pct": 0.6666666667
+      },
+      "trade_count": 6
+    }
+  }
+}

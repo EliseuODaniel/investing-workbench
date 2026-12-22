@@ -3,6 +3,18 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import InvestmentResultChartPanel from './InvestmentResultChartPanel';
 
+vi.mock('../charts/LightweightSeriesChart', () => ({
+  default: ({
+    data,
+  }: {
+    data: Array<Record<string, unknown>>;
+  }) => (
+    <div data-testid="mock-lw-chart">
+      <span>{data.length} ponto(s)</span>
+    </div>
+  ),
+}));
+
 vi.mock('../charts/InteractiveSeriesChart', () => ({
   default: ({
     title,
@@ -43,7 +55,7 @@ const realChart = {
 };
 
 describe('InvestmentResultChartPanel', () => {
-  it('renders the selected chart mode and exposes mode controls', async () => {
+  it('renders the selected chart mode in 60fps canvas and exposes mode controls', async () => {
     const user = userEvent.setup();
     const onChartModeChange = vi.fn();
 
@@ -57,11 +69,10 @@ describe('InvestmentResultChartPanel', () => {
       />
     );
 
-    expect(screen.getByText('Evolucao do patrimonio em poder de compra')).toBeTruthy();
+    expect(screen.getByText('Evolução do patrimônio em poder de compra')).toBeTruthy();
     expect(screen.getByText('2 ponto(s)')).toBeTruthy();
 
-    await user.click(screen.getByRole('button', { name: 'Visao nominal' }));
-
+    await user.click(screen.getByRole('button', { name: 'Visão nominal' }));
     expect(onChartModeChange).toHaveBeenCalledWith('nominal');
 
     await user.click(screen.getByRole('tab', { name: 'Risco × retorno' }));

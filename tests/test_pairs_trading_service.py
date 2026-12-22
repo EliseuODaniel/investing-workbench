@@ -154,8 +154,8 @@ def test_pairs_service_applies_borrow_snapshot_overrides(monkeypatch, tmp_path) 
     assets = {asset["ticker"]: asset for asset in payload["assets"]}
     assert payload["quality_report"]["borrow_override_count"] == 2
     assert payload["quality_report"]["borrow_snapshot_path"] == str(borrow_snapshot_path)
-    assert payload["quality_report"]["borrow_snapshot_managed_path"] == str(
-        Path("data/pairs_borrow__borrow_snapshot.csv")
+    assert payload["quality_report"]["borrow_snapshot_managed_path"] == (
+        Path("data/pairs_borrow__borrow_snapshot.csv").as_posix()
     )
     assert payload["quality_report"]["borrow_snapshot_dataset_id"].startswith(
         "pairs_borrow__borrow_snapshot"

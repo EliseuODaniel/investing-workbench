@@ -1,0 +1,2314 @@
+{
+  "cotahist": {
+    "audit": {
+      "checks": [
+        {
+          "check_id": "dataset_file",
+          "details": {},
+          "message": "Dataset file is readable.",
+          "status": "passed"
+        },
+        {
+          "check_id": "loaded_frame_identity",
+          "details": {
+            "row_count": 3
+          },
+          "message": "The loaded simulation frame exactly matches the receipted dataset subset.",
+          "status": "passed"
+        },
+        {
+          "check_id": "assurance_level",
+          "details": {},
+          "message": "Manifest declares authoritative_point_in_time.",
+          "status": "passed"
+        },
+        {
+          "check_id": "schema_version",
+          "details": {
+            "expected": "iwb.market-data-manifest.v1",
+            "observed": "iwb.market-data-manifest.v1"
+          },
+          "message": "Manifest schema is supported.",
+          "status": "passed"
+        },
+        {
+          "check_id": "dataset_checksum",
+          "details": {
+            "actual": "b569d0cb22d33f86beff231d16f74e16e6ee64ffbc3081c5fa1134b83971bdc7",
+            "expected": "b569d0cb22d33f86beff231d16f74e16e6ee64ffbc3081c5fa1134b83971bdc7"
+          },
+          "message": "Dataset checksum matches the receipt.",
+          "status": "passed"
+        },
+        {
+          "check_id": "source_receipt",
+          "details": {
+            "missing_fields": [],
+            "official_hostname": "www.b3.com.br",
+            "retrieved_at_valid": true,
+            "source_type": "official_exchange"
+          },
+          "message": "Source receipt is complete.",
+          "status": "passed"
+        },
+        {
+          "check_id": "revision_policy",
+          "details": {
+            "observed": "append_only_vintages"
+          },
+          "message": "Revision policy preserves historical vintages.",
+          "status": "passed"
+        },
+        {
+          "check_id": "survivorship_policy",
+          "details": {
+            "observed": "single_instrument"
+          },
+          "message": "Universe policy avoids current-constituent substitution.",
+          "status": "passed"
+        },
+        {
+          "check_id": "coverage",
+          "details": {
+            "declared": {
+              "end": "2025-01-06T00:00:00",
+              "start": "2025-01-02T00:00:00"
+            },
+            "frame_end": "2025-01-06T00:00:00",
+            "frame_start": "2025-01-02T00:00:00"
+          },
+          "message": "Manifest coverage contains the audited frame.",
+          "status": "passed"
+        },
+        {
+          "check_id": "bar_interval",
+          "details": {
+            "expected": "1d",
+            "observed": "1d"
+          },
+          "message": "Manifest bar interval matches the simulation request.",
+          "status": "passed"
+        },
+        {
+          "check_id": "asset_identity",
+          "details": {
+            "expected": "PETR4",
+            "observed": "PETR4"
+          },
+          "message": "Manifest asset matches the simulation request.",
+          "status": "passed"
+        },
+        {
+          "check_id": "observation_availability",
+          "details": {
+            "column": "Available At",
+            "evaluated_rows": 2,
+            "invalid_timestamps": 0,
+            "violations": 0
+          },
+          "message": "Every observation was available no later than the next decision bar.",
+          "status": "passed"
+        }
+      ],
+      "limitations": [
+        "Raw prices do not provide complete economic returns without point-in-time corporate actions.",
+        "B3 COTAHIST prices are raw and exclude inflation and corporate-action adjustments.",
+        "Provide point-in-time dividends and split events before interpreting total return.",
+        "This is an end-of-day quote history, not an order-book or execution tape."
+      ],
+      "observed_level": "authoritative_point_in_time",
+      "requirement": "authoritative_point_in_time",
+      "requirement_met": true,
+      "status": "passed"
+    },
+    "limitations": [
+      "B3 COTAHIST prices are raw and exclude inflation and corporate-action adjustments.",
+      "Provide point-in-time dividends and split events before interpreting total return.",
+      "This is an end-of-day quote history, not an order-book or execution tape."
+    ],
+    "parsed_rows": [
+      {
+        "Adj Close": 38.0,
+        "Available At": "2025-01-02T21:00:00Z",
+        "Close": 38.0,
+        "Dividends": 0.0,
+        "Financial Volume": 3800000.0,
+        "High": 38.3,
+        "ISIN": "BRPETRACNPR6",
+        "Low": 37.5,
+        "Open": 37.8,
+        "Stock Splits": 0.0,
+        "Trade Count": 123,
+        "Volume": 100000,
+        "date": "2025-01-02"
+      },
+      {
+        "Adj Close": 38.5,
+        "Available At": "2025-01-03T21:00:00Z",
+        "Close": 38.5,
+        "Dividends": 0.0,
+        "Financial Volume": 4620000.0,
+        "High": 38.8,
+        "ISIN": "BRPETRACNPR6",
+        "Low": 38.0,
+        "Open": 38.3,
+        "Stock Splits": 0.0,
+        "Trade Count": 123,
+        "Volume": 120000,
+        "date": "2025-01-03"
+      },
+      {
+        "Adj Close": 39.1,
+        "Available At": "2025-01-06T21:00:00Z",
+        "Close": 39.1,
+        "Dividends": 0.0,
+        "Financial Volume": 3714500.0,
+        "High": 39.4,
+        "ISIN": "BRPETRACNPR6",
+        "Low": 38.6,
+        "Open": 38.9,
+        "Stock Splits": 0.0,
+        "Trade Count": 123,
+        "Volume": 95000,
+        "date": "2025-01-06"
+      }
+    ],
+    "raw_fixed_width_lines": [
+      "012025010202PETR4       010PETROBRAS   PN           R$  00000000037800000000003830000000000375000000000037950000000003800                          00123000000000000100000000000000380000000                                          BRPETRACNPR6   ",
+      "012025010302PETR4       010PETROBRAS   PN           R$  00000000038300000000003880000000000380000000000038450000000003850                          00123000000000000120000000000000462000000                                          BRPETRACNPR6   ",
+      "012025010602PETR4       010PETROBRAS   PN           R$  00000000038900000000003940000000000386000000000039050000000003910                          00123000000000000095000000000000371450000                                          BRPETRACNPR6   "
+    ],
+    "row_count": 3,
+    "ticker": "PETR4.SA"
+  },
+  "mcp_contract": {
+    "resource_count": 2,
+    "resource_template_count": 4,
+    "resource_templates": [
+      {
+        "description": "Current persisted state and event timeline for one backtest job.",
+        "mimeType": "application/json",
+        "name": "backtest-job",
+        "title": "Backtest job manifest",
+        "uriTemplate": "iwb://backtest-jobs/{job_id}"
+      },
+      {
+        "description": "Full metadata, preview, validation, and provenance for one catalogued dataset.",
+        "mimeType": "application/json",
+        "name": "dataset-detail",
+        "title": "Dataset detail",
+        "uriTemplate": "iwb://datasets/{dataset_id}"
+      },
+      {
+        "description": "Persisted reproducibility manifest for one backtest run.",
+        "mimeType": "application/json",
+        "name": "run-manifest",
+        "title": "Backtest run manifest",
+        "uriTemplate": "iwb://runs/{run_id}/manifest"
+      },
+      {
+        "description": "Complete result payload. Prefer iwb.get_run for a context-bounded summary.",
+        "mimeType": "application/json",
+        "name": "run-result",
+        "title": "Complete backtest run result",
+        "uriTemplate": "iwb://runs/{run_id}/result"
+      }
+    ],
+    "resources": [
+      {
+        "description": "Full curated catalog, presets, source registry, and methodology metadata.",
+        "mimeType": "application/json",
+        "name": "investment-catalog",
+        "title": "Complete investment catalog",
+        "uri": "iwb://catalog/investments"
+      },
+      {
+        "description": "Canonical methodology, validation scope, and non-decision-grade limitations.",
+        "mimeType": "text/markdown",
+        "name": "simulation-validation",
+        "title": "Simulation validation and limits",
+        "uri": "iwb://docs/simulation-validation"
+      }
+    ],
+    "tool_count": 10,
+    "tools": [
+      {
+        "_meta": {
+          "iwb/schemaVersion": "investing-workbench.mcp.v1"
+        },
+        "annotations": {
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
+        },
+        "description": "Compare bounded alternatives with equal cash flows and return LLM-sized evidence.",
+        "inputSchema": {
+          "$defs": {
+            "CompareInvestmentsInput": {
+              "additionalProperties": false,
+              "properties": {
+                "asset_ids": {
+                  "items": {
+                    "maxLength": 160,
+                    "minLength": 1,
+                    "pattern": "^[A-Za-z0-9^][A-Za-z0-9_.:^+-]*$",
+                    "type": "string"
+                  },
+                  "maxItems": 12,
+                  "title": "Asset Ids",
+                  "type": "array"
+                },
+                "benchmark_ids": {
+                  "items": {
+                    "maxLength": 160,
+                    "minLength": 1,
+                    "pattern": "^[A-Za-z0-9^][A-Za-z0-9_.:^+-]*$",
+                    "type": "string"
+                  },
+                  "maxItems": 5,
+                  "title": "Benchmark Ids",
+                  "type": "array"
+                },
+                "custom_portfolios": {
+                  "items": {
+                    "$ref": "#/$defs/CustomPortfolioInput"
+                  },
+                  "maxItems": 5,
+                  "title": "Custom Portfolios",
+                  "type": "array"
+                },
+                "decision_profile": {
+                  "$ref": "#/$defs/DecisionProfileInput"
+                },
+                "end_date": {
+                  "anyOf": [
+                    {
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "End Date"
+                },
+                "fixed_income_study_mode": {
+                  "default": "auto",
+                  "enum": [
+                    "auto",
+                    "index_duration",
+                    "retail_treasury",
+                    "both"
+                  ],
+                  "title": "Fixed Income Study Mode",
+                  "type": "string"
+                },
+                "fixed_income_tax_treatment": {
+                  "default": "gross",
+                  "enum": [
+                    "gross",
+                    "net",
+                    "both"
+                  ],
+                  "title": "Fixed Income Tax Treatment",
+                  "type": "string"
+                },
+                "fixed_income_window_frequency": {
+                  "default": "monthly",
+                  "enum": [
+                    "monthly",
+                    "daily"
+                  ],
+                  "title": "Fixed Income Window Frequency",
+                  "type": "string"
+                },
+                "initial_capital": {
+                  "default": 10000.0,
+                  "exclusiveMinimum": 0.0,
+                  "maximum": 1000000000000.0,
+                  "title": "Initial Capital",
+                  "type": "number"
+                },
+                "monthly_contribution": {
+                  "default": 0.0,
+                  "maximum": 1000000000.0,
+                  "minimum": 0.0,
+                  "title": "Monthly Contribution",
+                  "type": "number"
+                },
+                "start_date": {
+                  "default": "2021-01-01",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                  "title": "Start Date",
+                  "type": "string"
+                }
+              },
+              "title": "CompareInvestmentsInput",
+              "type": "object"
+            },
+            "CustomPortfolioInput": {
+              "additionalProperties": false,
+              "properties": {
+                "components": {
+                  "items": {
+                    "$ref": "#/$defs/PortfolioComponentInput"
+                  },
+                  "maxItems": 20,
+                  "minItems": 1,
+                  "title": "Components",
+                  "type": "array"
+                },
+                "description": {
+                  "anyOf": [
+                    {
+                      "maxLength": 500,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Description"
+                },
+                "label": {
+                  "maxLength": 120,
+                  "minLength": 1,
+                  "title": "Label",
+                  "type": "string"
+                },
+                "portfolio_id": {
+                  "anyOf": [
+                    {
+                      "maxLength": 160,
+                      "minLength": 1,
+                      "pattern": "^[A-Za-z0-9^][A-Za-z0-9_.:^+-]*$",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Portfolio Id"
+                },
+                "rebalance_frequency": {
+                  "const": "monthly",
+                  "default": "monthly",
+                  "title": "Rebalance Frequency",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label",
+                "components"
+              ],
+              "title": "CustomPortfolioInput",
+              "type": "object"
+            },
+            "DecisionProfileInput": {
+              "additionalProperties": false,
+              "properties": {
+                "horizon_years": {
+                  "default": 5,
+                  "maximum": 40,
+                  "minimum": 1,
+                  "title": "Horizon Years",
+                  "type": "integer"
+                },
+                "liquidity_need": {
+                  "default": "monthly",
+                  "enum": [
+                    "daily",
+                    "monthly",
+                    "long_term"
+                  ],
+                  "title": "Liquidity Need",
+                  "type": "string"
+                },
+                "mark_to_market_tolerance": {
+                  "default": "medium",
+                  "enum": [
+                    "low",
+                    "medium",
+                    "high"
+                  ],
+                  "title": "Mark To Market Tolerance",
+                  "type": "string"
+                },
+                "monthly_income_target": {
+                  "default": 0.0,
+                  "maximum": 1000000000.0,
+                  "minimum": 0.0,
+                  "title": "Monthly Income Target",
+                  "type": "number"
+                },
+                "objective": {
+                  "default": "balanced",
+                  "enum": [
+                    "balanced",
+                    "reserve",
+                    "real_return",
+                    "income",
+                    "growth",
+                    "retirement"
+                  ],
+                  "title": "Objective",
+                  "type": "string"
+                },
+                "tax_view": {
+                  "default": "gross",
+                  "enum": [
+                    "gross",
+                    "net",
+                    "both"
+                  ],
+                  "title": "Tax View",
+                  "type": "string"
+                }
+              },
+              "title": "DecisionProfileInput",
+              "type": "object"
+            },
+            "PortfolioComponentInput": {
+              "additionalProperties": false,
+              "properties": {
+                "component_id": {
+                  "maxLength": 160,
+                  "minLength": 1,
+                  "pattern": "^[A-Za-z0-9^][A-Za-z0-9_.:^+-]*$",
+                  "title": "Component Id",
+                  "type": "string"
+                },
+                "weight": {
+                  "exclusiveMinimum": 0.0,
+                  "maximum": 1.0,
+                  "title": "Weight",
+                  "type": "number"
+                }
+              },
+              "required": [
+                "component_id",
+                "weight"
+              ],
+              "title": "PortfolioComponentInput",
+              "type": "object"
+            }
+          },
+          "properties": {
+            "request": {
+              "$ref": "#/$defs/CompareInvestmentsInput"
+            }
+          },
+          "required": [
+            "request"
+          ],
+          "title": "compare_investmentsArguments",
+          "type": "object"
+        },
+        "name": "iwb.compare_investments",
+        "outputSchema": {
+          "$defs": {
+            "InvestmentResultSummary": {
+              "additionalProperties": false,
+              "properties": {
+                "annual_volatility": {
+                  "title": "Annual Volatility",
+                  "type": "number"
+                },
+                "availability_end": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Availability End"
+                },
+                "availability_start": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Availability Start"
+                },
+                "cagr": {
+                  "title": "Cagr",
+                  "type": "number"
+                },
+                "category_label": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Category Label"
+                },
+                "final_value": {
+                  "title": "Final Value",
+                  "type": "number"
+                },
+                "final_value_net": {
+                  "title": "Final Value Net",
+                  "type": "number"
+                },
+                "final_value_real": {
+                  "title": "Final Value Real",
+                  "type": "number"
+                },
+                "final_value_real_net": {
+                  "title": "Final Value Real Net",
+                  "type": "number"
+                },
+                "instrument_id": {
+                  "title": "Instrument Id",
+                  "type": "string"
+                },
+                "invested_total": {
+                  "title": "Invested Total",
+                  "type": "number"
+                },
+                "label": {
+                  "title": "Label",
+                  "type": "string"
+                },
+                "max_drawdown": {
+                  "title": "Max Drawdown",
+                  "type": "number"
+                },
+                "rank": {
+                  "title": "Rank",
+                  "type": "integer"
+                },
+                "real_cagr": {
+                  "title": "Real Cagr",
+                  "type": "number"
+                },
+                "real_cagr_net": {
+                  "title": "Real Cagr Net",
+                  "type": "number"
+                },
+                "risk_label": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Risk Label"
+                },
+                "source_kind": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Source Kind"
+                },
+                "total_return_on_invested": {
+                  "title": "Total Return On Invested",
+                  "type": "number"
+                }
+              },
+              "required": [
+                "rank",
+                "instrument_id",
+                "label",
+                "invested_total",
+                "final_value",
+                "final_value_net",
+                "final_value_real",
+                "final_value_real_net",
+                "total_return_on_invested",
+                "cagr",
+                "real_cagr",
+                "real_cagr_net",
+                "annual_volatility",
+                "max_drawdown"
+              ],
+              "title": "InvestmentResultSummary",
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "assumptions": {
+              "items": {},
+              "title": "Assumptions",
+              "type": "array"
+            },
+            "benchmarks": {
+              "items": {
+                "$ref": "#/$defs/InvestmentResultSummary"
+              },
+              "title": "Benchmarks",
+              "type": "array"
+            },
+            "data_sources": {
+              "items": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "title": "Data Sources",
+              "type": "array"
+            },
+            "disclaimer": {
+              "title": "Disclaimer",
+              "type": "string"
+            },
+            "leaders": {
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "title": "Leaders",
+              "type": "object"
+            },
+            "methodology": {
+              "additionalProperties": true,
+              "title": "Methodology",
+              "type": "object"
+            },
+            "omitted_sections": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Omitted Sections",
+              "type": "array"
+            },
+            "reproduction_command": {
+              "title": "Reproduction Command",
+              "type": "string"
+            },
+            "request": {
+              "additionalProperties": true,
+              "title": "Request",
+              "type": "object"
+            },
+            "results": {
+              "items": {
+                "$ref": "#/$defs/InvestmentResultSummary"
+              },
+              "title": "Results",
+              "type": "array"
+            },
+            "schema_version": {
+              "const": "investing-workbench.mcp.v1",
+              "default": "investing-workbench.mcp.v1",
+              "title": "Schema Version",
+              "type": "string"
+            },
+            "study_quality": {
+              "additionalProperties": true,
+              "title": "Study Quality",
+              "type": "object"
+            },
+            "warning_count": {
+              "title": "Warning Count",
+              "type": "integer"
+            },
+            "warnings": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Warnings",
+              "type": "array"
+            },
+            "warnings_truncated": {
+              "title": "Warnings Truncated",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "request",
+            "results",
+            "benchmarks",
+            "leaders",
+            "study_quality",
+            "methodology",
+            "assumptions",
+            "data_sources",
+            "warnings",
+            "warning_count",
+            "warnings_truncated",
+            "omitted_sections",
+            "reproduction_command",
+            "disclaimer"
+          ],
+          "title": "InvestmentComparisonOutput",
+          "type": "object"
+        },
+        "title": "Compare investments with equal cash flows"
+      },
+      {
+        "_meta": {
+          "iwb/schemaVersion": "investing-workbench.mcp.v1"
+        },
+        "annotations": {
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false,
+          "readOnlyHint": true
+        },
+        "description": "Poll one asynchronous backtest job and receive the next safe action.",
+        "inputSchema": {
+          "properties": {
+            "job_id": {
+              "maxLength": 160,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9^][A-Za-z0-9_.:^+-]*$",
+              "title": "Job Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "job_id"
+          ],
+          "title": "get_backtest_jobArguments",
+          "type": "object"
+        },
+        "name": "iwb.get_backtest_job",
+        "outputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "attempt_count": {
+              "title": "Attempt Count",
+              "type": "integer"
+            },
+            "error": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Error"
+            },
+            "job_id": {
+              "title": "Job Id",
+              "type": "string"
+            },
+            "job_resource_uri": {
+              "title": "Job Resource Uri",
+              "type": "string"
+            },
+            "next_action": {
+              "title": "Next Action",
+              "type": "string"
+            },
+            "progress": {
+              "additionalProperties": true,
+              "title": "Progress",
+              "type": "object"
+            },
+            "result_available": {
+              "title": "Result Available",
+              "type": "boolean"
+            },
+            "result_resource_uri": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Result Resource Uri"
+            },
+            "schema_version": {
+              "const": "investing-workbench.mcp.v1",
+              "default": "investing-workbench.mcp.v1",
+              "title": "Schema Version",
+              "type": "string"
+            },
+            "status": {
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          "required": [
+            "job_id",
+            "status",
+            "progress",
+            "attempt_count",
+            "result_available",
+            "job_resource_uri",
+            "next_action"
+          ],
+          "title": "BacktestJobOutput",
+          "type": "object"
+        },
+        "title": "Poll a backtest job"
+      },
+      {
+        "_meta": {
+          "iwb/schemaVersion": "investing-workbench.mcp.v1"
+        },
+        "annotations": {
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false,
+          "readOnlyHint": true
+        },
+        "description": "Return a compact run result with metrics, quality, integrity, and warnings.",
+        "inputSchema": {
+          "properties": {},
+          "required": [
+            "run_id"
+          ],
+          "title": "get_runArguments",
+          "type": "object"
+        },
+        "name": "iwb.get_run",
+        "outputSchema": {
+          "$defs": {
+            "RunListItem": {
+              "additionalProperties": false,
+              "properties": {
+                "benchmark_names": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "title": "Benchmark Names",
+                  "type": "array"
+                },
+                "data_fingerprint": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Data Fingerprint"
+                },
+                "manifest_resource_uri": {
+                  "title": "Manifest Resource Uri",
+                  "type": "string"
+                },
+                "result_resource_uri": {
+                  "title": "Result Resource Uri",
+                  "type": "string"
+                },
+                "run_quality": {
+                  "anyOf": [
+                    {
+                      "additionalProperties": true,
+                      "type": "object"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Run Quality"
+                },
+                "strategy_names": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "title": "Strategy Names",
+                  "type": "array"
+                }
+              },
+              "required": [
+                "run_id",
+                "manifest_resource_uri",
+                "result_resource_uri"
+              ],
+              "title": "RunListItem",
+              "type": "object"
+            },
+            "StrategyResultSummary": {
+              "additionalProperties": false,
+              "properties": {
+                "metrics": {
+                  "additionalProperties": true,
+                  "title": "Metrics",
+                  "type": "object"
+                },
+                "strategy_name": {
+                  "title": "Strategy Name",
+                  "type": "string"
+                },
+                "trade_count": {
+                  "title": "Trade Count",
+                  "type": "integer"
+                },
+                "warning_count": {
+                  "title": "Warning Count",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "strategy_name",
+                "metrics",
+                "trade_count",
+                "warning_count"
+              ],
+              "title": "StrategyResultSummary",
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "data_info": {
+              "additionalProperties": true,
+              "title": "Data Info",
+              "type": "object"
+            },
+            "disclaimer": {
+              "title": "Disclaimer",
+              "type": "string"
+            },
+            "integrity": {
+              "additionalProperties": true,
+              "title": "Integrity",
+              "type": "object"
+            },
+            "manifest": {
+              "$ref": "#/$defs/RunListItem"
+            },
+            "manifest_resource_uri": {
+              "title": "Manifest Resource Uri",
+              "type": "string"
+            },
+            "result_resource_uri": {
+              "title": "Result Resource Uri",
+              "type": "string"
+            },
+            "run_info": {
+              "additionalProperties": true,
+              "title": "Run Info",
+              "type": "object"
+            },
+            "run_quality": {
+              "anyOf": [
+                {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Run Quality"
+            },
+            "schema_version": {
+              "const": "investing-workbench.mcp.v1",
+              "default": "investing-workbench.mcp.v1",
+              "title": "Schema Version",
+              "type": "string"
+            },
+            "strategies": {
+              "items": {
+                "$ref": "#/$defs/StrategyResultSummary"
+              },
+              "title": "Strategies",
+              "type": "array"
+            },
+            "warning_count": {
+              "title": "Warning Count",
+              "type": "integer"
+            },
+            "warnings": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Warnings",
+              "type": "array"
+            }
+          },
+          "required": [
+            "manifest",
+            "strategies",
+            "data_info",
+            "run_info",
+            "warnings",
+            "warning_count",
+            "integrity",
+            "manifest_resource_uri",
+            "result_resource_uri",
+            "disclaimer"
+          ],
+          "title": "RunDetailOutput",
+          "type": "object"
+        },
+        "title": "Inspect one persisted backtest run"
+      },
+      {
+        "_meta": {
+          "iwb/schemaVersion": "investing-workbench.mcp.v1"
+        },
+        "annotations": {
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false,
+          "readOnlyHint": true
+        },
+        "description": "Inspect one catalogued dataset, including provenance and validation receipts.",
+        "inputSchema": {
+          "properties": {
+            "dataset_id": {
+              "maxLength": 160,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9^][A-Za-z0-9_.:^+-]*$",
+              "title": "Dataset Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "dataset_id"
+          ],
+          "title": "inspect_datasetArguments",
+          "type": "object"
+        },
+        "name": "iwb.inspect_dataset",
+        "outputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "dataset": {
+              "additionalProperties": true,
+              "title": "Dataset",
+              "type": "object"
+            },
+            "preview_rows": {
+              "items": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "title": "Preview Rows",
+              "type": "array"
+            },
+            "provenance": {
+              "additionalProperties": true,
+              "title": "Provenance",
+              "type": "object"
+            },
+            "resource_uri": {
+              "title": "Resource Uri",
+              "type": "string"
+            },
+            "schema_version": {
+              "const": "investing-workbench.mcp.v1",
+              "default": "investing-workbench.mcp.v1",
+              "title": "Schema Version",
+              "type": "string"
+            },
+            "validation": {
+              "additionalProperties": true,
+              "title": "Validation",
+              "type": "object"
+            },
+            "validation_warnings": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Validation Warnings",
+              "type": "array"
+            }
+          },
+          "required": [
+            "dataset",
+            "preview_rows",
+            "validation",
+            "validation_warnings",
+            "provenance",
+            "resource_uri"
+          ],
+          "title": "DatasetDetailOutput",
+          "type": "object"
+        },
+        "title": "Inspect dataset quality and provenance"
+      },
+      {
+        "_meta": {
+          "iwb/schemaVersion": "investing-workbench.mcp.v1"
+        },
+        "annotations": {
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false,
+          "readOnlyHint": true
+        },
+        "description": "List bounded local dataset metadata without reading arbitrary filesystem paths.",
+        "inputSchema": {
+          "properties": {
+            "due_only": {
+              "default": false,
+              "title": "Due Only",
+              "type": "boolean"
+            },
+            "limit": {
+              "default": 20,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            },
+            "query": {
+              "anyOf": [
+                {
+                  "maxLength": 120,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Query"
+            }
+          },
+          "title": "list_datasetsArguments",
+          "type": "object"
+        },
+        "name": "iwb.list_datasets",
+        "outputSchema": {
+          "$defs": {
+            "DatasetSummaryOutput": {
+              "additionalProperties": false,
+              "properties": {
+                "category": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Category"
+                },
+                "data_fingerprint": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Data Fingerprint"
+                },
+                "dataset_id": {
+                  "title": "Dataset Id",
+                  "type": "string"
+                },
+                "end_timestamp": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "End Timestamp"
+                },
+                "format": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Format"
+                },
+                "name": {
+                  "title": "Name",
+                  "type": "string"
+                },
+                "refresh_due": {
+                  "default": false,
+                  "title": "Refresh Due",
+                  "type": "boolean"
+                },
+                "resource_uri": {
+                  "title": "Resource Uri",
+                  "type": "string"
+                },
+                "row_count": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Row Count"
+                },
+                "start_timestamp": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Start Timestamp"
+                }
+              },
+              "required": [
+                "dataset_id",
+                "name",
+                "resource_uri"
+              ],
+              "title": "DatasetSummaryOutput",
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "datasets": {
+              "items": {
+                "$ref": "#/$defs/DatasetSummaryOutput"
+              },
+              "title": "Datasets",
+              "type": "array"
+            },
+            "returned_matches": {
+              "title": "Returned Matches",
+              "type": "integer"
+            },
+            "schema_version": {
+              "const": "investing-workbench.mcp.v1",
+              "default": "investing-workbench.mcp.v1",
+              "title": "Schema Version",
+              "type": "string"
+            },
+            "total_matches": {
+              "title": "Total Matches",
+              "type": "integer"
+            },
+            "truncated": {
+              "title": "Truncated",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "total_matches",
+            "returned_matches",
+            "datasets",
+            "truncated"
+          ],
+          "title": "DatasetListOutput",
+          "type": "object"
+        },
+        "title": "List local research datasets"
+      },
+      {
+        "_meta": {
+          "iwb/schemaVersion": "investing-workbench.mcp.v1"
+        },
+        "annotations": {
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false,
+          "readOnlyHint": true
+        },
+        "description": "List bounded persisted backtest runs and their MCP resource URIs.",
+        "inputSchema": {
+          "properties": {
+            "limit": {
+              "default": 10,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          "title": "list_runsArguments",
+          "type": "object"
+        },
+        "name": "iwb.list_runs",
+        "outputSchema": {
+          "$defs": {
+            "RunListItem": {
+              "additionalProperties": false,
+              "properties": {
+                "benchmark_names": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "title": "Benchmark Names",
+                  "type": "array"
+                },
+                "data_fingerprint": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Data Fingerprint"
+                },
+                "manifest_resource_uri": {
+                  "title": "Manifest Resource Uri",
+                  "type": "string"
+                },
+                "result_resource_uri": {
+                  "title": "Result Resource Uri",
+                  "type": "string"
+                },
+                "run_quality": {
+                  "anyOf": [
+                    {
+                      "additionalProperties": true,
+                      "type": "object"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Run Quality"
+                },
+                "strategy_names": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "title": "Strategy Names",
+                  "type": "array"
+                }
+              },
+              "required": [
+                "run_id",
+                "manifest_resource_uri",
+                "result_resource_uri"
+              ],
+              "title": "RunListItem",
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "returned_matches": {
+              "title": "Returned Matches",
+              "type": "integer"
+            },
+            "runs": {
+              "items": {
+                "$ref": "#/$defs/RunListItem"
+              },
+              "title": "Runs",
+              "type": "array"
+            },
+            "schema_version": {
+              "const": "investing-workbench.mcp.v1",
+              "default": "investing-workbench.mcp.v1",
+              "title": "Schema Version",
+              "type": "string"
+            },
+            "total_matches": {
+              "title": "Total Matches",
+              "type": "integer"
+            },
+            "truncated": {
+              "title": "Truncated",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "total_matches",
+            "returned_matches",
+            "runs",
+            "truncated"
+          ],
+          "title": "RunListOutput",
+          "type": "object"
+        },
+        "title": "List persisted backtest runs"
+      },
+      {
+        "_meta": {
+          "iwb/schemaVersion": "investing-workbench.mcp.v1"
+        },
+        "annotations": {
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true,
+          "readOnlyHint": false
+        },
+        "description": "Rank one bounded preset or universe; rankings are historical, not recommendations.",
+        "inputSchema": {
+          "$defs": {
+            "DecisionProfileInput": {
+              "additionalProperties": false,
+              "properties": {
+                "horizon_years": {
+                  "default": 5,
+                  "maximum": 40,
+                  "minimum": 1,
+                  "title": "Horizon Years",
+                  "type": "integer"
+                },
+                "liquidity_need": {
+                  "default": "monthly",
+                  "enum": [
+                    "daily",
+                    "monthly",
+                    "long_term"
+                  ],
+                  "title": "Liquidity Need",
+                  "type": "string"
+                },
+                "mark_to_market_tolerance": {
+                  "default": "medium",
+                  "enum": [
+                    "low",
+                    "medium",
+                    "high"
+                  ],
+                  "title": "Mark To Market Tolerance",
+                  "type": "string"
+                },
+                "monthly_income_target": {
+                  "default": 0.0,
+                  "maximum": 1000000000.0,
+                  "minimum": 0.0,
+                  "title": "Monthly Income Target",
+                  "type": "number"
+                },
+                "objective": {
+                  "default": "balanced",
+                  "enum": [
+                    "balanced",
+                    "reserve",
+                    "real_return",
+                    "income",
+                    "growth",
+                    "retirement"
+                  ],
+                  "title": "Objective",
+                  "type": "string"
+                },
+                "tax_view": {
+                  "default": "gross",
+                  "enum": [
+                    "gross",
+                    "net",
+                    "both"
+                  ],
+                  "title": "Tax View",
+                  "type": "string"
+                }
+              },
+              "title": "DecisionProfileInput",
+              "type": "object"
+            },
+            "RankInvestmentsInput": {
+              "additionalProperties": false,
+              "properties": {
+                "asset_ids": {
+                  "items": {
+                    "maxLength": 160,
+                    "minLength": 1,
+                    "pattern": "^[A-Za-z0-9^][A-Za-z0-9_.:^+-]*$",
+                    "type": "string"
+                  },
+                  "maxItems": 25,
+                  "title": "Asset Ids",
+                  "type": "array"
+                },
+                "benchmark_ids": {
+                  "items": {
+                    "maxLength": 160,
+                    "minLength": 1,
+                    "pattern": "^[A-Za-z0-9^][A-Za-z0-9_.:^+-]*$",
+                    "type": "string"
+                  },
+                  "maxItems": 5,
+                  "title": "Benchmark Ids",
+                  "type": "array"
+                },
+                "decision_profile": {
+                  "$ref": "#/$defs/DecisionProfileInput"
+                },
+                "end_date": {
+                  "anyOf": [
+                    {
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "End Date"
+                },
+                "initial_capital": {
+                  "default": 10000.0,
+                  "exclusiveMinimum": 0.0,
+                  "maximum": 1000000000000.0,
+                  "title": "Initial Capital",
+                  "type": "number"
+                },
+                "monthly_contribution": {
+                  "default": 0.0,
+                  "maximum": 1000000000.0,
+                  "minimum": 0.0,
+                  "title": "Monthly Contribution",
+                  "type": "number"
+                },
+                "preset_id": {
+                  "default": "first_steps",
+                  "maxLength": 160,
+                  "minLength": 1,
+                  "pattern": "^[A-Za-z0-9^][A-Za-z0-9_.:^+-]*$",
+                  "title": "Preset Id",
+                  "type": "string"
+                },
+                "start_date": {
+                  "default": "2021-01-01",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                  "title": "Start Date",
+                  "type": "string"
+                }
+              },
+              "title": "RankInvestmentsInput",
+              "type": "object"
+            }
+          },
+          "properties": {
+            "request": {
+              "$ref": "#/$defs/RankInvestmentsInput"
+            }
+          },
+          "required": [
+            "request"
+          ],
+          "title": "rank_investmentsArguments",
+          "type": "object"
+        },
+        "name": "iwb.rank_investments",
+        "outputSchema": {
+          "$defs": {
+            "MarketRankingSummary": {
+              "additionalProperties": false,
+              "properties": {
+                "label": {
+                  "title": "Label",
+                  "type": "string"
+                },
+                "methodology": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Methodology"
+                },
+                "metric_label": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Metric Label"
+                },
+                "ranking_id": {
+                  "title": "Ranking Id",
+                  "type": "string"
+                },
+                "rows": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Rows",
+                  "type": "array"
+                }
+              },
+              "required": [
+                "ranking_id",
+                "label",
+                "rows"
+              ],
+              "title": "MarketRankingSummary",
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "as_of_date": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "As Of Date"
+            },
+            "disclaimer": {
+              "title": "Disclaimer",
+              "type": "string"
+            },
+            "rankings": {
+              "items": {
+                "$ref": "#/$defs/MarketRankingSummary"
+              },
+              "title": "Rankings",
+              "type": "array"
+            },
+            "reproduction_command": {
+              "title": "Reproduction Command",
+              "type": "string"
+            },
+            "request": {
+              "additionalProperties": true,
+              "title": "Request",
+              "type": "object"
+            },
+            "schema_version": {
+              "const": "investing-workbench.mcp.v1",
+              "default": "investing-workbench.mcp.v1",
+              "title": "Schema Version",
+              "type": "string"
+            },
+            "screeners": {
+              "items": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "title": "Screeners",
+              "type": "array"
+            },
+            "title": {
+              "title": "Title",
+              "type": "string"
+            },
+            "universe_label": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Universe Label"
+            },
+            "warning_count": {
+              "title": "Warning Count",
+              "type": "integer"
+            },
+            "warnings": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Warnings",
+              "type": "array"
+            }
+          },
+          "required": [
+            "request",
+            "title",
+            "rankings",
+            "screeners",
+            "warnings",
+            "warning_count",
+            "reproduction_command",
+            "disclaimer"
+          ],
+          "title": "MarketRankingsOutput",
+          "type": "object"
+        },
+        "title": "Build historical investment rankings"
+      },
+      {
+        "_meta": {
+          "iwb/schemaVersion": "investing-workbench.mcp.v1"
+        },
+        "annotations": {
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false,
+          "readOnlyHint": true
+        },
+        "description": "Search the curated investment catalog before constructing a comparison.",
+        "inputSchema": {
+          "properties": {
+            "category": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Category"
+            },
+            "include_presets": {
+              "default": true,
+              "title": "Include Presets",
+              "type": "boolean"
+            },
+            "limit": {
+              "default": 20,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            },
+            "query": {
+              "anyOf": [
+                {
+                  "maxLength": 120,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Query"
+            }
+          },
+          "title": "search_investmentsArguments",
+          "type": "object"
+        },
+        "name": "iwb.search_investments",
+        "outputSchema": {
+          "$defs": {
+            "InstrumentSummary": {
+              "additionalProperties": false,
+              "properties": {
+                "category_id": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Category Id"
+                },
+                "category_label": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Category Label"
+                },
+                "description": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Description"
+                },
+                "instrument_id": {
+                  "title": "Instrument Id",
+                  "type": "string"
+                },
+                "label": {
+                  "title": "Label",
+                  "type": "string"
+                },
+                "region_label": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Region Label"
+                },
+                "risk_label": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Risk Label"
+                },
+                "source_kind": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Source Kind"
+                },
+                "ticker": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Ticker"
+                }
+              },
+              "required": [
+                "instrument_id",
+                "label"
+              ],
+              "title": "InstrumentSummary",
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "categories": {
+              "items": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "title": "Categories",
+              "type": "array"
+            },
+            "instruments": {
+              "items": {
+                "$ref": "#/$defs/InstrumentSummary"
+              },
+              "title": "Instruments",
+              "type": "array"
+            },
+            "presets": {
+              "items": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "title": "Presets",
+              "type": "array"
+            },
+            "query": {
+              "additionalProperties": true,
+              "title": "Query",
+              "type": "object"
+            },
+            "returned_matches": {
+              "title": "Returned Matches",
+              "type": "integer"
+            },
+            "schema_version": {
+              "const": "investing-workbench.mcp.v1",
+              "default": "investing-workbench.mcp.v1",
+              "title": "Schema Version",
+              "type": "string"
+            },
+            "sources": {
+              "items": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "title": "Sources",
+              "type": "array"
+            },
+            "total_matches": {
+              "title": "Total Matches",
+              "type": "integer"
+            },
+            "truncated": {
+              "title": "Truncated",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "query",
+            "total_matches",
+            "returned_matches",
+            "instruments",
+            "presets",
+            "categories",
+            "sources",
+            "truncated"
+          ],
+          "title": "InvestmentSearchOutput",
+          "type": "object"
+        },
+        "title": "Search the curated investment catalog"
+      },
+      {
+        "_meta": {
+          "iwb/schemaVersion": "investing-workbench.mcp.v1"
+        },
+        "annotations": {
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": false
+        },
+        "description": "Submit an idempotent bounded backtest job using a config inside configs/.",
+        "inputSchema": {
+          "$defs": {
+            "BacktestJobInput": {
+              "additionalProperties": false,
+              "properties": {
+                "end_date": {
+                  "anyOf": [
+                    {
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "End Date"
+                },
+                "idempotency_key": {
+                  "maxLength": 200,
+                  "minLength": 8,
+                  "pattern": "^[A-Za-z0-9_.:-]+$",
+                  "title": "Idempotency Key",
+                  "type": "string"
+                },
+                "initial_capital": {
+                  "anyOf": [
+                    {
+                      "exclusiveMinimum": 0.0,
+                      "maximum": 1000000000000.0,
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Initial Capital"
+                },
+                "start_date": {
+                  "anyOf": [
+                    {
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Start Date"
+                },
+                "strategies": {
+                  "anyOf": [
+                    {
+                      "items": {
+                        "type": "string"
+                      },
+                      "maxItems": 10,
+                      "type": "array"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Strategies"
+                }
+              },
+              "required": [
+                "idempotency_key"
+              ],
+              "title": "BacktestJobInput",
+              "type": "object"
+            }
+          },
+          "properties": {
+            "request": {
+              "$ref": "#/$defs/BacktestJobInput"
+            }
+          },
+          "required": [
+            "request"
+          ],
+          "title": "submit_backtestArguments",
+          "type": "object"
+        },
+        "name": "iwb.submit_backtest",
+        "outputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "attempt_count": {
+              "title": "Attempt Count",
+              "type": "integer"
+            },
+            "error": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Error"
+            },
+            "job_id": {
+              "title": "Job Id",
+              "type": "string"
+            },
+            "job_resource_uri": {
+              "title": "Job Resource Uri",
+              "type": "string"
+            },
+            "next_action": {
+              "title": "Next Action",
+              "type": "string"
+            },
+            "progress": {
+              "additionalProperties": true,
+              "title": "Progress",
+              "type": "object"
+            },
+            "result_available": {
+              "title": "Result Available",
+              "type": "boolean"
+            },
+            "result_resource_uri": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Result Resource Uri"
+            },
+            "schema_version": {
+              "const": "investing-workbench.mcp.v1",
+              "default": "investing-workbench.mcp.v1",
+              "title": "Schema Version",
+              "type": "string"
+            },
+            "status": {
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          "required": [
+            "job_id",
+            "status",
+            "progress",
+            "attempt_count",
+            "result_available",
+            "job_resource_uri",
+            "next_action"
+          ],
+          "title": "BacktestJobOutput",
+          "type": "object"
+        },
+        "title": "Submit an idempotent backtest job"
+      },
+      {
+        "_meta": {
+          "iwb/schemaVersion": "investing-workbench.mcp.v1"
+        },
+        "annotations": {
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false,
+          "readOnlyHint": true
+        },
+        "description": "Return local readiness, artifact counts, job state, and safe backtest configs.",
+        "inputSchema": {
+          "properties": {},
+          "title": "get_system_statusArguments",
+          "type": "object"
+        },
+        "name": "iwb.system_status",
+        "outputSchema": {
+          "$defs": {
+            "ConfigSummary": {
+              "additionalProperties": false,
+              "properties": {
+                "display_name": {
+                  "title": "Display Name",
+                  "type": "string"
+                },
+                "name": {
+                  "title": "Name",
+                  "type": "string"
+                },
+                "path": {
+                  "title": "Path",
+                  "type": "string"
+                },
+                "strategies": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "title": "Strategies",
+                  "type": "array"
+                }
+              },
+              "required": [
+                "name",
+                "path",
+                "display_name"
+              ],
+              "title": "ConfigSummary",
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "available_configs": {
+              "items": {
+                "$ref": "#/$defs/ConfigSummary"
+              },
+              "title": "Available Configs",
+              "type": "array"
+            },
+            "counts": {
+              "additionalProperties": true,
+              "title": "Counts",
+              "type": "object"
+            },
+            "disclaimer": {
+              "title": "Disclaimer",
+              "type": "string"
+            },
+            "job_runtime": {
+              "additionalProperties": true,
+              "title": "Job Runtime",
+              "type": "object"
+            },
+            "latest": {
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "title": "Latest",
+              "type": "object"
+            },
+            "schema_version": {
+              "const": "investing-workbench.mcp.v1",
+              "default": "investing-workbench.mcp.v1",
+              "title": "Schema Version",
+              "type": "string"
+            },
+            "status": {
+              "title": "Status",
+              "type": "string"
+            },
+            "warnings": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Warnings",
+              "type": "array"
+            }
+          },
+          "required": [
+            "status",
+            "counts",
+            "job_runtime",
+            "latest",
+            "available_configs",
+            "warnings",
+            "disclaimer"
+          ],
+          "title": "SystemStatusOutput",
+          "type": "object"
+        },
+        "title": "Inspect local Investing Workbench readiness"
+      }
+    ]
+  },
+  "schema_version": "iwb.golden.cotahist-and-mcp.v1"
+}

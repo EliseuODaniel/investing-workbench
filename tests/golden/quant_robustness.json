@@ -1,0 +1,1023 @@
+{
+  "cscv_pbo": {
+    "requested_partitions": 8,
+    "result": {
+      "combination_count": 70,
+      "logit_median": 1.0986122887,
+      "median_selected_oos_relative_rank": 0.75,
+      "observation_count": 80,
+      "partition_count": 8,
+      "probability": 0.1714285714,
+      "status": "estimated",
+      "strategy_count": 3
+    },
+    "returns_matrix": {
+      "noisy": [
+        0.0091355048,
+        -0.0132385188,
+        -0.0072610769,
+        -0.0076347579,
+        -0.0239167929,
+        0.0097394496,
+        -0.0093880468,
+        0.0002498824,
+        0.0096149332,
+        0.0089306235,
+        0.0133077022,
+        -0.0019697097,
+        -0.0084659662,
+        -0.0015943642,
+        -0.0337466887,
+        -0.0289422494,
+        -0.0264539922,
+        -0.0199449366,
+        0.0079954845,
+        -0.0181095811,
+        -0.0075632511,
+        0.025984566,
+        -0.0071252794,
+        0.0147503114,
+        -0.0186723536,
+        -0.0041087512,
+        -0.0190004411,
+        -0.0067806615,
+        0.0168061627,
+        -0.0345464085,
+        0.0086884729,
+        0.004754712,
+        -0.0118829991,
+        -0.0289211571,
+        0.0014425902,
+        -0.0105898542,
+        0.0046535242,
+        0.0004370429,
+        0.0320355778,
+        -0.0047871125,
+        -0.0204699499,
+        0.0035855127,
+        0.0043999337,
+        0.0271837515,
+        0.0167022249,
+        0.0071374212,
+        0.0292660578,
+        -0.0237752611,
+        -0.0127950307,
+        -0.0185315188,
+        -0.0077961961,
+        -0.027533723,
+        0.0127030189,
+        -0.0044444539,
+        -0.0294161259,
+        -0.0203115816,
+        0.0062702769,
+        0.0167625314,
+        0.0399346178,
+        0.0582772493,
+        0.0082881887,
+        -0.0197907624,
+        -0.0426409256,
+        0.0053542292,
+        -0.0162588219,
+        -0.0083071452,
+        -0.012241936,
+        -0.0028158177,
+        0.0213196046,
+        0.0031409713,
+        -0.0031726967,
+        -0.0207130751,
+        -0.0334936589,
+        -0.0097261582,
+        -0.001075651,
+        0.0353585983,
+        0.0026054904,
+        0.0196547902,
+        -0.009985912,
+        -0.0236988753
+      ],
+      "stable": [
+        0.0040471708,
+        -0.0093998411,
+        0.008504512,
+        0.0104056472,
+        -0.0185103519,
+        -0.0120217951,
+        0.002278404,
+        -0.0021624259,
+        0.0008319884,
+        -0.0075304393,
+        0.0097939797,
+        0.0087779194,
+        0.001660307,
+        0.0122724121,
+        0.0056750934,
+        -0.0075929246,
+        0.0046875078,
+        -0.008588826,
+        0.009784503,
+        0.0005007409,
+        -0.0008486236,
+        -0.0058092954,
+        0.0132254134,
+        -0.0005452948,
+        -0.0032832782,
+        -0.0025213355,
+        0.0063230919,
+        0.0046544406,
+        0.0051273261,
+        0.00530821,
+        0.022416476,
+        -0.0030641502,
+        -0.0041224273,
+        -0.0071377273,
+        0.0071597942,
+        0.0122897229,
+        -0.0001394746,
+        -0.0074015648,
+        -0.0072448122,
+        0.0075059279,
+        0.0084325417,
+        0.0064315427,
+        -0.0056550971,
+        0.0033216132,
+        0.0021668581,
+        0.003186886,
+        0.0097142878,
+        0.0032359555,
+        0.0077891356,
+        0.0016757907,
+        0.003891194,
+        0.0073128823,
+        -0.0135715582,
+        -0.0021967122,
+        -0.0037037265,
+        -0.0053887785,
+        -0.0017514225,
+        0.0159494131,
+        -0.0076583112,
+        0.0106827835,
+        -0.0158286977,
+        -0.0023488503,
+        0.0026275307,
+        0.0068622233,
+        0.0081122658,
+        0.0089334724,
+        -0.0024872507,
+        -0.0036235179,
+        0.0095797588,
+        -0.0009130432,
+        -0.0117568632,
+        -0.0103328721,
+        -0.0081945229,
+        0.0059716074,
+        0.0024242574,
+        0.0079048535,
+        -0.0032725265,
+        0.0025853969,
+        0.0072559039,
+        -0.0020934654
+      ],
+      "weak": [
+        -0.0098511676,
+        -0.0074522606,
+        0.0210846973,
+        -0.0084138668,
+        0.008184892,
+        -0.0092292718,
+        0.0091157301,
+        0.0036495097,
+        -0.001766379,
+        -0.0006076253,
+        -0.006747877,
+        0.004260722,
+        -0.0047498348,
+        -0.0124560576,
+        -0.0129793757,
+        0.0015258792,
+        0.0155909126,
+        0.0013999161,
+        -0.0013863833,
+        0.0026582614,
+        0.0128600174,
+        0.001993825,
+        -0.0043092723,
+        0.0108628871,
+        0.0040875644,
+        0.0151575599,
+        0.0016323444,
+        -0.0124446903,
+        -0.013881592,
+        0.0163092793,
+        0.0170366572,
+        -0.0019951921,
+        -0.0040318732,
+        0.0144144429,
+        -0.0112704568,
+        -0.0091472702,
+        0.0062332679,
+        -0.0041460512,
+        -0.0002512187,
+        -0.001834429,
+        0.0031757455,
+        0.0138748186,
+        0.0007058491,
+        0.0062393879,
+        -0.020701721,
+        -0.000687184,
+        -0.0086323027,
+        -0.0123881306,
+        -0.0089815237,
+        -0.0035412344,
+        0.0089590254,
+        -0.0134639272,
+        0.0001063149,
+        -0.0050416943,
+        -0.0034767309,
+        0.0098275783,
+        0.0051811544,
+        0.0131739811,
+        -0.0017450568,
+        -0.0071594261,
+        -0.0024385882,
+        0.0022249679,
+        0.0015657336,
+        -0.0110438807,
+        0.0007048978,
+        0.0020822833,
+        0.0249747404,
+        0.0185684461,
+        -0.0087324335,
+        -0.0030738336,
+        -0.01483442,
+        -0.0061070701,
+        0.00295605,
+        0.0118585362,
+        -0.0074908384,
+        -0.0067414644,
+        -0.0216728903,
+        -0.0018266592,
+        -0.0108241441,
+        -0.0054943943
+      ]
+    }
+  },
+  "deflated_sharpe": {
+    "dsr_adjusted": 0.6549194632,
+    "dsr_unadjusted": 0.8841340529,
+    "expected_max_sharpe_narrow": 0.0859054689,
+    "expected_max_sharpe_wide": 1.3582847254
+  },
+  "montecarlo": {
+    "mbb_sample_pnls": [
+      100.0,
+      200.0,
+      2.0,
+      100.0
+    ],
+    "moving_block_run": {
+      "random_seed": 7,
+      "simulation_count": 30,
+      "summary": {
+        "actual_final_equity": 47406.698429242,
+        "actual_max_drawdown": -6.2208e-06,
+        "actual_total_return": 0.580223281,
+        "best_final_equity": 77041.6378523299,
+        "block_size": 3,
+        "loss_probability": 0.0,
+        "median_final_equity": 47320.3594874307,
+        "median_max_drawdown": -6.2208e-06,
+        "median_total_return": 0.5773453162,
+        "method": "moving_block_bootstrap",
+        "percentile_05_final_equity": 35037.2714868156,
+        "percentile_05_max_drawdown": -6.2208e-06,
+        "percentile_05_total_return": 0.1679090496,
+        "percentile_95_final_equity": 65801.1438169455,
+        "percentile_95_max_drawdown": 0.0,
+        "percentile_95_total_return": 1.1933714606,
+        "ruin_probability": 0.0,
+        "sampling_unit": "trade_return_on_pre_trade_equity",
+        "simulation_count": 30,
+        "simulations": [
+          {
+            "final_equity": 63733.3131963878,
+            "max_drawdown": -6.2208e-06,
+            "min_equity": 30000.0,
+            "simulation_number": 1,
+            "total_return": 1.1244437732
+          },
+          {
+            "final_equity": 45957.803437557,
+            "max_drawdown": -6.2208e-06,
+            "min_equity": 30000.0,
+            "simulation_number": 2,
+            "total_return": 0.5319267813
+          },
+          {
+            "final_equity": 47328.0980808005,
+            "max_drawdown": -6.2208e-06,
+            "min_equity": 30000.0,
+            "simulation_number": 3,
+            "total_return": 0.5776032694
+          },
+          {
+            "final_equity": 54131.0564390481,
+            "max_drawdown": 0.0,
+            "min_equity": 30000.0,
+            "simulation_number": 4,
+            "total_return": 0.804368548
+          },
+          {
+            "final_equity": 54341.3275262141,
+            "max_drawdown": 0.0,
+            "min_equity": 30000.0,
+            "simulation_number": 5,
+            "total_return": 0.8113775842
+          },
+          {
+            "final_equity": 47409.5738156394,
+            "max_drawdown": -6.2208e-06,
+            "min_equity": 30000.0,
+            "simulation_number": 6,
+            "total_return": 0.5803191272
+          },
+          {
+            "final_equity": 35113.5929299009,
+            "max_drawdown": -6.2208e-06,
+            "min_equity": 30000.0,
+            "simulation_number": 7,
+            "total_return": 0.1704530977
+          },
+          {
+            "final_equity": 34905.4199066618,
+            "max_drawdown": -6.2208e-06,
+            "min_equity": 30000.0,
+            "simulation_number": 8,
+            "total_return": 0.1635139969
+          },
+          {
+            "final_equity": 47531.653367268,
+            "max_drawdown": 0.0,
+            "min_equity": 30000.0,
+            "simulation_number": 9,
+            "total_return": 0.5843884456
+          },
+          {
+            "final_equity": 52822.3555590156,
+            "max_drawdown": -6.2208e-06,
+            "min_equity": 30000.0,
+            "simulation_number": 10,
+            "total_return": 0.7607451853
+          },
+          {
+            "final_equity": 40227.7275293066,
+            "max_drawdown": -6.2208e-06,
+            "min_equity": 30000.0,
+            "simulation_number": 11,
+            "total_return": 0.340924251
+          },
+          {
+            "final_equity": 39211.766359866,
+            "max_drawdown": -1.24415e-05,
+            "min_equity": 30000.0,
+            "simulation_number": 12,
+            "total_return": 0.3070588787
+          },
+          {
+            "final_equity": 34974.8266697459,
+            "max_drawdown": -6.2208e-06,
+            "min_equity": 30000.0,
+            "simulation_number": 13,
+            "total_return": 0.1658275557
+          },
+          {
+            "final_equity": 47596.4830086964,
+            "max_drawdown": 0.0,
+            "min_equity": 30000.0,
+            "simulation_number": 14,
+            "total_return": 0.5865494336
+          },
+          {
+            "final_equity": 40011.3679803934,
+            "max_drawdown": -6.2208e-06,
+            "min_equity": 30000.0,
+            "simulation_number": 15,
+            "total_return": 0.333712266
+          },
+          {
+            "final_equity": 37410.3818404575,
+            "max_drawdown": -6.2208e-06,
+            "min_equity": 30000.0,
+            "simulation_number": 16,
+            "total_return": 0.247012728
+          },
+          {
+            "final_equity": 67493.0052337655,
+            "max_drawdown": -6.2208e-06,
+            "min_equity": 30000.0,
+            "simulation_number": 17,
+            "total_return": 1.2497668411
+          },
+          {
+            "final_equity": 55943.2878819161,
+            "max_drawdown": 0.0,
+            "min_equity": 30000.0,
+            "simulation_number": 18,
+            "total_return": 0.8647762627
+          },
+          {
+            "final_equity": 40225.287721242,
+            "max_drawdown": -6.2208e-06,
+            "min_equity": 30000.0,
+            "simulation_number": 19,
+            "total_return": 0.340842924
+          },
+          {
+            "final_equity": 46375.4103258935,
+            "max_drawdown": -6.2208e-06,
+            "min_equity": 30000.0,
+            "simulation_number": 20,
+            "total_return": 0.5458470109
+          },
+          {
+            "final_equity": 47312.6208940609,
+            "max_drawdown": -6.2208e-06,
+            "min_equity": 30000.0,
+            "simulation_number": 21,
+            "total_return": 0.5770873631
+          },
+          {
+            "final_equity": 54444.8730286373,
+            "max_drawdown": -6.2208e-06,
+            "min_equity": 30000.0,
+            "simulation_number": 22,
+            "total_return": 0.814829101
+          },
+          {
+            "final_equity": 77041.6378523299,
+            "max_drawdown": 0.0,
+            "min_equity": 30000.0,
+            "simulation_number": 23,
+            "total_return": 1.5680545951
+          },
+          {
+            "final_equity": 40272.6633347389,
+            "max_drawdown": -6.2208e-06,
+            "min_equity": 30000.0,
+            "simulation_number": 24,
+            "total_return": 0.3424221112
+          },
+          {
+            "final_equity": 61864.7056700504,
+            "max_drawdown": -6.2208e-06,
+            "min_equity": 30000.0,
+            "simulation_number": 25,
+            "total_return": 1.0621568557
+          },
+          {
+            "final_equity": 44944.7664265171,
+            "max_drawdown": -6.2208e-06,
+            "min_equity": 30000.0,
+            "simulation_number": 26,
+            "total_return": 0.4981588809
+          },
+          {
+            "final_equity": 54341.3275262141,
+            "max_drawdown": 0.0,
+            "min_equity": 30000.0,
+            "simulation_number": 27,
+            "total_return": 0.8113775842
+          },
+          {
+            "final_equity": 40096.3359928948,
+            "max_drawdown": -6.2208e-06,
+            "min_equity": 29999.8133769572,
+            "simulation_number": 28,
+            "total_return": 0.3365445331
+          },
+          {
+            "final_equity": 37042.1922196703,
+            "max_drawdown": -6.2208e-06,
+            "min_equity": 29999.8133769572,
+            "simulation_number": 29,
+            "total_return": 0.2347397407
+          },
+          {
+            "final_equity": 51504.9206282616,
+            "max_drawdown": -6.2208e-06,
+            "min_equity": 30000.0,
+            "simulation_number": 30,
+            "total_return": 0.7168306876
+          }
+        ],
+        "strategy_name": "Simple Martingale",
+        "trade_count": 11,
+        "warnings": [
+          "Fewer than 30 closed trades are available; percentile and probability estimates are statistically fragile."
+        ],
+        "worst_final_equity": 34905.4199066618
+      }
+    },
+    "normalized_path_stats": {
+      "final_equity": 10970.1592,
+      "max_drawdown": -0.05,
+      "min_equity": 10000.0,
+      "total_return": 0.09701592
+    }
+  },
+  "optimization": {
+    "completed_trial_count": 3,
+    "ranked_results": [
+      {
+        "error": null,
+        "input_fingerprint": "176f6e6d4c015c0a26664364607ae7aec1a3f8514d1e920ce09985265c011377",
+        "metrics": {
+          "avg_trade_pnl": 3095.4407156208,
+          "cagr": 3.6588516212,
+          "deflated_sharpe_benchmark": 0.0919455944,
+          "deflated_sharpe_probability": 0.9951139775,
+          "hit_rate": 0.9090909091,
+          "max_drawdown": -0.0505867804,
+          "multiple_testing_adjusted_sharpe_confidence": 0.990427634,
+          "optimization_trial_count": 3,
+          "probabilistic_sharpe_ratio": 0.9968092113,
+          "profit_factor": 58203.8464096391,
+          "return_kurtosis": 68.8175384602,
+          "return_observations": 180,
+          "return_skewness": 7.989927429,
+          "selic_rates_used": null,
+          "sharpe_ratio": 1.8025595618,
+          "sortino_ratio": 12.6109453419,
+          "total_dividends_received": 0.0,
+          "total_fees_paid": 0.0,
+          "total_interest_earned": 0.0,
+          "total_return": 1.1349949291,
+          "total_trades": 22,
+          "volatility": 0.6617497315
+        },
+        "objective": "total_return",
+        "objective_value": 1.1349949291,
+        "parameters": {
+          "base_bet": 1000.0,
+          "drop_step": 0.1,
+          "max_layers": 5,
+          "multiplier": 2.0,
+          "take_profit": 0.15
+        },
+        "status": "completed",
+        "strategy_name": "Simple Martingale",
+        "trial_id": "trial_0003",
+        "trial_number": 3
+      },
+      {
+        "error": null,
+        "input_fingerprint": "5e017e9e82f670bbbde94cfd25415037e294dc775968af15c03e29c3665f2188",
+        "metrics": {
+          "avg_trade_pnl": 1547.7203578104,
+          "cagr": 1.4891215943,
+          "deflated_sharpe_benchmark": 0.0919455944,
+          "deflated_sharpe_probability": 0.9922417755,
+          "hit_rate": 0.9090909091,
+          "max_drawdown": -0.0310202019,
+          "multiple_testing_adjusted_sharpe_confidence": 0.9845174731,
+          "optimization_trial_count": 3,
+          "probabilistic_sharpe_ratio": 0.9948391577,
+          "profit_factor": 58203.8464096391,
+          "return_kurtosis": 75.2462010225,
+          "return_observations": 180,
+          "return_skewness": 8.2625304436,
+          "selic_rates_used": null,
+          "sharpe_ratio": 1.7218187013,
+          "sortino_ratio": 11.5026973242,
+          "total_dividends_received": 0.0,
+          "total_fees_paid": 0.0,
+          "total_interest_earned": 0.0,
+          "total_return": 0.5674974645,
+          "total_trades": 22,
+          "volatility": 0.3723450131
+        },
+        "objective": "total_return",
+        "objective_value": 0.5674974645,
+        "parameters": {
+          "base_bet": 500.0,
+          "drop_step": 0.1,
+          "max_layers": 5,
+          "multiplier": 2.0,
+          "take_profit": 0.15
+        },
+        "status": "completed",
+        "strategy_name": "Simple Martingale",
+        "trial_id": "trial_0002",
+        "trial_number": 2
+      },
+      {
+        "error": null,
+        "input_fingerprint": "68faba65cd3f8cc7ba0e956b1fd1f02a3338354b08866156f61b8e663c0fbe4d",
+        "metrics": {
+          "avg_trade_pnl": 773.8601789052,
+          "cagr": 0.6599442353,
+          "deflated_sharpe_benchmark": 0.0919455944,
+          "deflated_sharpe_probability": 0.983600875,
+          "hit_rate": 0.9090909091,
+          "max_drawdown": -0.0174901163,
+          "multiple_testing_adjusted_sharpe_confidence": 0.9660693129,
+          "optimization_trial_count": 3,
+          "probabilistic_sharpe_ratio": 0.988689771,
+          "profit_factor": 58203.8464096391,
+          "return_kurtosis": 80.3649047188,
+          "return_observations": 180,
+          "return_skewness": 8.4855180547,
+          "selic_rates_used": null,
+          "sharpe_ratio": 1.5890323526,
+          "sortino_ratio": 10.3346874589,
+          "total_dividends_received": 0.0,
+          "total_fees_paid": 0.0,
+          "total_interest_earned": 0.0,
+          "total_return": 0.2837487323,
+          "total_trades": 22,
+          "volatility": 0.2004676092
+        },
+        "objective": "total_return",
+        "objective_value": 0.2837487323,
+        "parameters": {
+          "base_bet": 250.0,
+          "drop_step": 0.1,
+          "max_layers": 5,
+          "multiplier": 2.0,
+          "take_profit": 0.15
+        },
+        "status": "completed",
+        "strategy_name": "Simple Martingale",
+        "trial_id": "trial_0001",
+        "trial_number": 1
+      }
+    ],
+    "research_validation": {
+      "deflated_sharpe": {
+        "best_probability": 0.9951139775,
+        "selection_hurdle_annualized": 0.0919455944,
+        "status": "estimated",
+        "trial_count": 3
+      },
+      "pbo": {
+        "combination_count": 70,
+        "logit_median": -1.0986122887,
+        "median_selected_oos_relative_rank": 0.25,
+        "observation_count": 180,
+        "partition_count": 8,
+        "probability": 0.6285714286,
+        "status": "estimated",
+        "strategy_count": 3
+      },
+      "trial_ledger": {
+        "attempted": 3,
+        "complete": true,
+        "completed": 3,
+        "failed": 0,
+        "planned": 3
+      }
+    },
+    "trial_count": 3
+  },
+  "research_readiness_v1": {
+    "calibrated_backtest": {
+      "blocking_checks": [
+        "untouched_strategy_holdout",
+        "live_or_paper_reconciliation"
+      ],
+      "checks": [
+        {
+          "check_id": "causal_execution",
+          "evidence": "Signals and orders follow the versioned causal execution policy.",
+          "passed": true
+        },
+        {
+          "check_id": "point_in_time_data",
+          "evidence": "Dataset temporal evidence satisfies a point-in-time requirement.",
+          "passed": true
+        },
+        {
+          "check_id": "complete_return_data",
+          "evidence": "Data limitations do not report missing point-in-time corporate actions.",
+          "passed": true
+        },
+        {
+          "check_id": "bounded_liquidity",
+          "evidence": "Order size is capped as a share of observed bar volume.",
+          "passed": true
+        },
+        {
+          "check_id": "variable_execution_costs",
+          "evidence": "Execution costs react to spread, volatility, and volume participation.",
+          "passed": true
+        },
+        {
+          "check_id": "observed_fill_calibration",
+          "evidence": "Cost calibration beat a fixed-cost baseline on a chronological holdout.",
+          "passed": true
+        },
+        {
+          "check_id": "untouched_strategy_holdout",
+          "evidence": "This standalone run has no independently sealed strategy holdout receipt.",
+          "passed": false
+        },
+        {
+          "check_id": "live_or_paper_reconciliation",
+          "evidence": "No broker or paper-trading reconciliation receipt is attached.",
+          "passed": false
+        }
+      ],
+      "execution_grade": false,
+      "level": "calibrated_backtest",
+      "next_required_actions": [
+        "Validate the selected strategy on an untouched, sealed holdout period.",
+        "Reconcile signals and fills against forward paper or live broker records."
+      ],
+      "promotion_allowed": false,
+      "schema_version": "iwb.research-readiness.v1"
+    },
+    "exploratory_unverified_fixed": {
+      "blocking_checks": [
+        "point_in_time_data",
+        "bounded_liquidity",
+        "variable_execution_costs",
+        "observed_fill_calibration",
+        "untouched_strategy_holdout",
+        "live_or_paper_reconciliation"
+      ],
+      "checks": [
+        {
+          "check_id": "causal_execution",
+          "evidence": "Signals and orders follow the versioned causal execution policy.",
+          "passed": true
+        },
+        {
+          "check_id": "point_in_time_data",
+          "evidence": "Dataset temporal evidence satisfies a point-in-time requirement.",
+          "passed": false
+        },
+        {
+          "check_id": "complete_return_data",
+          "evidence": "Data limitations do not report missing point-in-time corporate actions.",
+          "passed": true
+        },
+        {
+          "check_id": "bounded_liquidity",
+          "evidence": "Order size is capped as a share of observed bar volume.",
+          "passed": false
+        },
+        {
+          "check_id": "variable_execution_costs",
+          "evidence": "Execution costs react to spread, volatility, and volume participation.",
+          "passed": false
+        },
+        {
+          "check_id": "observed_fill_calibration",
+          "evidence": "Cost calibration beat a fixed-cost baseline on a chronological holdout.",
+          "passed": false
+        },
+        {
+          "check_id": "untouched_strategy_holdout",
+          "evidence": "This standalone run has no independently sealed strategy holdout receipt.",
+          "passed": false
+        },
+        {
+          "check_id": "live_or_paper_reconciliation",
+          "evidence": "No broker or paper-trading reconciliation receipt is attached.",
+          "passed": false
+        }
+      ],
+      "execution_grade": false,
+      "level": "exploratory",
+      "next_required_actions": [
+        "Validate the selected strategy on an untouched, sealed holdout period.",
+        "Reconcile signals and fills against forward paper or live broker records."
+      ],
+      "promotion_allowed": false,
+      "schema_version": "iwb.research-readiness.v1"
+    },
+    "raw_prices_without_corporate_actions": {
+      "blocking_checks": [
+        "complete_return_data",
+        "untouched_strategy_holdout",
+        "live_or_paper_reconciliation"
+      ],
+      "checks": [
+        {
+          "check_id": "causal_execution",
+          "evidence": "Signals and orders follow the versioned causal execution policy.",
+          "passed": true
+        },
+        {
+          "check_id": "point_in_time_data",
+          "evidence": "Dataset temporal evidence satisfies a point-in-time requirement.",
+          "passed": true
+        },
+        {
+          "check_id": "complete_return_data",
+          "evidence": "Data limitations do not report missing point-in-time corporate actions.",
+          "passed": false
+        },
+        {
+          "check_id": "bounded_liquidity",
+          "evidence": "Order size is capped as a share of observed bar volume.",
+          "passed": true
+        },
+        {
+          "check_id": "variable_execution_costs",
+          "evidence": "Execution costs react to spread, volatility, and volume participation.",
+          "passed": true
+        },
+        {
+          "check_id": "observed_fill_calibration",
+          "evidence": "Cost calibration beat a fixed-cost baseline on a chronological holdout.",
+          "passed": true
+        },
+        {
+          "check_id": "untouched_strategy_holdout",
+          "evidence": "This standalone run has no independently sealed strategy holdout receipt.",
+          "passed": false
+        },
+        {
+          "check_id": "live_or_paper_reconciliation",
+          "evidence": "No broker or paper-trading reconciliation receipt is attached.",
+          "passed": false
+        }
+      ],
+      "execution_grade": false,
+      "level": "exploratory",
+      "next_required_actions": [
+        "Validate the selected strategy on an untouched, sealed holdout period.",
+        "Reconcile signals and fills against forward paper or live broker records."
+      ],
+      "promotion_allowed": false,
+      "schema_version": "iwb.research-readiness.v1"
+    }
+  },
+  "schema_version": "iwb.golden.quant-robustness.v1",
+  "walkforward": {
+    "results": [
+      {
+        "selected_on_train": true,
+        "strategy_name": "Simple Martingale",
+        "test_end": "2023-03-06T00:00:00",
+        "test_metrics": {
+          "cagr": -0.0265050708,
+          "max_drawdown": -0.0017757264,
+          "sharpe_ratio": -11.8943446921,
+          "total_return": 0.0001578748,
+          "total_trades": 2,
+          "volatility": 0.005760484
+        },
+        "test_start": "2023-02-15T00:00:00",
+        "train_end": "2023-02-14T00:00:00",
+        "train_metrics": {
+          "cagr": -0.0643109593,
+          "max_drawdown": -0.013241441,
+          "sharpe_ratio": -3.1450668962,
+          "total_return": -0.0079068139,
+          "total_trades": 8,
+          "volatility": 0.0303345925
+        },
+        "train_start": "2023-01-01T00:00:00",
+        "window_id": "window_001"
+      },
+      {
+        "selected_on_train": true,
+        "strategy_name": "Simple Martingale",
+        "test_end": "2023-03-26T00:00:00",
+        "test_metrics": {
+          "cagr": 0.2142553329,
+          "max_drawdown": -0.0014324797,
+          "sharpe_ratio": 4.3414983784,
+          "total_return": 0.0099848088,
+          "total_trades": 8,
+          "volatility": 0.0193830986
+        },
+        "test_start": "2023-03-07T00:00:00",
+        "train_end": "2023-03-06T00:00:00",
+        "train_metrics": {
+          "cagr": 2.0255274275,
+          "max_drawdown": -0.0133073664,
+          "sharpe_ratio": 2.0382811404,
+          "total_return": 0.1427421847,
+          "total_trades": 4,
+          "volatility": 0.3826023071
+        },
+        "train_start": "2023-01-21T00:00:00",
+        "window_id": "window_002"
+      },
+      {
+        "selected_on_train": true,
+        "strategy_name": "Simple Martingale",
+        "test_end": "2023-04-15T00:00:00",
+        "test_metrics": {
+          "cagr": 10.4414714626,
+          "max_drawdown": -0.0134204774,
+          "sharpe_ratio": 3.2263530238,
+          "total_return": 0.1345846904,
+          "total_trades": 4,
+          "volatility": 0.547674014
+        },
+        "test_start": "2023-03-27T00:00:00",
+        "train_end": "2023-03-26T00:00:00",
+        "train_metrics": {
+          "cagr": 2.2604205475,
+          "max_drawdown": -0.0128666056,
+          "sharpe_ratio": 2.1719863875,
+          "total_return": 0.152849095,
+          "total_trades": 10,
+          "volatility": 0.382923617
+        },
+        "train_start": "2023-02-10T00:00:00",
+        "window_id": "window_003"
+      },
+      {
+        "selected_on_train": true,
+        "strategy_name": "Simple Martingale",
+        "test_end": "2023-05-05T00:00:00",
+        "test_metrics": {
+          "cagr": -0.0046992951,
+          "max_drawdown": -0.0013909475,
+          "sharpe_ratio": -8.110194696,
+          "total_return": -0.0002536679,
+          "total_trades": 2,
+          "volatility": 0.0065632751
+        },
+        "test_start": "2023-04-16T00:00:00",
+        "train_end": "2023-04-15T00:00:00",
+        "train_metrics": {
+          "cagr": 2.0238625864,
+          "max_drawdown": -0.0138430869,
+          "sharpe_ratio": 2.1606119058,
+          "total_return": 0.1424442344,
+          "total_trades": 8,
+          "volatility": 0.3570631056
+        },
+        "train_start": "2023-03-02T00:00:00",
+        "window_id": "window_004"
+      },
+      {
+        "selected_on_train": true,
+        "strategy_name": "Simple Martingale",
+        "test_end": "2023-05-25T00:00:00",
+        "test_metrics": {
+          "cagr": 84.1371319327,
+          "max_drawdown": -0.0391213095,
+          "sharpe_ratio": 3.0930226623,
+          "total_return": 0.2596334838,
+          "total_trades": 6,
+          "volatility": 1.1515236628
+        },
+        "test_start": "2023-05-06T00:00:00",
+        "train_end": "2023-05-05T00:00:00",
+        "train_metrics": {
+          "cagr": 1.8575200279,
+          "max_drawdown": -0.0135717684,
+          "sharpe_ratio": 2.0423228451,
+          "total_return": 0.1342494012,
+          "total_trades": 4,
+          "volatility": 0.3588304262
+        },
+        "train_start": "2023-03-22T00:00:00",
+        "window_id": "window_005"
+      },
+      {
+        "selected_on_train": true,
+        "strategy_name": "Simple Martingale",
+        "test_end": "2023-06-14T00:00:00",
+        "test_metrics": {
+          "cagr": -0.0293813722,
+          "max_drawdown": -0.0024076508,
+          "sharpe_ratio": -10.4809569171,
+          "total_return": -0.00140442,
+          "total_trades": 2,
+          "volatility": 0.0067315224
+        },
+        "test_start": "2023-05-26T00:00:00",
+        "train_end": "2023-05-25T00:00:00",
+        "train_metrics": {
+          "cagr": 5.7333960289,
+          "max_drawdown": -0.0399781594,
+          "sharpe_ratio": 1.9953967689,
+          "total_return": 0.25866973,
+          "total_trades": 6,
+          "volatility": 0.7517989631
+        },
+        "train_start": "2023-04-11T00:00:00",
+        "window_id": "window_006"
+      }
+    ],
+    "strategy_summaries": [
+      {
+        "avg_test_sharpe_ratio": -3.3041037068,
+        "avg_test_total_return": 0.0671171283,
+        "avg_train_total_return": 0.1371746386,
+        "selected_window_count": 6,
+        "strategy_name": "Simple Martingale",
+        "window_count": 6,
+        "worst_test_drawdown": -0.0391213095
+      }
+    ],
+    "validation_kind": "rolling_fixed_parameter_oos",
+    "window_count": 6
+  }
+}

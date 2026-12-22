@@ -1,0 +1,203 @@
+{
+  "scenarios": {
+    "conservative_low_vol": {
+      "inputs": {
+        "capital": 1000000.0,
+        "horizon_months": 240,
+        "monthly_base_return": 0.005,
+        "monthly_volatility": 0.015,
+        "monthly_withdrawal": 3000.0,
+        "seed_label": "CONSERVATIVE_20Y"
+      },
+      "output": {
+        "degrees_of_freedom": 5.0,
+        "implementation": "vectorized_month_steps",
+        "median_exhaustion_month": null,
+        "median_exhaustion_year": null,
+        "methodology": "Simula choques mensais Student-t com caudas pesadas em torno do retorno real historico. E deterministico pela seed e continua condicionado as premissas historicas de retorno e volatilidade.",
+        "percentiles": {
+          "final_balance_p10": 1238683.068597447,
+          "final_balance_p50": 1852816.9360889897,
+          "final_balance_p90": 2717003.2113354206
+        },
+        "random_generator": "pcg64",
+        "sample_paths": [
+          {
+            "exhaustion_month": null,
+            "final_balance": 2480529.0312063936,
+            "lowest_balance": 988269.1927178142,
+            "path_index": 1,
+            "survived_horizon": true
+          },
+          {
+            "exhaustion_month": null,
+            "final_balance": 1945746.2387173849,
+            "lowest_balance": 1000000.0,
+            "path_index": 2,
+            "survived_horizon": true
+          },
+          {
+            "exhaustion_month": null,
+            "final_balance": 1837949.319055869,
+            "lowest_balance": 989999.6425411992,
+            "path_index": 3,
+            "survived_horizon": true
+          },
+          {
+            "exhaustion_month": null,
+            "final_balance": 1447607.8508565312,
+            "lowest_balance": 966731.6813039485,
+            "path_index": 4,
+            "survived_horizon": true
+          },
+          {
+            "exhaustion_month": null,
+            "final_balance": 1953871.9239257532,
+            "lowest_balance": 987888.2090354504,
+            "path_index": 5,
+            "survived_horizon": true
+          }
+        ],
+        "seed": 1244090556,
+        "shock_distribution": "student_t",
+        "simulation_count": 5000,
+        "success_count": 5000,
+        "success_rate": 1.0,
+        "title": "Monte Carlo estocastico mensal"
+      }
+    },
+    "high_withdrawal_stress": {
+      "inputs": {
+        "capital": 500000.0,
+        "horizon_months": 360,
+        "monthly_base_return": 0.004,
+        "monthly_volatility": 0.045,
+        "monthly_withdrawal": 4000.0,
+        "seed_label": "STRESS_HIGH_WD"
+      },
+      "output": {
+        "degrees_of_freedom": 5.0,
+        "implementation": "vectorized_month_steps",
+        "median_exhaustion_month": 148.0,
+        "median_exhaustion_year": 12.3,
+        "methodology": "Simula choques mensais Student-t com caudas pesadas em torno do retorno real historico. E deterministico pela seed e continua condicionado as premissas historicas de retorno e volatilidade.",
+        "percentiles": {
+          "final_balance_p10": 0.0,
+          "final_balance_p50": 0.0,
+          "final_balance_p90": 0.0
+        },
+        "random_generator": "pcg64",
+        "sample_paths": [
+          {
+            "exhaustion_month": 117,
+            "final_balance": 0.0,
+            "lowest_balance": 0.0,
+            "path_index": 1,
+            "survived_horizon": false
+          },
+          {
+            "exhaustion_month": 353,
+            "final_balance": 0.0,
+            "lowest_balance": 0.0,
+            "path_index": 2,
+            "survived_horizon": false
+          },
+          {
+            "exhaustion_month": 113,
+            "final_balance": 0.0,
+            "lowest_balance": 0.0,
+            "path_index": 3,
+            "survived_horizon": false
+          },
+          {
+            "exhaustion_month": 254,
+            "final_balance": 0.0,
+            "lowest_balance": 0.0,
+            "path_index": 4,
+            "survived_horizon": false
+          },
+          {
+            "exhaustion_month": 159,
+            "final_balance": 0.0,
+            "lowest_balance": 0.0,
+            "path_index": 5,
+            "survived_horizon": false
+          }
+        ],
+        "seed": 215964011,
+        "shock_distribution": "student_t",
+        "simulation_count": 5000,
+        "success_count": 307,
+        "success_rate": 0.0614,
+        "title": "Monte Carlo estocastico mensal"
+      }
+    },
+    "sardinha40_b3_baseline": {
+      "inputs": {
+        "capital": 500000.0,
+        "horizon_months": 360,
+        "monthly_base_return": 0.004,
+        "monthly_volatility": 0.035,
+        "monthly_withdrawal": 2000.0,
+        "seed_label": "SARDINHA40_B3"
+      },
+      "output": {
+        "degrees_of_freedom": 5.0,
+        "implementation": "vectorized_month_steps",
+        "median_exhaustion_month": 280.0,
+        "median_exhaustion_year": 23.3,
+        "methodology": "Simula choques mensais Student-t com caudas pesadas em torno do retorno real historico. E deterministico pela seed e continua condicionado as premissas historicas de retorno e volatilidade.",
+        "percentiles": {
+          "final_balance_p10": 0.0,
+          "final_balance_p50": 242638.4990837658,
+          "final_balance_p90": 1493133.7773214912
+        },
+        "random_generator": "pcg64",
+        "sample_paths": [
+          {
+            "exhaustion_month": null,
+            "final_balance": 1321115.7233469135,
+            "lowest_balance": 357363.6197385644,
+            "path_index": 1,
+            "survived_horizon": true
+          },
+          {
+            "exhaustion_month": 167,
+            "final_balance": 0.0,
+            "lowest_balance": 0.0,
+            "path_index": 2,
+            "survived_horizon": false
+          },
+          {
+            "exhaustion_month": null,
+            "final_balance": 1037245.5179944136,
+            "lowest_balance": 500000.0,
+            "path_index": 3,
+            "survived_horizon": true
+          },
+          {
+            "exhaustion_month": null,
+            "final_balance": 217634.4283465292,
+            "lowest_balance": 217634.4283465292,
+            "path_index": 4,
+            "survived_horizon": true
+          },
+          {
+            "exhaustion_month": null,
+            "final_balance": 417224.7864475527,
+            "lowest_balance": 291821.5651289555,
+            "path_index": 5,
+            "survived_horizon": true
+          }
+        ],
+        "seed": 1701562729,
+        "shock_distribution": "student_t",
+        "simulation_count": 5000,
+        "success_count": 3437,
+        "success_rate": 0.6874,
+        "title": "Monte Carlo estocastico mensal"
+      }
+    }
+  },
+  "schema_version": "iwb.golden.retirement-montecarlo.v1"
+}

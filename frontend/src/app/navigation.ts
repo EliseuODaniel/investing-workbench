@@ -5,9 +5,24 @@ import type {
   SimulateTab,
 } from '../hooks/useAppShellState';
 
+export type DepthMode = 'investor' | 'research' | 'quant';
+
+export const DEPTH_MODE_OPTIONS: Array<{
+  id: DepthMode;
+  label: string;
+  description: string;
+}> = [
+  { id: 'investor', label: 'Investidor', description: 'Foco em decisão, comparação e renda fixa' },
+  { id: 'research', label: 'Pesquisa', description: 'Inclui catálogo, simulador e histórico' },
+  { id: 'quant', label: 'Quant', description: 'Laboratório completo: Pairs, DSR/PBO, Walk-Forward' },
+];
+
 export const PRIMARY_SECTION_PATHS: Record<PrimarySection, string> = {
   home: '/',
   investments: '/comparar',
+  'fixed-income': '/renda-fixa',
+  portfolios: '/carteiras',
+  catalog: '/catalogo',
   simulate: '/simular',
   results: '/resultados',
   advanced: '/laboratorio',
@@ -32,6 +47,9 @@ const advancedToolBySlug = Object.fromEntries(
 
 export function sectionFromPath(pathname: string): PrimarySection {
   if (pathname.startsWith('/comparar')) return 'investments';
+  if (pathname.startsWith('/renda-fixa')) return 'fixed-income';
+  if (pathname.startsWith('/carteiras')) return 'portfolios';
+  if (pathname.startsWith('/catalogo')) return 'catalog';
   if (pathname.startsWith('/simular')) return 'simulate';
   if (pathname.startsWith('/resultados')) return 'results';
   if (pathname.startsWith('/laboratorio')) return 'advanced';
@@ -40,7 +58,7 @@ export function sectionFromPath(pathname: string): PrimarySection {
 
 export function advancedToolFromPath(pathname: string): AdvancedTool {
   const slug = pathname.split('/').filter(Boolean)[1];
-  return advancedToolBySlug[slug] ?? 'allocation';
+  return advancedToolBySlug[slug] ?? 'pairs';
 }
 
 export function pathForAdvancedTool(tool: AdvancedTool): string {

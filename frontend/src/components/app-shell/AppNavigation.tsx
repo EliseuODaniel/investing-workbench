@@ -1,7 +1,10 @@
 import {
   BarChart3,
+  Briefcase,
+  Compass,
   FlaskConical,
   Home,
+  Landmark,
   Library,
   Scale,
   type LucideIcon,
@@ -24,6 +27,9 @@ interface AppNavigationProps {
 const ICONS: Record<PrimarySection, LucideIcon> = {
   home: Home,
   investments: Scale,
+  'fixed-income': Landmark,
+  portfolios: Briefcase,
+  catalog: Compass,
   simulate: BarChart3,
   results: Library,
   advanced: FlaskConical,

@@ -1,0 +1,281 @@
+/* ==========================================================================
+   Investing Workbench v2 · SOTA Design System
+   Adro Diamond Graphite + Editorial Calm + Koyfin Precision
+   3 Themes: graphite-dark (default), soft-graphite-light, porcelain-light
+   WCAG AA >= 4.8:1 contrast, zero neon bloat, tabular-nums for financial data
+   ========================================================================== */
+
+:root,
+html[data-theme="graphite-dark"] {
+  color-scheme: dark;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Neutral Graphite Dark Palette */
+  --bg: #09090b;
+  --bg-elevated: #0d0d10;
+  --surface: #121216;
+  --surface-2: #18181e;
+  --surface-3: #22222a;
+  --glass: rgb(13 13 16 / 84%);
+  --glass-strong: rgb(18 18 22 / 94%);
+
+  --border: rgb(255 255 255 / 10%);
+  --border-soft: rgb(255 255 255 / 6%);
+  --border-strong: rgb(255 255 255 / 18%);
+  --rim-top: inset 0 1px 0 rgb(255 255 255 / 6%);
+
+  --text: #f5f5f7;
+  --text-soft: #d4d4d8;
+  --muted: #9a9aa2;
+
+  /* Semantic Accents (Apple/Koyfin restrained) */
+  --accent: #0a84ff;
+  --accent-hover: #3898ff;
+  --accent-soft: rgb(10 132 255 / 15%);
+  --accent-ring: rgb(10 132 255 / 32%);
+  --success: #30d158;
+  --success-soft: rgb(48 209 88 / 14%);
+  --warning: #ffd60a;
+  --warning-soft: rgb(255 214 10 / 14%);
+  --danger: #ff453a;
+  --danger-soft: rgb(255 69 58 / 14%);
+  --purple: #bf5af2;
+  --purple-soft: rgb(191 90 242 / 14%);
+
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 32%);
+  --shadow-md: 0 8px 24px rgb(0 0 0 / 38%), 0 1px 2px rgb(0 0 0 / 26%);
+  --shadow-lg: 0 24px 64px rgb(0 0 0 / 60%), 0 4px 16px rgb(0 0 0 / 38%);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --sidebar-width: 240px;
+  --sidebar-collapsed: 68px;
+  --topbar-height: 56px;
+
+  font-family: var(--font-sans);
+  font-feature-settings: "cv01" 1, "cv02" 1, "cv03" 1, "cv04" 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Soft Graphite Light Theme — lower glare, cool graphite neutrals, high ink contrast */
+html[data-theme="soft-graphite-light"] {
+  color-scheme: light;
+  --bg: #d5d9df;
+  --bg-elevated: #cdd2d9;
+  --surface: #dfe3e8;
+  --surface-2: #cfd4dc;
+  --surface-3: #c2c8d1;
+  --glass: rgb(209 214 221 / 88%);
+  --glass-strong: rgb(223 227 232 / 96%);
+
+  --border: rgb(18 24 34 / 13%);
+  --border-soft: rgb(18 24 34 / 8%);
+  --border-strong: rgb(18 24 34 / 23%);
+  --rim-top: inset 0 1px 0 rgb(255 255 255 / 42%);
+
+  --text: #161a20;
+  --text-soft: #2d343e;
+  --muted: #454e5c;
+
+  --accent: #0b5ed7;
+  --accent-hover: #094db3;
+  --accent-soft: rgb(11 94 215 / 13%);
+  --accent-ring: rgb(11 94 215 / 26%);
+  --success: #1b7433;
+  --success-soft: rgb(27 116 51 / 13%);
+  --warning: #994700;
+  --warning-soft: rgb(153 71 0 / 13%);
+  --danger: #b81424;
+  --danger-soft: rgb(184 20 36 / 12%);
+  --purple: #6f3596;
+  --purple-soft: rgb(111 53 150 / 13%);
+
+  --shadow-sm: 0 1px 2px rgb(15 20 28 / 7%), 0 0 0 1px rgb(15 20 28 / 5%);
+  --shadow-md: 0 4px 18px rgb(15 20 28 / 10%), 0 1px 3px rgb(15 20 28 / 6%);
+  --shadow-lg: 0 24px 60px rgb(15 20 28 / 20%), 0 4px 14px rgb(15 20 28 / 9%);
+}
+
+/* Porcelain Light Theme — clean editorial porcelain, crisp borders */
+html[data-theme="porcelain-light"] {
+  color-scheme: light;
+  --bg: #f5f5f7;
+  --bg-elevated: #fbfbfd;
+  --surface: #ffffff;
+  --surface-2: #f2f2f7;
+  --surface-3: #e5e5ea;
+  --glass: rgb(245 245 247 / 84%);
+  --glass-strong: rgb(255 255 255 / 94%);
+
+  --border: rgb(0 0 0 / 9%);
+  --border-soft: rgb(0 0 0 / 5.5%);
+  --border-strong: rgb(0 0 0 / 17%);
+  --rim-top: inset 0 1px 0 rgb(255 255 255 / 90%);
+
+  --text: #1d1d1f;
+  --text-soft: #3a3a3c;
+  --muted: #58585e;
+
+  --accent: #0071e3;
+  --accent-hover: #0077ed;
+  --accent-soft: rgb(0 113 227 / 10%);
+  --accent-ring: rgb(0 113 227 / 24%);
+  --success: #248a3d;
+  --success-soft: rgb(36 138 61 / 11%);
+  --warning: #9e4700;
+  --warning-soft: rgb(158 71 0 / 11%);
+  --danger: #d70015;
+  --danger-soft: rgb(215 0 21 / 10%);
+  --purple: #8944ab;
+  --purple-soft: rgb(137 68 171 / 11%);
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 4%), 0 0 0 1px rgb(0 0 0 / 3%);
+  --shadow-md: 0 4px 18px rgb(0 0 0 / 6%), 0 1px 3px rgb(0 0 0 / 4%);
+  --shadow-lg: 0 24px 60px rgb(0 0 0 / 15%), 0 4px 14px rgb(0 0 0 / 6%);
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: -0.006em;
+}
+
+/* Global tabular numbers for all financial tables, metrics, KPIs, and numeric badges */
+table,
+th,
+td,
+.kpi-value,
+.metric-number,
+.tabular-nums,
+[data-numeric="true"] {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-mono-ticker {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.prose-measure {
+  max-width: 66ch;
+}
+
+/* Semantic surface helpers aligned with Adro Diamond tokens */
+.iwb-surface {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--rim-top), var(--shadow-sm);
+}
+
+.iwb-surface-2 {
+  background-color: var(--surface-2);
+  border: 1px solid var(--border-soft);
+}
+
+.iwb-glass {
+  background-color: var(--glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-color: var(--border);
+}
+
+/* Harmonize legacy .card / .form-input classes with the active theme */
+.card {
+  background-color: var(--surface) !important;
+  border-color: var(--border) !important;
+  color: var(--text);
+  box-shadow: var(--rim-top), var(--shadow-sm);
+}
+
+.form-input,
+.input-field {
+  background-color: var(--surface-2) !important;
+  border-color: var(--border-strong) !important;
+  color: var(--text) !important;
+}
+
+.form-input::placeholder,
+.input-field::placeholder {
+  color: var(--muted) !important;
+}
+
+/* Assistant Dock & Visual Blocks */
+.iwb-assistant-dock {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 60;
+}
+
+@media (max-width: 1023px) {
+  .iwb-assistant-dock {
+    bottom: 84px;
+    right: 12px;
+  }
+}
+
+.iwb-assistant-panel {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  color: var(--text);
+  overflow: hidden;
+}
+
+.iwb-assistant-panel.docked {
+  width: min(420px, calc(100vw - 24px));
+  height: min(680px, calc(100vh - 110px));
+}
+
+.iwb-assistant-panel.expanded {
+  position: fixed;
+  inset: 24px;
+  width: auto;
+  height: auto;
+  max-width: 1080px;
+  margin: auto;
+}
+
+.iwb-visual-card {
+  background-color: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  margin-top: 8px;
+}
+
+.iwb-visual-bar-track {
+  height: 6px;
+  width: 100%;
+  border-radius: 9999px;
+  background-color: var(--surface-3);
+  overflow: hidden;
+}
+
+.iwb-visual-bar-fill {
+  height: 100%;
+  border-radius: 9999px;
+  transition: width 240ms var(--ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

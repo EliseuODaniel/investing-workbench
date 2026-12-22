@@ -1,11 +1,28 @@
-# Investing Workbench
+# Investing Workbench v2 (Rust + SOTA UI + AI Assistant)
 
-[![Python](https://img.shields.io/badge/Python-3.12+-blue.svg)](https://python.org)
+[![Rust](https://img.shields.io/badge/Rust-2021-orange.svg)](https://www.rust-lang.org)
 [![React](https://img.shields.io/badge/React-18.2+-61dafb.svg)](https://reactjs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.2+-blue.svg)](https://typescriptlang.org)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.104+-green.svg)](https://fastapi.tiangolo.com)
+[![SQLite WAL](https://img.shields.io/badge/SQLite-WAL-003B57.svg)](https://sqlite.org)
 
-A broader investment and research platform for comparing B3 alternatives, running backtests, and exploring quantitative studies. The product now covers didactic investment comparisons, benchmark-aware backtests, B3 research labs, and reusable analytics workflows.
+**Investing Workbench v2** is a local-first, single-binary Rust quantitative research and Brazilian investment analysis platform (`iwb.exe`). It embeds a redesigned React + TradingView `lightweight-charts` UI (3 Graphite/Editorial Calm themes, Renda Fixa BR Gross-Up & Mark-to-Market Stress Lab, equal cash-flow comparisons, and Quant Lab), a native `stdio` MCP server (10 `iwb.*` tools + 6 `iwb://` resources), and an Adro Diamond-style AI Research Assistant with deterministic guardrails and zero Docker required.
+
+## Quick Start (v2 Native Rust Single Binary)
+
+```powershell
+# 1. Build embedded frontend
+cd frontend && npm ci && npm run build && cd ..
+
+# 2. Build optimized Rust binary (embeds frontend/dist)
+cargo build --release -p iwb-server
+
+# 3. Run web UI + REST API (http://127.0.0.1:8774)
+.\target\release\iwb.exe serve --host 127.0.0.1 --port 8774 --open
+```
+
+- **Native Windows Packaging & Task Scheduler Auto-Start**: see [docs/WINDOWS_NATIVE.md](docs/WINDOWS_NATIVE.md) and `scripts/windows/`.
+- **Adro Diamond AI Bridge & Cloud API Assistant**: see [docs/ADRO_BRIDGE_INTEGRATION.md](docs/ADRO_BRIDGE_INTEGRATION.md).
+- **Native MCP Server (`stdio`)**: run `.\target\release\iwb.exe mcp`.
 
 ## Development Status
 
