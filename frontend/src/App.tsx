@@ -5,6 +5,7 @@ import CommandPalette from './components/app-shell/CommandPalette';
 import ErrorBanner from './components/app-shell/ErrorBanner';
 import HomeSection from './components/app-shell/HomeSection';
 import AssistantDock from './components/assistant/AssistantDock';
+import { useAssistant } from './components/assistant/AssistantProvider';
 import LoadingSpinner from './components/LoadingSpinner';
 import { useAppShellState } from './hooks/useAppShellState';
 import { useBacktestJobs } from './hooks/useBacktestJobs';
@@ -35,6 +36,7 @@ function sectionFallback(message: string) {
 function App() {
   const [error, setError] = useState<string | null>(null);
   const [commandOpen, setCommandOpen] = useState(false);
+  const { dockMode } = useAssistant();
 
   const {
     configs,
@@ -142,12 +144,19 @@ function App() {
         runsCount={runs.length}
       />
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <AppTopbar
-          depthMode={appShell.depthMode}
-          onDepthModeChange={appShell.setDepthMode}
-          onOpenCommandPalette={() => setCommandOpen(true)}
-        />
+      <div className="flex min-w-0 flex-1">
+        <div
+          className={
+            dockMode === 'expanded'
+              ? 'hidden min-w-0 flex-1 flex-col'
+              : 'flex min-w-0 flex-1 flex-col'
+          }
+        >
+          <AppTopbar
+            depthMode={appShell.depthMode}
+            onDepthModeChange={appShell.setDepthMode}
+            onOpenCommandPalette={() => setCommandOpen(true)}
+          />
 
         <main
           id="conteudo-principal"
@@ -325,10 +334,12 @@ function App() {
             </Suspense>
           )}
         </main>
+        </div>
+
+        <AssistantDock />
       </div>
 
       <CommandPalette open={commandOpen} onClose={() => setCommandOpen(false)} />
-      <AssistantDock />
     </div>
   );
 }

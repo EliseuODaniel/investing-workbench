@@ -163,11 +163,17 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
     void refreshStatus();
   }, [refreshStatus]);
 
+  const previousPathnameRef = useRef(location.pathname);
+
   useEffect(() => {
     setStudyContext((prev) => ({
       ...prev,
       surface_path: location.pathname,
     }));
+    if (previousPathnameRef.current !== location.pathname) {
+      previousPathnameRef.current = location.pathname;
+      setDockMode((current) => (current === 'expanded' ? 'docked' : current));
+    }
   }, [location.pathname]);
 
   // Global Ctrl+J shortcut to toggle AssistantDock

@@ -31,16 +31,19 @@ describe('AssistantDock', () => {
     await user.click(launcher);
 
     expect(screen.getByRole('dialog', { name: /Assistente IA/i })).toBeInTheDocument();
+    expect(screen.getByLabelText(/Assistente de Pesquisa IA/i)).toHaveClass('docked');
     expect(screen.getByText(/Ponte de IA indisponível/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Modelo de IA/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Esforço de raciocínio/i)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Expandir assistente/i }));
     expect(screen.getByRole('button', { name: /Restaurar painel lateral/i })).toBeInTheDocument();
+    expect(screen.getByLabelText(/Assistente de Pesquisa IA/i)).toHaveClass('expanded');
 
     // First Escape steps from expanded -> docked
     await user.keyboard('{Escape}');
     expect(screen.getByRole('button', { name: /Expandir assistente/i })).toBeInTheDocument();
+    expect(screen.getByLabelText(/Assistente de Pesquisa IA/i)).toHaveClass('docked');
 
     // Second Escape closes the dock
     await user.keyboard('{Escape}');

@@ -78,10 +78,36 @@ export default function AssistantDock() {
     void sendMessage(prompt);
   };
 
+  if (!isOpen) {
+    return (
+      <div className="iwb-assistant-launcher">
+        <button
+          type="button"
+          onClick={() => setDockMode('docked')}
+          aria-expanded={false}
+          aria-label="Abrir Assistente IA"
+          title="Abrir Assistente IA (Ctrl+J)"
+          className="inline-flex min-h-12 items-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium text-white shadow-lg transition hover:opacity-95"
+          style={{
+            backgroundColor: 'var(--accent)',
+            boxShadow: 'var(--shadow-md)',
+          }}
+        >
+          <Sparkles className="h-4 w-4" aria-hidden="true" />
+          <span>Assistente IA</span>
+          <kbd className="hidden rounded bg-white/15 px-1.5 py-0.5 font-mono text-[10px] sm:inline">
+            Ctrl+J
+          </kbd>
+        </button>
+      </div>
+    );
+  }
+
+  const contentWidthClass = dockMode === 'expanded' ? 'mx-auto w-full max-w-4xl' : 'w-full';
+
   return (
-    <aside className="iwb-assistant-dock" aria-label="Assistente de Pesquisa IA">
-      {isOpen ? (
-        <div className={`iwb-assistant-panel ${dockMode}`} role="dialog" aria-label="Assistente IA">
+    <aside className={`iwb-assistant-dock ${dockMode}`} aria-label="Assistente de Pesquisa IA">
+      <div className={`iwb-assistant-panel ${dockMode}`} role="dialog" aria-label="Assistente IA">
           <header
             className="flex items-center justify-between gap-2 px-4 py-3"
             style={{ borderBottom: '1px solid var(--border)', backgroundColor: 'var(--bg-elevated)' }}
@@ -253,7 +279,8 @@ export default function AssistantDock() {
           ) : null}
 
           {/* Messages */}
-          <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-3">
+          <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-3">
+            <div className={`space-y-3 ${contentWidthClass}`}>
             {messages.length === 0 ? (
               <div className="space-y-3 py-4">
                 <p className="text-xs leading-relaxed" style={{ color: 'var(--muted)' }}>
@@ -364,14 +391,15 @@ export default function AssistantDock() {
                 {error}
               </div>
             ) : null}
+            </div>
           </div>
 
           {/* Composer */}
-          <form
-            onSubmit={handleSubmit}
-            className="flex items-end gap-2 p-3"
+          <div
+            className="p-3"
             style={{ borderTop: '1px solid var(--border)', backgroundColor: 'var(--bg-elevated)' }}
           >
+            <form onSubmit={handleSubmit} className={`flex items-end gap-2 ${contentWidthClass}`}>
             <textarea
               rows={2}
               value={prompt}
@@ -401,27 +429,8 @@ export default function AssistantDock() {
               <Send className="h-4 w-4" />
             </button>
           </form>
+          </div>
         </div>
-      ) : (
-        <button
-          type="button"
-          onClick={() => setDockMode('docked')}
-          aria-expanded={false}
-          aria-label="Abrir Assistente IA"
-          title="Abrir Assistente IA (Ctrl+J)"
-          className="inline-flex min-h-12 items-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium text-white shadow-lg transition hover:opacity-95"
-          style={{
-            backgroundColor: 'var(--accent)',
-            boxShadow: 'var(--shadow-md)',
-          }}
-        >
-          <Sparkles className="h-4 w-4" aria-hidden="true" />
-          <span>Assistente IA</span>
-          <kbd className="hidden rounded bg-white/15 px-1.5 py-0.5 font-mono text-[10px] sm:inline">
-            Ctrl+J
-          </kbd>
-        </button>
-      )}
     </aside>
   );
 }
