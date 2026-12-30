@@ -1,6 +1,6 @@
 ---
 name: "backtest-validation"
-description: "Use after engine, analytics, or investment-comparison changes to validate backtest behavior, metrics, cash-flow assumptions, and API outputs."
+description: "Use after engine, analytics, or investment-comparison changes to validate backtest behavior, metrics, cash-flow assumptions, and API outputs. Do not use for documentation-only or purely visual changes."
 ---
 
 # Backtest Validation
@@ -22,5 +22,5 @@ description: "Use after engine, analytics, or investment-comparison changes to v
 - `uv run pytest -q`
 - `uv run pytest -q tests/test_api.py tests/test_api_investments.py tests/test_investment_compare_service.py`
 - `uv run pytest -q tests/test_data_b3_tickers.py tests/test_selic_daily.py`
-- `cd frontend && PATH=/home/edann/.nvm/versions/node/v22.20.0/bin:$PATH npm test -- --run InvestmentDecisionPanels`
+- `cd frontend && fnm exec --using 22.20.0 -- npm test -- --run InvestmentDecisionPanels` (Node version from `frontend/.nvmrc`)
 - `cd frontend && npm test -- --run`

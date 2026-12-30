@@ -1,6 +1,6 @@
 ---
 name: git-hygiene
-description: "Use when creating branches, staging changes, committing, pushing, or reconciling local work in this repository and you want safe Git practices: inspect the worktree first, avoid destructive commands, make reviewable commits, and push intentionally."
+description: "Use when creating branches, staging changes, committing, pushing, or reconciling local work in this repository and you want safe Git practices: inspect the worktree first, avoid destructive commands, make reviewable commits, and push intentionally. Do not use for read-only history or diff questions."
 ---
 
 # Git Hygiene

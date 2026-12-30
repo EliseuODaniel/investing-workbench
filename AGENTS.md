@@ -7,21 +7,24 @@
 - Preserve user-visible behavior unless the task explicitly changes it.
 
 ## Repo Layout
-- `src/`: current Python application code and API.
-- `src/investing_workbench/`: new architecture for application, domain, infrastructure, and interfaces.
+- `crates/`: v2 Rust workspace behind the `iwb.exe` binary: `iwb-domain` (calculations), `iwb-data` (storage and providers), `iwb-server` (CLI, REST API, embedded UI), `iwb-mcp`, and `iwb-ai`.
+- `src/`: Python application code and API that predate v2.
+- `src/investing_workbench/`: layered Python architecture for application, domain, infrastructure, and interfaces.
 - `frontend/`: React + TypeScript + Vite application.
 - `configs/`: YAML backtest presets.
 - `tests/`: backend tests.
 - `docs/`: architecture, workflows, and roadmap.
-- `.agents/skills/`: reusable repo-local Codex skills.
+- `.agents/skills/`: repo-local skills. Codex and Antigravity discover them; Claude Code does not, so open the matching `SKILL.md` directly.
 - `.codex/`: Codex project configuration.
 
 ## Canonical Commands
-- Backend setup: `uv sync --extra dev`
-- Backend tests: `uv run pytest -q`
-- Backend lint: `uv run ruff check src/api src/investing_workbench tests`
-- Backend format check: `uv run python -m black --check src/api src/investing_workbench tests`
-- Backend type check: `uv run mypy src/investing_workbench`
+- Rust binary (build the frontend first; it is embedded): `cargo build --release -p iwb-server`
+- Rust tests for the crate you changed: `cargo test -p <crate>`
+- Python setup: `uv sync --extra dev`
+- Python tests: `uv run pytest -q`
+- Python lint: `uv run ruff check src/api src/investing_workbench tests`
+- Python format check: `uv run python -m black --check src/api src/investing_workbench tests`
+- Python type check: `uv run mypy src/investing_workbench`
 - Frontend install: `cd frontend && npm install`
 - Frontend lint: `cd frontend && npm run lint`
 - Frontend tests: `cd frontend && npm test -- --run`
@@ -31,7 +34,7 @@
 - Use `rg` for search and `rg --files` for file discovery.
 - Use `apply_patch` for manual file edits.
 - Do not rewrite the whole engine in one pass.
-- New backend work should go into `src/investing_workbench/` unless the task is explicitly a legacy fix.
+- Before backend work, confirm whether the behavior is served by the Rust crates or by the Python code. New Python work goes into `src/investing_workbench/` unless the task is explicitly a legacy fix.
 - Keep the API thin: business logic belongs in application services, not route handlers.
 - Prefer structured logging over `print` for new code.
 - Add or update tests when changing behavior.

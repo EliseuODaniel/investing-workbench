@@ -11,5 +11,5 @@
 - Avoid adding new business logic directly to `src/api/main.py`.
 
 ## Validation
-- Run `./.venv/bin/pytest -q` for backend behavior changes.
-- Run `./.venv/bin/ruff check src/api src/investing_workbench tests/test_api.py` for Python linting.
+- Run `uv run pytest -q` for backend behavior changes.
+- Run `uv run ruff check src/api src/investing_workbench tests/test_api.py` for Python linting.
