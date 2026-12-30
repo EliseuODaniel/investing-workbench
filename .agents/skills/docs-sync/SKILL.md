@@ -1,6 +1,6 @@
 ---
 name: "docs-sync"
-description: "Use when commands, endpoints, product direction, methodology, or user-visible behavior changes and Investing Workbench documentation must be reconciled with code."
+description: "Use when commands, endpoints, product direction, methodology, or user-visible behavior changes and Investing Workbench documentation must be reconciled with code. Do not use for internal refactors that change no documented behavior."
 ---
 
 # Docs Sync

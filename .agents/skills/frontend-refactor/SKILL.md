@@ -1,6 +1,6 @@
 ---
 name: "frontend-refactor"
-description: "Use when incrementally refactoring the Investing Workbench frontend into hooks and feature modules while preserving the simple didactic user journey."
+description: "Use when incrementally refactoring the Investing Workbench frontend into hooks and feature modules while preserving the simple didactic user journey. Do not use for new features, copy changes, or backend code (use backend-refactor)."
 ---
 
 # Frontend Refactor
